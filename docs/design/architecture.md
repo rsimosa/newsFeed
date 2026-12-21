@@ -186,6 +186,7 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 | `Content-Security-Policy` | Set in `SecurityHeaders:ContentSecurityPolicy` |
 
 - Scripts never allow inline code.
+- Styles allow `unsafe-inline`, because Angular adds the styles of each component to the page as inline elements.
 - `tests/e2e` is a private pnpm project with Playwright. The project `smoke` has `testDir` `./smoke` and `baseURL` from `E2E_BASE_URL`. It uses one worker and no retry.
 - `watchCsp(page)` collects the console messages that name `Content-Security-Policy` and the `securitypolicyviolation` events, and returns the list.
 - The checks tagged `@smoke` check that `GET /health` answers 200, that `/` loads and shows `app-root`, and that `/` loads with an empty list from `watchCsp`. The checks assume no story data and no fixed host.
