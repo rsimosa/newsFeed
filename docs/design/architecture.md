@@ -25,6 +25,7 @@ Each manager, accessor, and utility is one folder named for the component, for e
 ### Data types
 
 - Inside the app, every service operation takes one **criteria** object and returns one **result** record. A criteria class inherits `CriteriaBase`, which carries the `CancellationToken`, so a method has no token parameter.
+- At an edge (the browser), the types are named **Request** and **Response**: `StoriesRequest`.
 - Each layer has its own criteria and result types. A private helper takes plain parameters.
 
 | Role     | Criteria                                             | Result                                           |
