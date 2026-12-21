@@ -16,6 +16,18 @@ param linuxFxVersion string = 'DOTNETCORE|10.0'
 @description('Per-address request limit per minute. Load and smoke tests override this.')
 param rateLimitPerMinute int = 60
 
+@description('Public site key of the Cloudflare Turnstile widget. With the secret key empty, the human check stays off.')
+param turnstileSiteKey string = ''
+
+@secure()
+@description('Secret key of Cloudflare Turnstile. The deploy takes it from the environment and never from a file in the repository.')
+param turnstileSecretKey string = ''
+
+@secure()
+@description('Secret that signs the session cookie, at least 32 characters when the human check is on. A new value ends all sessions. The deploy takes it from the environment and never from a file in the repository.')
+param sessionSigningKey string = ''
+
+var humanCheckOn = !empty(turnstileSiteKey) && !empty(turnstileSecretKey)
 var suffix = uniqueString(resourceGroup().id)
 var planName = '${namePrefix}-plan'
 var siteName = '${namePrefix}-${suffix}'
@@ -50,6 +62,22 @@ resource site 'Microsoft.Web/sites@2023-12-01' = {
         {
           name: 'RateLimit__PermitPerMinute'
           value: string(rateLimitPerMinute)
+        }
+        {
+          name: 'Session__Required'
+          value: toLower(string(humanCheckOn))
+        }
+        {
+          name: 'Session__SigningKey'
+          value: sessionSigningKey
+        }
+        {
+          name: 'HumanVerification__SiteKey'
+          value: turnstileSiteKey
+        }
+        {
+          name: 'HumanVerification__SecretKey'
+          value: turnstileSecretKey
         }
       ]
     }
