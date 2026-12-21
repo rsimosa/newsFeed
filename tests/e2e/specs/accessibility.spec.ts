@@ -5,7 +5,7 @@ const VIEWPORTS = [
   { width: 1100, height: 800 },
 ];
 const THEMES = ['light', 'dark'];
-const STATES = ['list', 'saved', 'loading', 'error'] as const;
+const STATES = ['list', 'saved', 'loading', 'empty', 'error'] as const;
 
 for (const state of STATES) {
   for (const viewport of VIEWPORTS) {
@@ -35,6 +35,9 @@ for (const state of STATES) {
           });
           await page.goto('/');
           await app.skeletons.waitFor();
+        } else if (state === 'empty') {
+          await page.goto('/?search=xyz');
+          await page.getByText('No stories match "xyz"').waitFor();
         } else {
           await page.route(STORIES_API, (route) => route.fulfill({ status: 503 }));
           await page.goto('/');
