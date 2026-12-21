@@ -12,6 +12,8 @@ function component(directory: string, name: string, extensions = ['ts']): string
 const SHELL: string[] = [
   ...component('', 'app'),
   ...component('features/stories', 'stories'),
+  `${APP}/features/stories/data/updated-time.ts`,
+  `${APP}/shared/format-relative-time.ts`,
   ...component('shared/theme-toggle', 'theme-toggle'),
   ...component('shared/language-switch', 'language-switch'),
   ...component('shared/select', 'select'),
