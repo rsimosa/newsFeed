@@ -13,6 +13,8 @@ specs_for() {
   case "$1" in
     src/app/core/i18n/language.service.ts)
       echo "src/app/shared/language-switch/language-switch.spec.ts" ;;
+    src/app/core/theme.service.ts)
+      echo "src/app/shared/theme-toggle/theme-toggle.spec.ts" ;;
   esac
   return 0
 }

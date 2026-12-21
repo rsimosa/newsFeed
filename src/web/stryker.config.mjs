@@ -2,7 +2,11 @@
 export default {
   testRunner: 'command',
   commandRunner: { command: 'pnpm -s test --watch=false' },
-  mutate: ['src/app/core/i18n/language.service.ts'],
+  mutate: [
+    'src/app/core/i18n/language.service.ts',
+    'src/app/core/theme.service.ts',
+    'src/app/core/stored-value.ts',
+  ],
   thresholds: { high: 90, low: 80, break: 60 },
   incremental: true,
   incrementalFile: '.stryker-cache/incremental.json',
