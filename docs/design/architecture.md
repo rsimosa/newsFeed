@@ -284,7 +284,7 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 
 - `features/stories/data/stories.models.ts` holds the types of the API responses: `StoryItem`, `Comment`, `CommentsResponse`, and `StoriesResponse`.
 - Each field has the name of the field in the JSON. A nullable C# field is `T | null`. The ids and the times are strings.
-- The file holds data only. It has no logic and no query types.
+- The file holds data only. It has no logic. `StoriesQuery` holds the `page` and the `pageSize`, and `DEFAULT_QUERY` holds the first page of `PAGE_SIZE` stories.
 ### API client
 
 - `ApiClient` (`core/http`) is the one door to the API. It adds `API_BASE` (`/api/v1`) before a path. `API_BASE` is the only place that holds the path.
@@ -299,16 +299,33 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 | Shared component | Wraps                     | Inputs and outputs                                                                                         |
 | ---------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `app-segmented`  | `mat-button-toggle-group` | `options` (id, label, shortLabel, icon, selected, count, disabled, showLabel), `label`, `multiple`; `pick` |
+| `app-pager`      | `matButton`, `matInput`   | `page`, `pageCount`, `summary`, `busy`; `pageChange`                                                       |
 
 - **Segmented look:** `app-segmented` reads five CSS custom properties, and each has a default: `--segmented-padding`, `--segmented-text-size`, `--segmented-icon-display`, `--segmented-label-display`, and `--segmented-short-display`. A parent sets them on the element.
 
 ### Stories store
 
-- `StoriesStore` (`features/stories/data`) is provided in root. It holds an `rxResource` whose stream calls `StoriesApiClient.stories()`. It loads when the store is created.
-- It exposes four read-only signals: `result` (the last `StoriesResponse`), `status` (`StoriesStatus`), `isEmpty`, and `error`.
+- `StoriesStore` (`features/stories/data`) is provided in root. It holds an `rxResource` whose stream calls `StoriesApiClient.stories(query)`. It loads when the store is created and when the URL query changes.
+- It exposes six read-only signals: `query`, `result` (the last `StoriesResponse`), `status` (`StoriesStatus`), `refreshing`, `isEmpty`, and `error`.
 - `status` is `error` after a failed call, `loading` while no result exists, and `loaded` otherwise. `isEmpty` is true when the status is `loaded` and the page has no stories.
 - `error` is the `ApiError` that `toApiError` gives, or `undefined`. `retry()` loads again and clears the error.
 - Components read state from the store and never call the API client.
+
+### List state in the URL
+
+- The URL query is the source of the list state. `queryFromParams` (`stories-query.ts`) reads `page` from the URL. A missing or invalid page gives page 1. `queryToParams` writes `page` and leaves out the default page, so the first page has no query string.
+- The URL cannot set the page size. `PAGE_SIZE` in `stories.models.ts` is the only place with the number 10. The web app asks the API for `pageSize=10`.
+- `goToPage(page)` of `StoriesStore` navigates and adds a history entry, so the Back button returns to the previous page. The new URL cancels the request in flight and loads the data.
+- The store keeps the last page that loaded while the next page loads, and `refreshing` is true in this time. `app-stories` keeps the table in this time. After 150 ms (`SLOW_AFTER_MS`) it shows the skeleton.
+
+### Pager
+
+- `app-pager` (`shared/pager`) has the inputs `page`, `pageCount`, `summary`, and `busy`, and the output `pageChange`. The parent writes `summary`, so the pager holds no text about stories. While `busy` is true, the navigation has `aria-busy` and the buttons stay enabled.
+- The pager shows First, Previous, numbered pages with an ellipsis, Next, and Last. The current page uses `aria-current="page"` and the filled button.
+- `pageWindow(page, pageCount)` (`page-window.ts`) gives up to 7 pages in full. With more pages it always gives 7 entries: the first page, the last page, the current page with its neighbors, and `'ellipsis'`. The controls keep their position from page to page.
+- A "Go to page" number input and a Go button jump to any page. A typed page stays inside 1 to `pageCount`, so a value outside the range goes to the nearest valid page.
+- After a page change, the focus stays on the pressed button. When the page change disables that button, the pager moves the focus to a button that works. A polite live region says "Page X of Y".
+- `app-stories` shows the pager in the card below the table when the total is above 0.
 
 ### Saved store
 
@@ -467,7 +484,7 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - The step "Keep the session signing key that Azure has" runs before the deploy of the Bicep file. It reads `Session__SigningKey` from the web app. When the key has fewer than 32 characters, it makes a new one with `openssl rand -hex 32`. It masks the key in the log and gives it to the deploy as `SESSION_SIGNING_KEY`. The key stays the same between deploys.
 - The session cookie `nf_session` is `HttpOnly` and `SameSite=Strict`, and is limited to `/api`. A script cannot read it.
 - `tests/snapshots` is a private pnpm project with Node and TypeScript. It makes pictures of the pages for a reviewer. `pnpm snapshots` takes one of the options `--check`, `--stale`, `--diff`, or `--all`.
-- `pages.ts` lists the pages `list`, `loading`, and `error`. The page `list` has the route `/` and is ready when the tenth row shows. A capture is one page at the widths 360 px and 1100 px in the themes light and dark.
+- `pages.ts` lists the pages `list`, `paging-busy`, `loading`, and `error`. The page `list` has the route `/` and is ready when the tenth row shows. A capture is one page at the widths 360 px and 1100 px in the themes light and dark.
 - `capture.ts` starts the fake Hacker News server on port 4320 and the API on port 4321, or on `FAKE_HN_PORT` and `E2E_API_PORT`. The ports differ from the ports of `tests/e2e`. It opens Chromium with English, UTC, a fixed clock, and reduced motion, and writes PNG files to `docs/screens`. The web build must exist.
 - `sources.ts` lists the source files of each page, and the app files that draw no page, with a reason. `sources.test.ts` fails when an app file is in no list. Update the lists when a file moves.
 - `hash.ts` hashes the source files of a page. A line ending does not change the hash. `docs/screens/manifest.json` holds the hash of each picture. A page is stale when its hash changed or its picture is missing.
