@@ -5,11 +5,12 @@ import { translateSignal } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { phosphorLinkSimple } from '@ng-icons/phosphor-icons/regular';
 import { LanguageSwitch } from './shared/language-switch/language-switch';
+import { ThemeToggle } from './shared/theme-toggle/theme-toggle';
 
 /** The app shell: a skip link, the header, and the outlet of the page. */
 @Component({
   selector: 'app-root',
-  imports: [LanguageSwitch, NgIcon, RouterOutlet],
+  imports: [LanguageSwitch, NgIcon, RouterOutlet, ThemeToggle],
   providers: [provideIcons({ phosphorLinkSimple })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -22,6 +23,7 @@ import { LanguageSwitch } from './shared/language-switch/language-switch';
         </div>
         <div class="header-controls">
           <app-language-switch />
+          <app-theme-toggle />
         </div>
       </div>
     </header>
