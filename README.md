@@ -63,7 +63,7 @@ Other tests:
 - Fake Hacker News server: `pnpm test` in `webapp/tests/fake-hn`.
 - Snapshots: `pnpm test` in `webapp/tests/snapshots`. `pnpm snapshots` in `webapp` makes the pictures.
 - `pnpm test:e2e` builds the web app when a source file is newer than the build.
-- The pre-push hook runs the back-end and front-end unit tests, and the mutation tests on the changed files.
+- The pre-push hook runs the back-end and front-end unit tests. It does not run mutation tests.
 
 ## Mutation
 

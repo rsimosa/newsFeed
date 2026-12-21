@@ -714,7 +714,6 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 - Thresholds: break below 60%, warn below 80%, good above 90%.
 - A surviving mutant means a weak test. We fix the test, not the threshold.
 - The CI job `mutation-web` runs only when the owner starts `ci.yml` by hand with the input `mutation` set. It uploads the HTML reports. A PR never runs it.
-- The pre-push hook runs `webapp/scripts/mutation.mjs` on the changed `.ts` files in `webapp/src/app`. A changed spec maps to its source file.
 - `.stryker-cache`, `reports`, and the Stryker temp folder stay out of Git.
 
 ### Mutation tests for .NET
@@ -726,7 +725,6 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 - A project with tests gets a row in the list. A project with no tests gets no row.
 - A surviving mutant means a weak test. We fix the test, not the threshold.
 - The CI job `mutation` runs only when the owner starts `ci.yml` by hand with the input `mutation` set. It uploads the HTML reports as `mutation-reports`. A PR never runs it.
-- The pre-push hook runs `node backend/scripts/mutation-dotnet.mjs "--since:<base commit>"` when a pushed file ends in `.cs`.
 - When `Session:Required` is true, `HumanSessionMiddleware` answers `403` to each request under `/api/v1/stories` that has no valid session cookie, and does not call the next step. A valid cookie is renewed when less than half of its lifetime is left. The session endpoint and the static files need no session. When `Session:Required` is false, the middleware passes every request on and sets no cookie.
 
 ## Runtime view
