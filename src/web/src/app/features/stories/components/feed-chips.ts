@@ -106,24 +106,21 @@ const POLLS_ID = 'polls';
       }
     }
 
-    .feeds:lang(es) {
-      --segmented-label-display: none;
-      --segmented-short-display: inline;
-    }
-
-    .toggles:lang(es) {
-      --segmented-label-display: none;
-    }
-
-    @media (max-width: 1299px) {
-      .toggles {
+    @media (max-width: 1599px) {
+      .feeds:lang(es) {
         --segmented-label-display: none;
+        --segmented-short-display: inline;
       }
     }
 
     @media (min-width: 900px) {
       :host {
         justify-content: flex-start;
+      }
+    }
+
+    @media (min-width: 1200px) {
+      :host {
         flex-wrap: nowrap;
       }
     }

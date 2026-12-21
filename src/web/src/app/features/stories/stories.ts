@@ -59,12 +59,12 @@ type View = 'Feed' | 'Saved';
       </p>
     }
     <h1 class="visually-hidden">{{ pageTitle() }}</h1>
-    <p class="summary" aria-hidden="true">
-      @if (showPager()) {
-        {{ summary() }}
-      }
-    </p>
     <div class="toolbar">
+      <p class="summary" aria-hidden="true">
+        @if (showPager()) {
+          {{ summary() }}
+        }
+      </p>
       <app-feed-chips class="chips" [showSaved]="isSaved()" (showSavedChange)="setSaved($event)" />
       <div class="tools">
         <app-search-field
@@ -162,31 +162,35 @@ type View = 'Feed' | 'Saved';
     }
 
     .toolbar {
-      display: flex;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'summary search'
+        'chips sort';
       align-items: center;
-      justify-content: space-between;
       gap: var(--space-4);
     }
 
+    .summary {
+      grid-area: summary;
+    }
+
     .chips {
-      flex: 1 0 auto;
+      grid-area: chips;
       min-width: 0;
     }
 
     .tools {
-      display: flex;
-      align-items: center;
-      gap: var(--space-3);
-      margin-inline-start: auto;
+      display: contents;
     }
 
     .search {
-      flex: 0 1 288px;
-      min-width: 140px;
+      grid-area: search;
+      width: 288px;
     }
 
     .sort {
-      flex: none;
+      grid-area: sort;
     }
 
     .card {
@@ -217,13 +221,16 @@ type View = 'Feed' | 'Saved';
 
     @media (max-width: 1199px) {
       .toolbar {
+        display: flex;
         flex-direction: column;
         align-items: stretch;
         gap: var(--space-3);
       }
 
       .tools {
-        margin-inline-start: 0;
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
       }
 
       .search {
