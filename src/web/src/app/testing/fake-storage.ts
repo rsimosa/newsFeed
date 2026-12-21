@@ -12,3 +12,13 @@ export function fakeStorage(initial: Record<string, string> = {}): Storage {
     setItem: (key: string, value: string) => void data.set(key, value),
   };
 }
+
+/** A stand-in for matchMedia that answers the dark color scheme query. */
+export function fakeMatchMedia(prefersDark: boolean): typeof matchMedia {
+  return ((query: string) => ({
+    matches: query === '(prefers-color-scheme: dark)' && prefersDark,
+    media: query,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+  })) as unknown as typeof matchMedia;
+}
