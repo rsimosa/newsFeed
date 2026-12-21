@@ -145,14 +145,25 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 
 - `FeedManager` rejects a number that `StoriesSort` does not define. The error names the field `sort`.
 - `StoriesQueryRules.Order` is a private static method of `Accessors/Stories`. `Rank` keeps the feed order. `Newest` and `Oldest` order by the story time. `Points` and `Comments` order from the largest number. A tie keeps the feed order, so the sort is stable and the rank of a story does not change.
-- `GetPage` runs the trending filter, then the link filter, then the sort, then the paging. When `query.OnlyWithLink` is true, the link filter keeps the stories that have a url.
+- `GetPage` runs the type filter, then the trending filter, then the link filter, then the sort, then the paging. When `query.OnlyWithLink` is true, the link filter keeps the stories that have a url.
+
+### Type filter
+
+`StoriesRequest` has `Type` (query parameter `type`, type `StoryType?`, default null). `StoriesMapper.ToQuery` copies it into `StoriesQuery.Type`. Null keeps every type. A text that is not a name gives 400.
+
+- `FeedManager` is the only place that validates. It rejects a number that `StoryType` does not define. The error names the field `type`.
+- `GetPage` runs the type filter first. The order is: type, trending, link, search, sort, paging.
+- The filter runs on the snapshot of the selected feed. Hacker News has no list of polls (ADR 0002), so `type=Poll` gives only the polls that the feed holds. The result can be empty.
+- `FindTrendingIds` still runs on the whole snapshot. The trending flag of a story does not change with `type`.
+- Polls have no url, so `type=Poll&hasLink=true` gives an empty page. `Total` and `PageCount` are 0.
+- `Total` and `PageCount` count only the kept stories. The ETag hashes the query string, so `type` has its own tag.
 
 ### Search
 
 `StoriesRequest` has `Search` (query parameter `search`, default null). `StoriesMapper.ToQuery` copies it into `StoriesQuery.Search`.
 
 - `FeedManager` rejects a text of more than `StoriesLimits.MaxSearchLength` (100) characters. The error names the field `search`.
-- `StoriesQueryRules.Search` trims the text. An empty text keeps all stories. `GetPage` runs the search after the trending filter and the link filter, and before the paging.
+- `StoriesQueryRules.Search` trims the text. An empty text keeps all stories. `GetPage` runs the search after the type, trending and link filters, and before the paging.
 - The search reads the title and the link only. It does not read the story text or the poll options.
 - The exact group holds the stories whose title or link contains the text, ignoring case. The domain is part of the link.
 - The fuzzy group holds the other stories where every word of the text matches a title word. A word matches when a title word contains it or has an edit distance to it of at most 2 for 8 or more characters, 1 for 4 to 7 characters, and 0 for fewer.

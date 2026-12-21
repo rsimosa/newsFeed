@@ -75,6 +75,7 @@ public static class StoriesTestData
     /// <param name="onlyWithLink">True to keep only the stories with a link.</param>
     /// <param name="trending">True to keep only the trending stories.</param>
     /// <param name="feed">The feed.</param>
+    /// <param name="type">The type to keep, or null for every type.</param>
     /// <returns>The query.</returns>
     public static StoriesQuery Query(
         string? search = null,
@@ -83,7 +84,8 @@ public static class StoriesTestData
         StoriesSort sort = StoriesSort.Newest,
         bool onlyWithLink = false,
         bool trending = false,
-        FeedKind feed = FeedKind.Top)
+        FeedKind feed = FeedKind.Top,
+        StoryType? type = null)
     {
         return new StoriesQuery
         {
@@ -94,6 +96,7 @@ public static class StoriesTestData
             Search = search,
             Sort = sort,
             OnlyWithLink = onlyWithLink,
+            Type = type,
         };
     }
 

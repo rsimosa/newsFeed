@@ -49,4 +49,10 @@ public sealed class StoriesRequest
     /// </summary>
     [FromQuery(Name = "hasLink")]
     public bool HasLink { get; init; }
+
+    /// <summary>
+    /// The type of the stories to keep, or null to keep every type.
+    /// </summary>
+    [FromQuery(Name = "type")]
+    public StoryType? Type { get; init; }
 }

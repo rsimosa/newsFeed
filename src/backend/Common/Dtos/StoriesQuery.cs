@@ -39,4 +39,9 @@ public sealed record StoriesQuery
     /// True to keep only the stories that have a link.
     /// </summary>
     public required bool OnlyWithLink { get; init; }
+
+    /// <summary>
+    /// The type of the stories to keep, or null to keep every type.
+    /// </summary>
+    public StoryType? Type { get; init; }
 }

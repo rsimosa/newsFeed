@@ -153,6 +153,40 @@ public sealed class StoriesEndpointTests : IDisposable
     }
 
     /// <summary>
+    /// The type parameter reaches the manager as a StoryType, and it keeps only the polls of the feed.
+    /// </summary>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Fact]
+    public async Task TypeParameterKeepsOnlyThePolls()
+    {
+        factory.Seed(
+            TestApiFactory.CreateStory(1, "Poll: One?", null, "ann", Start) with { Type = StoryType.Poll },
+            TestApiFactory.CreateStory(2, "A story", "https://example.com/2", "bob", Start),
+            TestApiFactory.CreateStory(3, "Poll: Two?", null, "cid", Start) with { Type = StoryType.Poll });
+
+        using var body = await GetJsonAsync("/api/v1/stories?type=Poll");
+
+        Assert.Equal(["1", "3"], Ids(body));
+        Assert.Equal(2, body.RootElement.GetProperty("total").GetInt32());
+        await factory.Accessor.Received(1).GetStoriesAsync(Arg.Is<GetFeedStoriesCriteria>(criteria => criteria.Query.Type == StoryType.Poll));
+    }
+
+    /// <summary>
+    /// Polls have no link, so the type Poll with hasLink gives an empty page.
+    /// </summary>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Fact]
+    public async Task PollsWithHasLinkGiveAnEmptyPage()
+    {
+        factory.Seed(TestApiFactory.CreateStory(1, "Poll: One?", null, "ann", Start) with { Type = StoryType.Poll });
+
+        using var body = await GetJsonAsync("/api/v1/stories?type=Poll&hasLink=true");
+
+        Assert.Empty(Ids(body));
+        Assert.Equal(0, body.RootElement.GetProperty("total").GetInt32());
+    }
+
+    /// <summary>
     /// A wrong input returns a problem answer that is not cached.
     /// </summary>
     /// <param name="query">The query string.</param>
@@ -169,6 +203,8 @@ public sealed class StoriesEndpointTests : IDisposable
     [InlineData("feed=7")]
     [InlineData("hasLink=maybe")]
     [InlineData("trending=maybe")]
+    [InlineData("type=Nope")]
+    [InlineData("type=7")]
     [InlineData("page=abc")]
     public async Task InvalidInputReturnsProblem(string query)
     {

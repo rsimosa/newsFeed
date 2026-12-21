@@ -5,7 +5,7 @@ namespace NewsFeed.Accessors;
 /// <summary>
 /// Filters, searches, sorts, and pages the stories of one snapshot. The accessor owns these rules so only one page leaves it.
 /// <para>
-/// The filters run in this order: trending, link, search. The sort and the paging come after them.
+/// The filters run in this order: type, trending, link, search. The sort and the paging come after them.
 /// </para>
 /// <para>
 /// The search text is trimmed. An empty search keeps all stories. The exact group holds the stories whose title
@@ -31,7 +31,7 @@ internal static partial class StoriesQueryRules
     private const double MinimumHours = 1;
 
     /// <summary>
-    /// Takes the page of the query from a snapshot. The filters run in this order: trending, link, search. The sort and the paging come after them. The page skips the stories of the earlier pages.
+    /// Takes the page of the query from a snapshot. The filters run in this order: type, trending, link, search. The sort and the paging come after them. The page skips the stories of the earlier pages.
     /// Each story of the page has the trending flag of the whole snapshot.
     /// </summary>
     /// <param name="snapshot">The snapshot.</param>
@@ -41,6 +41,11 @@ internal static partial class StoriesQueryRules
     {
         var trendingIds = FindTrendingIds(snapshot);
         IEnumerable<Story> stories = snapshot.Stories;
+        if (query.Type is not null)
+        {
+            stories = stories.Where(story => story.Type == query.Type);
+        }
+
         if (query.Trending)
         {
             stories = stories.Where(story => trendingIds.Contains(story.Id));

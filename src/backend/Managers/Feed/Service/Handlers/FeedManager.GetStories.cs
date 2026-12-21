@@ -45,6 +45,11 @@ public sealed partial class FeedManager
             errors["feed"] = ["The feed is not known."];
         }
 
+        if (query.Type is { } type && !Enum.IsDefined(type))
+        {
+            errors["type"] = ["The type is not known."];
+        }
+
         ThrowIfErrors(errors);
     }
 }

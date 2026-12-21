@@ -84,10 +84,10 @@ public sealed class OpenApiTests : IDisposable
         using var document = JsonDocument.Parse(await client.GetStringAsync("/openapi/v1.json"));
 
         var parameters = document.RootElement.GetProperty("paths").GetProperty("/api/v1/stories").GetProperty("get").GetProperty("parameters");
-        foreach (var name in new[] { "sort", "feed" })
+        foreach (var name in new[] { "sort", "feed", "type" })
         {
             var parameter = parameters.EnumerateArray().Single(p => string.Equals(p.GetProperty("name").GetString(), name, StringComparison.OrdinalIgnoreCase));
-            var values = Resolve(document.RootElement, parameter.GetProperty("schema")).GetProperty("enum").EnumerateArray();
+            var values = Resolve(document.RootElement, parameter.GetProperty("schema")).GetProperty("enum").EnumerateArray().Where(value => value.ValueKind != JsonValueKind.Null || name != "type");
             Assert.All(values, value => Assert.Equal(JsonValueKind.String, value.ValueKind));
         }
     }

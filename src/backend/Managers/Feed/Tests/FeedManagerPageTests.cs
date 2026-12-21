@@ -95,6 +95,50 @@ public class FeedManagerPageTests : FeedManagerTestBase
     }
 
     /// <summary>
+    /// A type that StoryType does not define throws before the accessor is called, and the error names the field type.
+    /// </summary>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Fact]
+    public async Task TypeThatIsNotDefinedThrowsBeforeTheAccessor()
+    {
+        var manager = CreateManager();
+
+        var error = await Assert.ThrowsAsync<RequestNotValidException>(() => manager.GetStoriesAsync(new GetStoriesCriteria { Query = Query(type: (StoryType)99) }));
+
+        Assert.Equal(["The type is not known."], error.Errors["type"]);
+        await Accessor.DidNotReceive().GetStoriesAsync(Arg.Any<GetFeedStoriesCriteria>());
+    }
+
+    /// <summary>
+    /// A defined type and no type reach the accessor.
+    /// </summary>
+    /// <param name="type">The type, or null.</param>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Theory]
+    [InlineData(null)]
+    [InlineData(StoryType.Poll)]
+    public async Task DefinedTypeAndNullTypeReachTheAccessor(StoryType? type)
+    {
+        Accessor.GetStoriesAsync(Arg.Any<GetFeedStoriesCriteria>()).Returns(new GetFeedStoriesResult
+        {
+            Page = new StoriesPage
+            {
+                Stories = [],
+                Total = 0,
+                PageCount = 0,
+                Page = 1,
+                PageSize = 20,
+                UpdatedAt = Start,
+            }
+        });
+        var manager = CreateManager();
+
+        await manager.GetStoriesAsync(new GetStoriesCriteria { Query = Query(type: type) });
+
+        await Accessor.Received(1).GetStoriesAsync(Arg.Is<GetFeedStoriesCriteria>(criteria => criteria.Query.Type == type));
+    }
+
+    /// <summary>
     /// The error names every field that is not allowed, not only the first.
     /// </summary>
     /// <returns>A task that ends when the test ends.</returns>
