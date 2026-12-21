@@ -269,6 +269,45 @@ public sealed class StoriesEndpointTests : IDisposable
     }
 
     /// <summary>
+    /// The search parameter reaches the manager, and the default is no search.
+    /// </summary>
+    /// <param name="query">The query string.</param>
+    /// <param name="search">The expected value.</param>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Theory]
+    [InlineData("", null)]
+    [InlineData("?search=rust", "rust")]
+    public async Task SearchParameterReachesTheManager(string query, string? search)
+    {
+        factory.Manager.GetStoriesAsync(Arg.Any<GetStoriesCriteria>()).Returns(EmptyPage(1, 10, 0));
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync("/api/v1/stories" + query);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        await factory.Manager.Received(1).GetStoriesAsync(Arg.Is<GetStoriesCriteria>(criteria => criteria.Query.Search == search));
+    }
+
+    /// <summary>
+    /// A search text of 101 characters that the manager rejects gives 400 with a problem document that names the field.
+    /// </summary>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Fact]
+    public async Task SearchTextOfOneHundredAndOneCharactersReturnsProblem()
+    {
+        var errors = new Dictionary<string, string[]> { ["search"] = ["The search text must have at most 100 characters."] };
+        factory.Manager.GetStoriesAsync(Arg.Any<GetStoriesCriteria>()).ThrowsAsync(new RequestNotValidException(errors));
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync("/api/v1/stories?search=" + new string('a', 101));
+        using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        Assert.True(body.RootElement.GetProperty("errors").TryGetProperty("search", out _));
+    }
+
+    /// <summary>
     /// A text that is not a boolean gives 400 with a problem document, and the manager is not called.
     /// </summary>
     /// <returns>A task that ends when the test ends.</returns>

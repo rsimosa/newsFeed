@@ -162,4 +162,47 @@ public class FeedManagerPageTests : FeedManagerTestBase
 
         await Accessor.Received(1).GetStoriesAsync(Arg.Any<GetFeedStoriesCriteria>());
     }
+
+    /// <summary>
+    /// A search text of 101 characters throws before the accessor is called, and the error names the field search.
+    /// </summary>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Fact]
+    public async Task SearchTextOfOneHundredAndOneCharactersThrowsBeforeTheAccessor()
+    {
+        var manager = CreateManager();
+        var query = Query(search: new string('a', StoriesLimits.MaxSearchLength + 1));
+
+        var error = await Assert.ThrowsAsync<RequestNotValidException>(() => manager.GetStoriesAsync(new GetStoriesCriteria { Query = query }));
+
+        Assert.Equal(["The search text must have at most 100 characters."], error.Errors["search"]);
+        await Accessor.DidNotReceive().GetStoriesAsync(Arg.Any<GetFeedStoriesCriteria>());
+    }
+
+    /// <summary>
+    /// A search text of 100 characters reaches the accessor.
+    /// </summary>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Fact]
+    public async Task SearchTextOfOneHundredCharactersReachesTheAccessor()
+    {
+        Accessor.GetStoriesAsync(Arg.Any<GetFeedStoriesCriteria>()).Returns(new GetFeedStoriesResult
+        {
+            Page = new StoriesPage
+            {
+                Stories = [],
+                Total = 0,
+                PageCount = 0,
+                Page = 1,
+                PageSize = 10,
+                UpdatedAt = Start,
+            },
+        });
+        var manager = CreateManager();
+        var query = Query(search: new string('a', StoriesLimits.MaxSearchLength));
+
+        await manager.GetStoriesAsync(new GetStoriesCriteria { Query = query });
+
+        await Accessor.Received(1).GetStoriesAsync(Arg.Any<GetFeedStoriesCriteria>());
+    }
 }
