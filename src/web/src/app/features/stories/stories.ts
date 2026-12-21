@@ -8,21 +8,38 @@ import {
 } from '@angular/core';
 import { translateSignal } from '@jsverse/transloco';
 import { LoadingScreen } from '../../shared/loading-screen/loading-screen';
+import { StoryTableSkeleton } from './components/story-table-skeleton';
 import { StoriesStore } from './data/stories.store';
 
-/** The stories page: the heading, the list container, and the loading screen of the first load. */
+/** The stories page: the heading, the list container, the skeleton, and the loading screen of the first load. */
 @Component({
   selector: 'app-stories',
-  imports: [LoadingScreen],
+  imports: [LoadingScreen, StoryTableSkeleton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (showLoadingScreen()) {
       <app-loading-screen animate.leave="screen-leave" />
     }
     <h1 class="visually-hidden">{{ pageTitle() }}</h1>
-    <div id="stories-list" tabindex="-1"></div>
+    <div id="stories-list" tabindex="-1">
+      @if (showSkeleton()) {
+        <app-story-table-skeleton />
+      }
+    </div>
   `,
   styles: `
+    :host {
+      --row-height: 72px;
+      --head-height: 41px;
+    }
+
+    @media (max-width: 899px) {
+      :host {
+        --row-height: 150px;
+        --head-height: 0px;
+      }
+    }
+
     #stories-list:focus {
       outline: none;
     }
@@ -38,5 +55,6 @@ export class Stories {
       this.hasLoaded.set(true);
     }
   });
+  protected readonly showSkeleton = computed(() => this.store.status() === 'loading');
   protected readonly showLoadingScreen = computed(() => !this.hasLoaded());
 }
