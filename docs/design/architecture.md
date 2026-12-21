@@ -37,9 +37,10 @@ Each manager, accessor, and utility is one folder named for the component, for e
 
 ### Libraries (checked 2026-12-16)
 
-| Package         | Version | Use                                               |
-| --------------- | ------- | ------------------------------------------------- |
-| `@angular/core` | 22.3    | The framework. Standalone components and signals. |
+| Package                                | Version | Use                                               |
+| -------------------------------------- | ------- | ------------------------------------------------- |
+| `@angular/core`                        | 22.3    | The framework. Standalone components and signals. |
+| `@angular/material` and `@angular/cdk` | 22.3    | The controls.                                     |
 
 ### Color
 
@@ -47,6 +48,13 @@ Each manager, accessor, and utility is one folder named for the component, for e
 - Colors are CSS variables in one place. Components never hard-code a color.
 - The roles are the accent (`primary`), the warm `secondary`, the `neutral` surfaces, `error`, and `success`.
 - Never edit `theme-tokens.scss` by hand. The header of the file says so.
+
+### Material
+
+- Material gives keyboard behavior and ARIA. Our `--color-*` tokens give the look, through the `--mat-sys-*` variables.
+- The theme follows `prefers-color-scheme`. A `data-theme` attribute on `html` with the value `light` or `dark` forces one theme.
+- All colors are CSS variables. Both themes keep a contrast of 4.5:1.
+- The theme uses CSS `color-scheme` and `light-dark()`, so no script runs before the first paint.
 
 ### Fonts
 
