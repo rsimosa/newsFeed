@@ -1,6 +1,6 @@
 import { test, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildComments, buildJobs, buildStories, createFakeHn } from './server.mjs';
+import { buildComments, buildExtras, buildStories, createFakeHn } from './server.mjs';
 
 const server = createFakeHn({ seed: 1, count: 45 });
 let base;
@@ -44,15 +44,25 @@ test('the top list has every story and the items resolve', async () => {
   }
 });
 
-test('buildJobs is deterministic and builds six job items with a link', () => {
-  assert.deepEqual(buildJobs(2), buildJobs(2));
-  const jobs = buildJobs(1);
-  assert.equal(jobs.length, 6);
-  assert.ok(jobs.every((job) => job.type === 'job' && job.url !== undefined));
+test('buildExtras is deterministic and has text, no url, and job items', () => {
+  assert.deepEqual(buildExtras(2), buildExtras(2));
+  const { ask, show, job } = buildExtras(1);
+  assert.equal(ask.length, 12);
+  assert.equal(show.length, 12);
+  assert.equal(job.length, 6);
+  assert.ok(ask.every((story) => story.url === undefined && story.text !== undefined));
+  assert.ok(show.every((story) => story.url !== undefined && story.text !== undefined));
+  assert.ok(job.every((story) => story.type === 'job' && story.url !== undefined));
 });
 
-test('the new, best and job lists have their sizes and items that resolve', async () => {
-  const sizes = { newstories: 45, beststories: 20, jobstories: 6 };
+test('the new, best, ask, show and job lists have their sizes and items that resolve', async () => {
+  const sizes = {
+    newstories: 45,
+    beststories: 20,
+    askstories: 12,
+    showstories: 12,
+    jobstories: 6,
+  };
   for (const [list, size] of Object.entries(sizes)) {
     const listed = await ids(list);
     assert.equal(listed.length, size, list);
@@ -72,6 +82,30 @@ test('the new list is ordered by time and the best list is a subset of the top l
   );
   const topIds = new Set(await ids('topstories'));
   assert.ok((await ids('beststories')).every((id) => topIds.has(id)));
+});
+
+test('the ask, show and job items have the right types', async () => {
+  const asks = await Promise.all((await ids('askstories')).map(item));
+  assert.ok(asks.every((story) => story.type === 'story' && story.text && !story.url));
+  const shows = await Promise.all((await ids('showstories')).map(item));
+  assert.ok(shows.every((story) => story.type === 'story' && story.url));
+  const jobs = await Promise.all((await ids('jobstories')).map(item));
+  assert.ok(jobs.every((story) => story.type === 'job'));
+});
+
+test('no id is in two lists', async () => {
+  const lists = ['topstories', 'askstories', 'showstories', 'jobstories'];
+  const all = (await Promise.all(lists.map(ids))).flat();
+  assert.equal(new Set(all).size, 45 + 12 + 12 + 6);
+});
+
+test('the comments of an ask story resolve', async () => {
+  const asks = await Promise.all((await ids('askstories')).map(item));
+  const withKids = asks.find((story) => story.kids !== undefined);
+  assert.ok(withKids);
+  for (const id of withKids.kids) {
+    assert.equal((await item(id)).parent, withKids.id);
+  }
 });
 
 test('the top list is ordered by score', async () => {
@@ -154,6 +188,15 @@ test('fail-items fails only the listed items until reset', async () => {
   assert.equal((await fetch(`${base}/v0/item/${story.id}.json`)).status, 503);
   await post('/__control/reset');
   assert.equal((await fetch(`${base}/v0/item/${story.id}.json`)).status, 200);
+});
+
+test('updates is empty until a test sets it and reset clears it', async () => {
+  const path = '/v0/updates.json';
+  assert.deepEqual(await (await fetch(base + path)).json(), { items: [], profiles: [] });
+  await post('/__control/updates', { items: [7, 8] });
+  assert.deepEqual(await (await fetch(base + path)).json(), { items: [7, 8], profiles: [] });
+  await post('/__control/reset');
+  assert.deepEqual(await (await fetch(base + path)).json(), { items: [], profiles: [] });
 });
 
 test('stories replaces the stories', async () => {

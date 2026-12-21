@@ -8,18 +8,20 @@ const DEFAULT_COUNT = 45;
 const NO_URL_EVERY = 7;
 const TEXT_EVERY = 5;
 const BEST_COUNT = 20;
-const JOB_COUNT = 6;
-const JOB_FIRST_ID = 46_000_000;
-const STEP_JOB_SECONDS = 1200;
 const MAX_KIDS = 5;
-const COMMENT_FIRST_ID = 47_000_000;
+const COMMENT_FIRST_ID = { story: 47_000_000, ask: 48_000_000, show: 49_000_000 };
 const COMMENT_STEP_SECONDS = 60;
+const EXTRA_COUNT = { ask: 12, show: 12, job: 6 };
+const EXTRA_FIRST_ID = { ask: 44_000_000, show: 45_000_000, job: 46_000_000 };
 const LIST_PATHS = {
   '/v0/topstories.json': 'top',
   '/v0/newstories.json': 'new',
   '/v0/beststories.json': 'best',
+  '/v0/askstories.json': 'ask',
+  '/v0/showstories.json': 'show',
   '/v0/jobstories.json': 'job',
 };
+const UPDATES_PATH = '/v0/updates.json';
 const LEADS = [
   'Show HN',
   'Ask HN',
@@ -71,7 +73,7 @@ export function buildStories(seed = 1, count = DEFAULT_COUNT) {
     if (index % TEXT_EVERY === 0) {
       story.text = `<p>Notes for story ${index + 1}.</p>`;
     }
-    addKids(story, COMMENT_FIRST_ID + seed * 1000 + index * 10);
+    addKids(story, COMMENT_FIRST_ID.story + seed * 1000 + index * 10);
     stories.push(story);
   }
   return stories;
@@ -119,23 +121,49 @@ export function buildComments(parents) {
 }
 
 /**
- * Builds the seeded job posts. Each one has a link.
+ * Builds the seeded ask, show and job items. Ask and show items have text and kids. Ask items have no
+ * url. Show and job items have a url.
  * @param {number} seed A whole number that shifts the ids.
- * @returns {object[]} Items shaped like the Hacker News API.
+ * @returns {{ask: object[], show: object[], job: object[]}} Items shaped like the Hacker News API.
  */
-export function buildJobs(seed = 1) {
-  return Array.from({ length: JOB_COUNT }, (_, index) => {
-    const id = JOB_FIRST_ID + seed * 1000 - index;
-    return {
-      id,
+export function buildExtras(seed = 1) {
+  const build = (kind, make) =>
+    Array.from({ length: EXTRA_COUNT[kind] }, (_, index) => {
+      const id = EXTRA_FIRST_ID[kind] + seed * 1000 - index;
+      const item = {
+        id,
+        by: AUTHORS[(index + seed) % AUTHORS.length],
+        time: BASE_TIME + seed * 100 - index * STEP_SECONDS * 2,
+        ...make(index, id),
+      };
+      if (kind !== 'job') {
+        addKids(item, COMMENT_FIRST_ID[kind] + seed * 1000 + index * 10);
+      }
+      return item;
+    });
+  return {
+    ask: build('ask', (index) => ({
+      type: 'story',
+      title: `Ask HN: How do you handle topic ${index + 1}?`,
+      text: `<p>Question ${index + 1} for the readers.</p>`,
+      score: 5 + ((index * 11) % 60),
+      descendants: (index * 5) % 50,
+    })),
+    show: build('show', (index, id) => ({
+      type: 'story',
+      title: `Show HN: Project ${index + 1}`,
+      url: `https://example.org/show/${id}`,
+      text: `<p>About project ${index + 1}.</p>`,
+      score: 8 + ((index * 13) % 80),
+      descendants: (index * 2) % 20,
+    })),
+    job: build('job', (index, id) => ({
       type: 'job',
-      by: AUTHORS[(index + seed) % AUTHORS.length],
-      time: BASE_TIME + seed * 100 - index * STEP_JOB_SECONDS,
       title: `Company ${index + 1} is hiring an engineer`,
       url: `https://jobs.example.net/${id}`,
       score: 1,
-    };
-  });
+    })),
+  };
 }
 
 function byScoreDescending(stories) {
@@ -170,8 +198,9 @@ function sleep(ms) {
  */
 export function createFakeHn({ seed = 1, count = DEFAULT_COUNT } = {}) {
   let stories = buildStories(seed, count);
-  let jobs = buildJobs(seed);
-  let comments = buildComments(stories);
+  let extras = buildExtras(seed);
+  let comments = buildComments([...stories, ...extras.ask, ...extras.show]);
+  let updatedIds = [];
   let failingItems = new Map();
   let delayMs = 0;
   let failStatus = null;
@@ -179,8 +208,9 @@ export function createFakeHn({ seed = 1, count = DEFAULT_COUNT } = {}) {
 
   function reset() {
     stories = buildStories(seed, count);
-    jobs = buildJobs(seed);
-    comments = buildComments(stories);
+    extras = buildExtras(seed);
+    comments = buildComments([...stories, ...extras.ask, ...extras.show]);
+    updatedIds = [];
     failingItems = new Map();
     delayMs = 0;
     failStatus = null;
@@ -207,11 +237,13 @@ export function createFakeHn({ seed = 1, count = DEFAULT_COUNT } = {}) {
     if (feed === 'best') {
       return byCommentsDescending(stories).slice(0, BEST_COUNT);
     }
-    return jobs;
+    return extras[feed];
   }
 
   function findItem(id) {
-    return [...stories, ...jobs, ...comments].find((item) => item.id === id);
+    return [...stories, ...extras.ask, ...extras.show, ...extras.job, ...comments].find(
+      (item) => item.id === id,
+    );
   }
 
   async function handleApi(request, response, path) {
@@ -221,6 +253,10 @@ export function createFakeHn({ seed = 1, count = DEFAULT_COUNT } = {}) {
     }
     if (failStatus !== null) {
       send(response, failStatus, JSON.stringify({ error: 'fake failure' }));
+      return;
+    }
+    if (path === UPDATES_PATH) {
+      send(response, 200, JSON.stringify({ items: updatedIds, profiles: [] }));
       return;
     }
     const feed = LIST_PATHS[path];
@@ -266,6 +302,8 @@ export function createFakeHn({ seed = 1, count = DEFAULT_COUNT } = {}) {
       failStatus = body.status ?? null;
     } else if (path === '/__control/fail-items') {
       failingItems = new Map((body.ids ?? []).map((id) => [id, body.status ?? 500]));
+    } else if (path === '/__control/updates') {
+      updatedIds = body.items ?? [];
     } else if (path === '/__control/stories') {
       const items = Array.isArray(body) ? body : buildStories(body.seed, body.count);
       stories = items.map((item) => ({ type: 'story', by: 'ada', time: BASE_TIME, ...item }));
