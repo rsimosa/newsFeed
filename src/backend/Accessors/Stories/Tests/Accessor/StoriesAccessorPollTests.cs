@@ -216,6 +216,7 @@ public class StoriesAccessorPollTests
     [Fact]
     public async Task PollOptionsLoadWithinTheConcurrencyLimit()
     {
+        var gate = new object();
         var inFlight = 0;
         var maxInFlight = 0;
         var handler = new FakeHttpMessageHandler(async (request, token) =>
@@ -233,24 +234,29 @@ public class StoriesAccessorPollTests
             var id = FakeHttpMessageHandler.ItemId(request);
             if (id == 1)
             {
-                return FakeHttpMessageHandler.Reply(HttpStatusCode.OK, PollJson("[" + string.Join(',', Enumerable.Range(101, 30)) + "]"));
+                return FakeHttpMessageHandler.Reply(HttpStatusCode.OK, PollJson("[" + string.Join(',', Enumerable.Range(101, 12)) + "]"));
             }
 
-            var now = Interlocked.Increment(ref inFlight);
-            int seen;
-            while (now > (seen = Volatile.Read(ref maxInFlight)) && Interlocked.CompareExchange(ref maxInFlight, now, seen) != seen)
+            lock (gate)
             {
+                inFlight++;
+                maxInFlight = Math.Max(maxInFlight, inFlight);
             }
 
-            await Task.Delay(TimeSpan.FromMilliseconds(id % 3 * 15), token);
-            Interlocked.Decrement(ref inFlight);
+            // Every request lasts long enough that requests overlap when the limit lets them.
+            await Task.Delay(TimeSpan.FromMilliseconds(20), token);
+            lock (gate)
+            {
+                inFlight--;
+            }
+
             return FakeHttpMessageHandler.Reply(HttpStatusCode.OK, DefaultOption(id));
         });
         using var host = new AccessorHost(handler, new() { ["Stories:MaxConcurrency"] = "1" });
 
         var snapshot = await host.Accessor.GetSnapshotAsync(FeedKind.Top);
 
-        Assert.Equal(30, Assert.Single(snapshot.Stories).Poll!.Options.Count);
+        Assert.Equal(12, Assert.Single(snapshot.Stories).Poll!.Options.Count);
         Assert.Equal(1, maxInFlight);
     }
 

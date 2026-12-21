@@ -201,9 +201,13 @@ describe('AuthorStore', () => {
     storiesRequest().flush(page('x', 3));
     await settle();
     vi.useFakeTimers();
-    store.setSearch('rust');
-    await vi.advanceTimersByTimeAsync(400);
-    vi.useRealTimers();
+    try {
+      store.setSearch('rust');
+      await vi.advanceTimersByTimeAsync(400);
+    } finally {
+      vi.useRealTimers();
+    }
+    await settle();
     expect(router.url).toBe('/authors/pg?page=3&search=rust');
   });
 
