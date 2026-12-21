@@ -9,6 +9,7 @@ async function render(): Promise<HTMLElement> {
     title: 'A tiny tool',
     link: 'https://example.com/post',
     author: 'pg',
+    rank: '01',
     domain: 'example.com',
     age: '12 min. ago',
   };
@@ -34,6 +35,11 @@ describe('StoryTitle', () => {
     expect(domain.getAttribute('href')).toBe('https://example.com/post');
     expect(domain.getAttribute('tabindex')).toBe('-1');
     expect(domain.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('shows the rank before the title', async () => {
+    const element = await render();
+    expect(element.querySelector('.rank-inline')!.textContent).toBe('01');
   });
 
   it('shows the author and the age', async () => {

@@ -10,6 +10,7 @@ import { translateSignal } from '@jsverse/transloco';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="title-line">
+      <span class="rank-inline">{{ rank() }}</span>
       <a
         class="title"
         [href]="link()"
@@ -38,7 +39,8 @@ import { translateSignal } from '@jsverse/transloco';
       display: block;
     }
 
-    .age-line {
+    .age-line,
+    .rank-inline {
       display: none;
     }
 
@@ -112,6 +114,16 @@ import { translateSignal } from '@jsverse/transloco';
         display: none;
       }
 
+      .rank-inline {
+        display: block;
+        flex: none;
+        color: var(--color-on-surface-variant);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        line-height: 22px;
+        font-variant-numeric: tabular-nums;
+      }
+
       .title {
         -webkit-line-clamp: 3;
       }
@@ -129,6 +141,7 @@ export class StoryTitle {
   readonly title = input.required<string>();
   readonly link = input.required<string>();
   readonly author = input.required<string>();
+  readonly rank = input.required<string>();
   readonly domain = input.required<string>();
   readonly age = input.required<string>();
 

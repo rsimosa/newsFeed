@@ -66,6 +66,7 @@ function domainOf(url: string | null): string {
             [title]="row.story.title"
             [link]="row.link"
             [author]="row.story.author"
+            [rank]="row.rank"
             [domain]="row.domain"
             [age]="row.age"
           />
