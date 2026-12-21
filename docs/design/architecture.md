@@ -333,7 +333,7 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 ### Dev server
 
 - In development the app runs on port 4200 and the API runs on port 5056. The script `start` runs `ng serve --ssl --proxy-config proxy.conf.json`.
-- `src/web/proxy.conf.json` sends `/api` and `/health` to `http://localhost:5056`, so the browser sends no cross-origin call.
+- `webapp/proxy.conf.json` sends `/api` and `/health` to `http://localhost:5056`, so the browser sends no cross-origin call.
 - The dev server uses a self-signed certificate that Angular creates.
 
 ### Folder structure
@@ -632,7 +632,7 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 - Pre-commit: format and lint on staged files. Pre-push: build and tests.
 - The report shows totals and each file under 80% lines or 80% branches.
 - The front end uses `pnpm test:coverage` (`@vitest/coverage-v8`).
-- The back end uses `coverage.runsettings` (coverlet). Test projects, `NewsFeed.Testing` and generated files are not counted. The script merges the files of the test projects and takes the most hits for each line.
+- The back end uses `backend/coverage.runsettings` (coverlet). Test projects, `NewsFeed.Testing` and generated files are not counted. The script merges the files of the test projects and takes the most hits for each line.
 - The report does not block a PR. The goal is 80% lines and 80% branches in every file.
 - `Api.IntegrationTests` can replace the primary handler of `HackerNewsHttpClient.ClientName` with `FakeHttpMessageHandler`, through `WithWebHostBuilder` and `ConfigureServices`. The test then runs the real mapper, accessor, manager and controller with no network call. `PollsTests` does this for polls.
 - The API serves the built SPA from `wwwroot`.
@@ -648,22 +648,22 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 
 - Scripts never allow inline code.
 - Styles allow `unsafe-inline`, because Angular adds the styles of each component to the page as inline elements.
-- `tests/e2e` is a private pnpm project with Playwright. The project `smoke` has `testDir` `./smoke` and `baseURL` from `E2E_BASE_URL`. It uses one worker and no retry.
+- `webapp/tests/e2e` is a private pnpm project with Playwright. The project `smoke` has `testDir` `./smoke` and `baseURL` from `E2E_BASE_URL`. It uses one worker and no retry.
 - `watchCsp(page)` collects the console messages that name `Content-Security-Policy` and the `securitypolicyviolation` events, and returns the list.
 - The checks tagged `@smoke` check that `GET /health` answers 200, that `/` loads and shows `app-root`, and that `/` loads with an empty list from `watchCsp`. The checks assume no story data and no fixed host.
 - The run needs the API with the built web app.
-- The project `chromium` runs when `E2E_BASE_URL` is not set. It has `testDir` `./specs`, one worker, and no retry. Its `webServer` starts `dotnet run --project ../../src/backend/Api --no-launch-profile` on port 4311, or on `E2E_API_PORT`.
-- The server runs with `ASPNETCORE_ENVIRONMENT` set to `Production` and `ASPNETCORE_WEBROOT` set to `src/web/dist/web/browser`. It is ready when `GET /health` answers 200.
-- `tests/fake-hn` is a private Node project with no packages. `pnpm start` runs `server.mjs` on port 4310, or on `FAKE_HN_PORT`. The server uses only Node built-in modules.
+- The project `chromium` runs when `E2E_BASE_URL` is not set. It has `testDir` `./specs`, one worker, and no retry. Its `webServer` starts `dotnet run --project ../../../backend/src/Api --no-launch-profile` on port 4311, or on `E2E_API_PORT`.
+- The server runs with `ASPNETCORE_ENVIRONMENT` set to `Production` and `ASPNETCORE_WEBROOT` set to `webapp/dist/web/browser`. It is ready when `GET /health` answers 200.
+- `webapp/tests/fake-hn` is a private Node project with no packages. `pnpm start` runs `server.mjs` on port 4310, or on `FAKE_HN_PORT`. The server uses only Node built-in modules.
 - The fake server answers `GET /v0/topstories.json`, `GET /v0/newstories.json`, `GET /v0/beststories.json`, `GET /v0/jobstories.json`, and `GET /v0/item/<id>.json`. An unknown item gives `null`. An unknown path gives 404. The top list holds the 45 stories and the 2 polls, in descending order of score. The polls are in no other list. A test that replaces the stories with `/__control/stories` gets a top list with only those stories, until `/__control/reset`. The new list is in descending order of time. The best list holds the 20 stories with the most comments. The job list holds 6 job posts.
 - `buildStories(seed, count)` builds the stories, 45 by default. With the 2 polls, the top list has 47 items. The same seed gives the same stories. Every second story has the title word "Rust", every seventh story has no `url`, and every fifth story has `text`.
 - `buildPolls(seed)` builds two poll items and their `pollopt` items. The first poll has three options with votes. The second poll has three options with 0 votes. Only the top list names the two polls, and no list names a poll option. The fixture exports `FAKE_POLL_IDS` for the two ids.
 - The fake server answers `GET /v0/user/<id>.json` for every author in the data, with `id`, `created`, `karma`, and `submitted`. `buildUsers(items)` builds the users. `submitted` holds the ids of the items of the user, newest first. An unknown user, such as `nobody`, gives `null`. The `fakeHn` fixture has `user(id)` and `poll(id)` to read them.
 - The control paths under `/__control/` are `reset`, `delay`, `fail`, `stories`, and `requests`. A bad control body gives 400.
 - The `webServer` of the project `chromium` starts the fake server before the API. The API gets `HackerNews__BaseUrl` set to the address of the fake server. The `fakeHn` fixture in `fixtures.ts` resets the fake server before each test.
-- `pnpm test` in `tests/e2e` first runs `scripts/build-web-if-stale.mjs`. The script builds `src/web` when the build is missing or older than a source file.
+- `pnpm test` in `webapp/tests/e2e` first runs `scripts/build-web-if-stale.mjs`. The script builds `webapp` when the build is missing or older than a source file.
 - `AppPage` opens the page and runs an axe scan with the WCAG 2.0 to 2.2 rules at levels A and AA. The test from `fixtures.ts` fails on a content policy violation, through `watchCsp`.
-- The CI job `e2e` builds the web app, installs Chromium, and runs `pnpm test` in `tests/e2e`.
+- The CI job `e2e` builds the web app, installs Chromium, and runs `pnpm test` in `webapp/tests/e2e`.
 - Every failure answers in the problem details format with the content type `application/problem+json`. `AddApi` calls `AddProblemDetails` and registers three exception handlers in this order: `RequestNotValidExceptionHandler`, `NewsFeedExceptionHandler`, and `UnhandledExceptionHandler`. `UseApi` calls `UseExceptionHandler`.
 - `RequestNotValidException` gives 400 with `ValidationProblemDetails`. `errors` maps each field to its messages. The handler writes no log entry, because the client caused the error.
 - `NewsFeedException` gives 503 with `Retry-After: 5`. The handler writes one warning, "A service is not available."
@@ -682,7 +682,7 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 - The workflow logs in to Azure with OIDC. It reads the variables `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_RESOURCE_GROUP`, and `AZURE_LOCATION`. GitHub holds no Azure key.
 - The workflow makes the resource group and deploys `deploy/main.bicep`. It builds the web app, publishes the API, and copies the web build into `wwwroot` of the output. Then it deploys the zip, waits for `/health` (8 tries, 15 seconds apart), and runs the smoke test on the URL.
 - The workflow `.github/workflows/smoke.yml` runs the project `smoke` each day at 05:00 UTC, and by hand (`workflow_dispatch`) with the required input `url`. It has the permission `contents: read`, holds no key, and needs no Azure credential.
-- The URL comes from the input `url`, or from the repository variable `SMOKE_URL`. When the URL is empty, the workflow prints a notice and skips every other step. Otherwise it installs the packages of `tests/e2e` and Chromium, and runs the project with `E2E_BASE_URL` set to the URL.
+- The URL comes from the input `url`, or from the repository variable `SMOKE_URL`. When the URL is empty, the workflow prints a notice and skips every other step. Otherwise it installs the packages of `webapp/tests/e2e` and Chromium, and runs the project with `E2E_BASE_URL` set to the URL.
 - The workflow uploads `playwright-report` and `test-results` as artifacts, also when the test fails.
 - The repository holds no signing key and no secret key. The keys of a running app come from the release pipeline.
 - `deploy/main.bicep` has the parameters `turnstileSiteKey`, `turnstileSecretKey`, and `sessionSigningKey`. Each is an empty string by default. The secret key and the signing key are `@secure()`. `deploy/main.bicepparam` reads each from an environment variable with an empty default.
@@ -690,13 +690,13 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 - The workflow reads `TURNSTILE_SITE_KEY` from the variables and `TURNSTILE_SECRET_KEY` from the secrets of the environment `production`.
 - The step "Keep the session signing key that Azure has" runs before the deploy of the Bicep file. It reads `Session__SigningKey` from the web app. When the key has fewer than 32 characters, it makes a new one with `openssl rand -hex 32`. It masks the key in the log and gives it to the deploy as `SESSION_SIGNING_KEY`. The key stays the same between deploys.
 - The session cookie `nf_session` is `HttpOnly` and `SameSite=Strict`, and is limited to `/api`. A script cannot read it.
-- `tests/snapshots` is a private pnpm project with Node and TypeScript. It makes pictures of the pages for a reviewer. `pnpm snapshots` takes one of the options `--check`, `--stale`, `--diff`, or `--all`.
+- `webapp/tests/snapshots` is a private pnpm project with Node and TypeScript. It makes pictures of the pages for a reviewer. `pnpm snapshots` takes one of the options `--check`, `--stale`, `--diff`, or `--all`.
 - `pages.ts` lists the pages `list`, `paging-busy`, `loading`, and `error`. The page `list` has the route `/` and is ready when the tenth row shows. A capture is one page at the widths 360 px and 1100 px in the themes light and dark.
-- `capture.ts` starts the fake Hacker News server on port 4320 and the API on port 4321, or on `FAKE_HN_PORT` and `E2E_API_PORT`. The ports differ from the ports of `tests/e2e`. It opens Chromium with English, UTC, a fixed clock, and reduced motion, and writes PNG files to `docs/screens`. The web build must exist.
+- `capture.ts` starts the fake Hacker News server on port 4320 and the API on port 4321, or on `FAKE_HN_PORT` and `E2E_API_PORT`. The ports differ from the ports of `webapp/tests/e2e`. It opens Chromium with English, UTC, a fixed clock, and reduced motion, and writes PNG files to `docs/screens`. The web build must exist.
 - `sources.ts` lists the source files of each page, and the app files that draw no page, with a reason. `sources.test.ts` fails when an app file is in no list. Update the lists when a file moves.
 - `hash.ts` hashes the source files of a page. A line ending does not change the hash. `docs/screens/manifest.json` holds the hash of each picture. A page is stale when its hash changed or its picture is missing.
-- `--check` exits with 1 when a page is stale. `--stale` captures the stale pages and `--all` captures every page. `--diff` captures every page into `tests/snapshots/tmp/diff`, compares each picture with pixelmatch, and prints a Markdown table.
-- The CI job `snapshots` builds the web app and runs `pnpm test` in `tests/snapshots`. It does not compare pixels.
+- `--check` exits with 1 when a page is stale. `--stale` captures the stale pages and `--all` captures every page. `--diff` captures every page into `webapp/tests/snapshots/tmp/diff`, compares each picture with pixelmatch, and prints a Markdown table.
+- The CI job `snapshots` builds the web app and runs `pnpm test` in `webapp/tests/snapshots`. It does not compare pixels.
 
 ### Resilience of web service calls
 
@@ -709,24 +709,24 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 
 ### Mutation tests
 
-- Stryker JS mutates the files in `mutate` in `src/web/stryker.config.mjs`. A new logic file joins the list in its own task. The list holds `features/stories/data/poll-shares.ts`.
-- Run `pnpm mutation` in `src/web`. `scripts/mutation.sh` runs Stryker for each listed file with the spec of that file. It skips a file with no spec or not in the list. It keeps one cache and one HTML report for each file.
+- Stryker JS mutates the files in `mutate` in `webapp/stryker.config.mjs`. A new logic file joins the list in its own task. The list holds `features/stories/data/poll-shares.ts`.
+- Run `pnpm mutation` in `webapp`. `scripts/mutation.sh` runs Stryker for each listed file with the spec of that file. It skips a file with no spec or not in the list. It keeps one cache and one HTML report for each file.
 - Thresholds: break below 60%, warn below 80%, good above 90%.
 - A surviving mutant means a weak test. We fix the test, not the threshold.
 - The CI job `mutation-web` runs only when the owner starts `ci.yml` by hand with the input `mutation` set. It uploads the HTML reports. A PR never runs it.
-- The pre-push hook runs `scripts/mutation.sh` on the changed `.ts` files in `src/web/src/app`. A changed spec maps to its source file.
+- The pre-push hook runs `scripts/mutation.sh` on the changed `.ts` files in `webapp/src/app`. A changed spec maps to its source file.
 - `.stryker-cache`, `reports`, and the Stryker temp folder stay out of Git.
 
 ### Mutation tests for .NET
 
 - Stryker.NET mutates the service projects that have tests. The tool `dotnet-stryker` is pinned in `.config/dotnet-tools.json`.
-- `stryker-config.json` mutates `**/*.cs`. It leaves out `**/Extensions/**`, `**/*Options.cs`, `**/*Exception.cs`, `**/Tests/**`, `**/obj/**`, and `**/bin/**`.
+- `backend/stryker-config.json` mutates `**/*.cs`. It leaves out `**/Extensions/**`, `**/*Options.cs`, `**/*Exception.cs`, `**/Tests/**`, `**/obj/**`, and `**/bin/**`.
 - Thresholds: break below 60%, warn below 80%, good above 90%. The reporters are `html`, `json`, and `progress`.
-- `scripts/mutation-dotnet.sh` restores the tool. It runs Stryker once for each row of its list, in `src/backend/<folder>/Tests`. A row names a test folder and a service project. It passes its arguments to Stryker. It writes the reports to `StrykerOutput/<project>`. It runs every row and exits with 1 if one row failed.
+- `backend/scripts/mutation-dotnet.sh` restores the tool. It runs Stryker once for each row of its list, in `backend/src/<folder>/Tests`. A row names a test folder and a service project. It passes its arguments to Stryker. It writes the reports to `StrykerOutput/<project>`. It runs every row and exits with 1 if one row failed.
 - A project with tests gets a row in the list. A project with no tests gets no row.
 - A surviving mutant means a weak test. We fix the test, not the threshold.
 - The CI job `mutation` runs only when the owner starts `ci.yml` by hand with the input `mutation` set. It uploads the HTML reports as `mutation-reports`. A PR never runs it.
-- The pre-push hook runs `scripts/mutation-dotnet.sh "--since:<base commit>"` when a pushed file ends in `.cs`.
+- The pre-push hook runs `backend/scripts/mutation-dotnet.sh "--since:<base commit>"` when a pushed file ends in `.cs`.
 - When `Session:Required` is true, `HumanSessionMiddleware` answers `403` to each request under `/api/v1/stories` that has no valid session cookie, and does not call the next step. A valid cookie is renewed when less than half of its lifetime is left. The session endpoint and the static files need no session. When `Session:Required` is false, the middleware passes every request on and sets no cookie.
 
 ## Runtime view
