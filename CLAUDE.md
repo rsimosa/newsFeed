@@ -10,7 +10,7 @@ Web app that shows the newest Hacker News stories, with search and paging. Angul
 ## Conventions
 - Trunk-based: short branches off `main`, merged by PR. `main` is always ready to release.
 - The front end uses pnpm. Never use npm or yarn.
-- One issue for each PR. A PR refers to its issue with `Ref #N`.
+- One issue for each PR: a task or a bug. A feature ticket groups tasks and has no PR of its own. A PR refers to its issue with `Ref #N`.
 - A commit is small and builds alone. The subject has at most 72 characters and no final period. The body has one or two sentences that give the reason.
 - Comments:
   - Every C# class and method has an XML `<summary>` that states what it is for, in one or two sentences. Add `<param>`, `<returns>`, and `<exception>` only when they say something that the name and the type do not.

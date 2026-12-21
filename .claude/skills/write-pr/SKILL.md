@@ -5,7 +5,7 @@ description: Write a pull request title and body for NewsFeed. Use when preparin
 
 # write-pr
 
-One PR covers one issue. Use short sentences and active voice.
+One PR covers one task or one bug. A feature ticket has no PR of its own. Use short sentences and active voice.
 
 ## Body, in this order
 1. **Title**: imperative, at most 70 characters.
