@@ -4,7 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { StoriesApiClient } from './stories-api-client';
 import { ApiError, toApiError } from '../../../core/http/api-error';
 import { queryFromParams, queryToParams } from './stories-query';
-import { StoriesQuery, StoriesResponse, StoriesStatus } from './stories.models';
+import { Feed, StoriesQuery, StoriesResponse, StoriesStatus } from './stories.models';
 
 /**
  * Holds the stories list state. The URL query is the source of truth: each change goes
@@ -77,6 +77,13 @@ export class StoriesStore {
     }
     return toApiError(this.resource.error());
   });
+
+  /** Changes the feed and goes to page 1. The navigation adds a history entry. */
+  setFeed(feed: Feed): void {
+    void this.router.navigate([], {
+      queryParams: queryToParams({ ...this.query(), feed, page: 1 }),
+    });
+  }
 
   /** Goes to a page. The navigation adds a history entry. */
   goToPage(page: number): void {

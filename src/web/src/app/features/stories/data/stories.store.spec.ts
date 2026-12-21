@@ -192,6 +192,29 @@ describe('StoriesStore', () => {
     await settle();
   });
 
+  it('goes to page 1 of the feed when the feed changes', async () => {
+    const store = await start('/?page=3');
+    request().flush(page('x', 3));
+    await settle();
+    store.setFeed('Job');
+    await vi.waitFor(() => expect(router.url).toBe('/?feed=job'));
+    TestBed.tick();
+    expect(store.query()).toEqual({ page: 1, pageSize: 10, feed: 'Job' });
+    http.expectOne('/api/v1/stories?page=1&pageSize=10&feed=Job').flush(page('y'));
+    await settle();
+  });
+
+  it('keeps the URL query empty for the top feed', async () => {
+    const store = await start('/?feed=best');
+    request().flush(page('x'));
+    await settle();
+    store.setFeed('Top');
+    await vi.waitFor(() => expect(router.url).toBe('/'));
+    TestBed.tick();
+    request().flush(page('y'));
+    await settle();
+  });
+
   it('maps a failed request to the error with its Retry-After', async () => {
     const store = await start();
     await failRequest(503, new HttpHeaders().set('Retry-After', '12'));
