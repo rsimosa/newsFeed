@@ -165,6 +165,43 @@ public sealed class StoriesEndpointTests : IDisposable
     }
 
     /// <summary>
+    /// The trending parameter reaches the manager, and the default is false.
+    /// </summary>
+    /// <param name="query">The query string.</param>
+    /// <param name="trending">The expected value.</param>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Theory]
+    [InlineData("", false)]
+    [InlineData("?trending=true", true)]
+    [InlineData("?trending=false", false)]
+    public async Task TrendingParameterReachesTheManager(string query, bool trending)
+    {
+        factory.Manager.GetStoriesAsync(Arg.Any<GetStoriesCriteria>()).Returns(EmptyPage(1, 10, 0));
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync("/api/v1/stories" + query);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        await factory.Manager.Received(1).GetStoriesAsync(Arg.Is<GetStoriesCriteria>(criteria => criteria.Query.Trending == trending));
+    }
+
+    /// <summary>
+    /// A text that is not a boolean gives 400 with a problem document, and the manager is not called.
+    /// </summary>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Fact]
+    public async Task TrendingThatIsNotABooleanReturnsProblem()
+    {
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync("/api/v1/stories?trending=maybe");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        await factory.Manager.DidNotReceive().GetStoriesAsync(Arg.Any<GetStoriesCriteria>());
+    }
+
+    /// <summary>
     /// A text that is not a feed name gives 400 with a problem document, and the manager is not called.
     /// </summary>
     /// <returns>A task that ends when the test ends.</returns>
