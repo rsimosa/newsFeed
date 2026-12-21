@@ -186,6 +186,89 @@ public sealed class StoriesEndpointTests : IDisposable
     }
 
     /// <summary>
+    /// The sort parameter reaches the manager, and the default is Rank.
+    /// </summary>
+    /// <param name="query">The query string.</param>
+    /// <param name="sort">The expected sort.</param>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Theory]
+    [InlineData("", StoriesSort.Rank)]
+    [InlineData("?sort=Rank", StoriesSort.Rank)]
+    [InlineData("?sort=Newest", StoriesSort.Newest)]
+    [InlineData("?sort=Oldest", StoriesSort.Oldest)]
+    [InlineData("?sort=Points", StoriesSort.Points)]
+    [InlineData("?sort=Comments", StoriesSort.Comments)]
+    public async Task SortParameterReachesTheManager(string query, StoriesSort sort)
+    {
+        factory.Manager.GetStoriesAsync(Arg.Any<GetStoriesCriteria>()).Returns(EmptyPage(1, 10, 0));
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync("/api/v1/stories" + query);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        await factory.Manager.Received(1).GetStoriesAsync(Arg.Is<GetStoriesCriteria>(criteria => criteria.Query.Sort == sort));
+    }
+
+    /// <summary>
+    /// The hasLink parameter reaches the manager, and the default is false.
+    /// </summary>
+    /// <param name="query">The query string.</param>
+    /// <param name="onlyWithLink">The expected value.</param>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Theory]
+    [InlineData("", false)]
+    [InlineData("?hasLink=true", true)]
+    [InlineData("?hasLink=false", false)]
+    public async Task HasLinkParameterReachesTheManager(string query, bool onlyWithLink)
+    {
+        factory.Manager.GetStoriesAsync(Arg.Any<GetStoriesCriteria>()).Returns(EmptyPage(1, 10, 0));
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync("/api/v1/stories" + query);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        await factory.Manager.Received(1).GetStoriesAsync(Arg.Is<GetStoriesCriteria>(criteria => criteria.Query.OnlyWithLink == onlyWithLink));
+    }
+
+    /// <summary>
+    /// A text that is not a sort name or a boolean gives 400 with a problem document, and the manager is not called.
+    /// </summary>
+    /// <param name="query">The query string.</param>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Theory]
+    [InlineData("sort=foo")]
+    [InlineData("hasLink=maybe")]
+    public async Task SortOrHasLinkThatIsNotAValueReturnsProblem(string query)
+    {
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync("/api/v1/stories?" + query);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        await factory.Manager.DidNotReceive().GetStoriesAsync(Arg.Any<GetStoriesCriteria>());
+    }
+
+    /// <summary>
+    /// A sort number that the manager rejects gives 400 with a problem document that names the field.
+    /// </summary>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Fact]
+    public async Task SortNumberThatIsNotDefinedReturnsProblem()
+    {
+        var errors = new Dictionary<string, string[]> { ["sort"] = ["The sort order is not known."] };
+        factory.Manager.GetStoriesAsync(Arg.Any<GetStoriesCriteria>()).ThrowsAsync(new RequestNotValidException(errors));
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync("/api/v1/stories?sort=7");
+        using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        Assert.True(body.RootElement.GetProperty("errors").TryGetProperty("sort", out _));
+    }
+
+    /// <summary>
     /// A text that is not a boolean gives 400 with a problem document, and the manager is not called.
     /// </summary>
     /// <returns>A task that ends when the test ends.</returns>
