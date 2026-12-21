@@ -1,3 +1,6 @@
+using System.Globalization;
+using NewsFeed.Common;
+
 namespace NewsFeed.Testing;
 
 /// <summary>
@@ -24,5 +27,15 @@ public static class FakeHnData
     public static string ListBody(IEnumerable<long> ids)
     {
         return "[" + string.Join(',', ids) + "]";
+    }
+
+    /// <summary>
+    /// Gets the story numbers of stories that the accessor built.
+    /// </summary>
+    /// <param name="stories">The stories.</param>
+    /// <returns>The numbers.</returns>
+    public static IReadOnlyList<long> Ids(IEnumerable<Story> stories)
+    {
+        return stories.Select(story => long.Parse(story.Id, CultureInfo.InvariantCulture)).ToList();
     }
 }

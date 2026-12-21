@@ -8,4 +8,8 @@
     <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\backend\Common\NewsFeed.Common.csproj" />
+  </ItemGroup>
+
 </Project>

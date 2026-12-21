@@ -133,4 +133,69 @@ public sealed class FakeHttpMessageHandler(Func<HttpRequestMessage, Cancellation
 
         return respond(request, cancellationToken);
     }
+
+    /// <summary>
+    /// Counts the requests of a handler that match a test.
+    /// </summary>
+    /// <param name="match">The test.</param>
+    /// <returns>The number of matching requests.</returns>
+    public int Count(Func<HttpRequestMessage, bool> match)
+    {
+        lock (Requests)
+        {
+            return Requests.Count(match);
+        }
+    }
+
+    /// <summary>
+    /// Counts the requests for story lists.
+    /// </summary>
+    /// <returns>The number of list requests.</returns>
+    public int ListRequests()
+    {
+        return Count(request => !FakeHttpMessageHandler.IsItem(request) && !FakeHttpMessageHandler.IsUpdates(request));
+    }
+
+    /// <summary>
+    /// Gets the item numbers of the item requests, in request order.
+    /// </summary>
+    /// <returns>The item numbers.</returns>
+    public IReadOnlyList<long> ItemRequests()
+    {
+        lock (Requests)
+        {
+            return Requests.Where(FakeHttpMessageHandler.IsItem).Select(FakeHttpMessageHandler.ItemId).ToList();
+        }
+    }
+
+    /// <summary>
+    /// Builds a handler that holds every list request until the test releases it. Items and updates answer at once.
+    /// </summary>
+    /// <param name="listBody">The JSON body of the story list.</param>
+    /// <param name="arrived">A task that ends when the first list request arrives.</param>
+    /// <param name="release">The source that releases the held requests.</param>
+    /// <returns>The handler.</returns>
+    public static FakeHttpMessageHandler HoldList(string listBody, out Task arrived, out TaskCompletionSource release)
+    {
+        var arrival = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        arrived = arrival.Task;
+        release = gate;
+        return new FakeHttpMessageHandler(async (request, token) =>
+        {
+            if (FakeHttpMessageHandler.IsUpdates(request))
+            {
+                return FakeHttpMessageHandler.Reply(System.Net.HttpStatusCode.OK, FakeHttpMessageHandler.NoUpdates);
+            }
+
+            if (FakeHttpMessageHandler.IsItem(request))
+            {
+                return FakeHttpMessageHandler.Reply(System.Net.HttpStatusCode.OK, FakeHttpMessageHandler.ItemJson(FakeHttpMessageHandler.ItemId(request)));
+            }
+
+            arrival.TrySetResult();
+            await gate.Task.WaitAsync(token);
+            return FakeHttpMessageHandler.Reply(System.Net.HttpStatusCode.OK, listBody);
+        });
+    }
 }
