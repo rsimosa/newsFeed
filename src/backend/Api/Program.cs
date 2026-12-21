@@ -18,6 +18,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 });
 var app = builder.Build();
 
+app.UseApi();
 app.UseApiSecurityHeaders();
 app.UseForwardedHeaders();
 app.MapApi();

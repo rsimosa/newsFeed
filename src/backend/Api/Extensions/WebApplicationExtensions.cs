@@ -6,6 +6,17 @@ namespace NewsFeed.Api;
 public static class WebApplicationExtensions
 {
     /// <summary>
+    /// Adds the exception handler.
+    /// </summary>
+    /// <param name="app">The app.</param>
+    /// <returns>The app.</returns>
+    public static WebApplication UseApi(this WebApplication app)
+    {
+        app.UseExceptionHandler();
+        return app;
+    }
+
+    /// <summary>
     /// Maps the OpenAPI document and the controllers. An unknown path under /api or /openapi answers 404.
     /// </summary>
     /// <param name="app">The app.</param>
