@@ -42,6 +42,16 @@ Each manager, accessor, and utility is one folder named for the component, for e
 | Manager  | `GetStoriesCriteria`, `GetCommentsCriteria`          | `GetStoriesResult`, `GetCommentsResult`          |
 | Accessor | `GetFeedStoriesCriteria`, `GetStoryCommentsCriteria` | `GetFeedStoriesResult`, `GetStoryCommentsResult` |
 
+## Data and cache
+
+### The cache
+
+- All callers of one key share one fetch. A caller that stops waiting does not stop the fetch for the others.
+- When the fetch fails and an old value is kept, the cache returns the old value with `IsStale` true and logs a warning. An old value stays for one hour after it goes stale.
+- A failed load is not stored. A key with no kept value throws.
+- The cache holds at most `Cache:MaxEntries` entries. The value must be above 0, or the app does not start. When the cache is full, it removes the entries that expire first and logs a warning at most once a minute.
+- The cache logs each hit.
+
 ## Front end
 
 ### Libraries (checked 2026-12-16)
