@@ -19,7 +19,26 @@ export interface FakeItem {
   deleted?: boolean;
   dead?: boolean;
   parent?: number;
+  parts?: number[];
+  poll?: number;
 }
+
+/** One user of the fake server, shaped like the Hacker News API. */
+export interface FakeUser {
+  id: string;
+  created: number;
+  karma: number;
+  submitted: number[];
+}
+
+/** One poll of the fake server with its options, in the order of the poll parts. */
+export interface FakePoll {
+  poll: FakeItem;
+  options: FakeItem[];
+}
+
+/** The ids of the two polls of the seeded data. No list names them. */
+export const FAKE_POLL_IDS = { withVotes: 50_001_000, withoutVotes: 50_001_001 };
 
 /** The upstream lists of the fake server. */
 export type FakeList = 'top' | 'new' | 'best' | 'ask' | 'show' | 'job';
@@ -45,6 +64,18 @@ export class FakeHn {
   /** Reads one item, a story or a comment, by its id. */
   async item(id: number): Promise<FakeItem> {
     return (await (await fetch(`${fakeBase}/v0/item/${id}.json`)).json()) as FakeItem;
+  }
+
+  /** Reads one user by name. The answer is null for a name that has no user. */
+  async user(id: string): Promise<FakeUser | null> {
+    return (await (await fetch(`${fakeBase}/v0/user/${id}.json`)).json()) as FakeUser | null;
+  }
+
+  /** Reads one poll and its options by the poll id. Use FAKE_POLL_IDS for the seeded polls. */
+  async poll(id: number): Promise<FakePoll> {
+    const poll = await this.item(id);
+    const options = await Promise.all((poll.parts ?? []).map((partId) => this.item(partId)));
+    return { poll, options };
   }
 
   /** Makes every answer wait the given number of milliseconds. Zero clears it. */

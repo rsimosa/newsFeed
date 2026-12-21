@@ -43,6 +43,16 @@ const ROTATING_TOPICS = [
 ];
 const COMMON_TOPIC = 'Rust';
 const AUTHORS = ['ada', 'grace', 'linus', 'dennis', 'ken', 'barbara'];
+const POLL_FIRST_ID = 50_000_000;
+const POLL_OPTION_FIRST_ID = 51_000_000;
+const POLL_OPTION_VOTES = [
+  [40, 25, 10],
+  [0, 0, 0],
+];
+const USER_PATH = /^\/v0\/user\/([^/]+)\.json$/;
+const USER_FIRST_CREATED = 1_200_000_000;
+const USER_CREATED_STEP_SECONDS = 31_536_000;
+const USER_KARMA_STEP = 137;
 
 /**
  * Builds the seeded stories, newest first. Every second story has the title word "Rust".
@@ -166,6 +176,75 @@ export function buildExtras(seed = 1) {
   };
 }
 
+/**
+ * Builds two poll items and their pollopt items. The first poll has votes on its three options. The
+ * second poll has three options with 0 votes. No list names these polls.
+ * @param {number} seed A whole number that shifts the ids.
+ * @returns {object[]} The polls first, then the options, shaped like the Hacker News API.
+ */
+export function buildPolls(seed = 1) {
+  const polls = [];
+  const options = [];
+  POLL_OPTION_VOTES.forEach((votes, index) => {
+    const id = POLL_FIRST_ID + seed * 1000 + index;
+    const by = AUTHORS[(index + seed) % AUTHORS.length];
+    const time = BASE_TIME + seed * 100 - index * STEP_SECONDS * 3;
+    const parts = votes.map(
+      (_, position) => POLL_OPTION_FIRST_ID + seed * 1000 + index * 10 + position,
+    );
+    polls.push({
+      id,
+      type: 'poll',
+      by,
+      time,
+      title: `Poll ${index + 1}: which language do you use?`,
+      text: `<p>Poll ${index + 1} for the readers.</p>`,
+      score: votes.reduce((sum, count) => sum + count, 0),
+      descendants: 0,
+      parts,
+    });
+    parts.forEach((partId, position) => {
+      options.push({
+        id: partId,
+        type: 'pollopt',
+        by,
+        time: time + position,
+        poll: id,
+        text: `Option ${position + 1} of poll ${index + 1}`,
+        score: votes[position],
+      });
+    });
+  });
+  return [...polls, ...options];
+}
+
+/**
+ * Builds one user for each author of the items. The values depend only on the items. The submitted
+ * ids are the ids of the items of the user, newest first.
+ * @param {object[]} items Items shaped like the Hacker News API.
+ * @returns {Map<string, object>} The users by id, shaped like the Hacker News API.
+ */
+export function buildUsers(items) {
+  const names = [...new Set(items.map((item) => item.by))].sort();
+  return new Map(
+    names.map((name, index) => {
+      const submitted = items
+        .filter((item) => item.by === name)
+        .sort((a, b) => b.time - a.time || b.id - a.id)
+        .map((item) => item.id);
+      return [
+        name,
+        {
+          id: name,
+          created: USER_FIRST_CREATED + index * USER_CREATED_STEP_SECONDS,
+          karma: (index + 1) * USER_KARMA_STEP,
+          submitted,
+        },
+      ];
+    }),
+  );
+}
+
 function byScoreDescending(stories) {
   return [...stories].sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
 }
@@ -200,6 +279,7 @@ export function createFakeHn({ seed = 1, count = DEFAULT_COUNT } = {}) {
   let stories = buildStories(seed, count);
   let extras = buildExtras(seed);
   let comments = buildComments([...stories, ...extras.ask, ...extras.show]);
+  let polls = buildPolls(seed);
   let updatedIds = [];
   let failingItems = new Map();
   let delayMs = 0;
@@ -210,6 +290,7 @@ export function createFakeHn({ seed = 1, count = DEFAULT_COUNT } = {}) {
     stories = buildStories(seed, count);
     extras = buildExtras(seed);
     comments = buildComments([...stories, ...extras.ask, ...extras.show]);
+    polls = buildPolls(seed);
     updatedIds = [];
     failingItems = new Map();
     delayMs = 0;
@@ -240,10 +321,12 @@ export function createFakeHn({ seed = 1, count = DEFAULT_COUNT } = {}) {
     return extras[feed];
   }
 
+  function allItems() {
+    return [...stories, ...extras.ask, ...extras.show, ...extras.job, ...comments, ...polls];
+  }
+
   function findItem(id) {
-    return [...stories, ...extras.ask, ...extras.show, ...extras.job, ...comments].find(
-      (item) => item.id === id,
-    );
+    return allItems().find((item) => item.id === id);
   }
 
   async function handleApi(request, response, path) {
@@ -272,6 +355,15 @@ export function createFakeHn({ seed = 1, count = DEFAULT_COUNT } = {}) {
         return;
       }
       send(response, 200, JSON.stringify(findItem(id) ?? null));
+      return;
+    }
+    const user = USER_PATH.exec(path);
+    if (user) {
+      send(
+        response,
+        200,
+        JSON.stringify(buildUsers(allItems()).get(decodeURIComponent(user[1])) ?? null),
+      );
       return;
     }
     send(response, 404, JSON.stringify({ error: 'not found' }));

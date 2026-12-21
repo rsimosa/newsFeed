@@ -1,6 +1,13 @@
 import { test, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildComments, buildExtras, buildStories, createFakeHn } from './server.mjs';
+import {
+  buildComments,
+  buildExtras,
+  buildPolls,
+  buildStories,
+  buildUsers,
+  createFakeHn,
+} from './server.mjs';
 
 const server = createFakeHn({ seed: 1, count: 45 });
 let base;
@@ -222,4 +229,78 @@ test('an unknown path is 404 and a bad control body is 400', async () => {
   assert.equal((await fetch(`${base}/nope`)).status, 404);
   const bad = await fetch(`${base}/__control/delay`, { method: 'POST', body: '{' });
   assert.equal(bad.status, 400);
+});
+
+test('buildPolls is deterministic and has one poll with votes and one with none', () => {
+  assert.deepEqual(buildPolls(2), buildPolls(2));
+  const items = buildPolls(1);
+  const polls = items.filter((entry) => entry.type === 'poll');
+  const options = items.filter((entry) => entry.type === 'pollopt');
+  assert.equal(polls.length, 2);
+  assert.equal(options.length, 6);
+  assert.ok(polls.every((poll) => poll.parts.length === 3));
+  assert.ok(options.every((option) => polls.some((poll) => poll.parts.includes(option.id))));
+  assert.ok(polls[0].score > 0 && polls[1].score === 0);
+});
+
+test('a poll resolves with three parts and its options resolve', async () => {
+  for (const poll of buildPolls(1).filter((entry) => entry.type === 'poll')) {
+    const fetched = await item(poll.id);
+    assert.equal(fetched.type, 'poll');
+    assert.equal(fetched.parts.length, 3);
+    for (const id of fetched.parts) {
+      const option = await item(id);
+      assert.equal(option.type, 'pollopt');
+      assert.equal(option.poll, poll.id);
+    }
+  }
+});
+
+test('no list names a poll', async () => {
+  const pollIds = new Set(buildPolls(1).map((entry) => entry.id));
+  const lists = [
+    'topstories',
+    'newstories',
+    'beststories',
+    'askstories',
+    'showstories',
+    'jobstories',
+  ];
+  const all = (await Promise.all(lists.map(ids))).flat();
+  assert.ok(all.every((id) => !pollIds.has(id)));
+});
+
+test('a user exists for every author with id, created, karma and submitted', async () => {
+  const authors = new Set(['ada', 'grace', 'linus', 'dennis', 'ken', 'barbara']);
+  for (const name of authors) {
+    const user = await (await fetch(`${base}/v0/user/${name}.json`)).json();
+    assert.equal(user.id, name);
+    assert.equal(typeof user.created, 'number');
+    assert.ok(user.karma > 0);
+    assert.ok(user.submitted.length > 0);
+    const times = (await Promise.all(user.submitted.map(item))).map((entry) => entry.time);
+    assert.deepEqual(
+      times,
+      [...times].sort((a, b) => b - a),
+    );
+  }
+});
+
+test('buildUsers is deterministic and lists the items of each author newest first', () => {
+  const items = [
+    { id: 1, by: 'b', time: 10 },
+    { id: 2, by: 'a', time: 20 },
+    { id: 3, by: 'b', time: 30 },
+  ];
+  assert.deepEqual(buildUsers(items), buildUsers(items));
+  assert.deepEqual(buildUsers(items).get('b').submitted, [3, 1]);
+  assert.notEqual(buildUsers(items).get('a').created, buildUsers(items).get('b').created);
+});
+
+test('the user nobody is null and an author that a test adds has a user', async () => {
+  const response = await fetch(`${base}/v0/user/nobody.json`);
+  assert.equal(response.status, 200);
+  assert.equal(await response.json(), null);
+  await post('/__control/stories', [{ id: 5, title: 'Only', score: 1, by: 'newcomer' }]);
+  assert.deepEqual((await (await fetch(`${base}/v0/user/newcomer.json`)).json()).submitted, [5]);
 });
