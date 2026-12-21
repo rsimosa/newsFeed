@@ -251,4 +251,10 @@ describe('StoriesApiClient', () => {
     }
     expect(JSON.parse(storage.getItem(PAGES_KEY)!)).toHaveLength(40);
   });
+
+  it('sends trending only when it is on', () => {
+    api.stories({ ...DEFAULT_QUERY, trending: true }).subscribe();
+
+    http.expectOne('/api/v1/stories?page=1&pageSize=10&feed=Top&trending=true').flush(RESPONSE);
+  });
 });

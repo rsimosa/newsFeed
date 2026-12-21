@@ -24,6 +24,7 @@ export function queryFromParams(params: Pick<ParamMap, 'get'>): StoriesQuery {
     page: pageFrom(params.get('page')),
     pageSize: DEFAULT_QUERY.pageSize,
     feed: feedFrom(params.get('feed')),
+    trending: params.get('trending') === 'true',
   };
 }
 
@@ -38,11 +39,12 @@ function unlessDefault<T>(value: T, defaultValue: T): string | undefined {
 /**
  * Writes a stories query as URL query parameters.
  * A value that equals the default is undefined, so the default URL has no query string.
- * The feed is lowercase in the URL.
+ * The feed is lowercase in the URL. Trending is in the URL only when it is on.
  */
 export function queryToParams(query: StoriesQuery): Record<string, string | undefined> {
   return {
     page: unlessDefault(query.page, DEFAULT_QUERY.page),
     feed: unlessDefault(query.feed, DEFAULT_FEED)?.toLowerCase(),
+    trending: unlessDefault(query.trending, DEFAULT_QUERY.trending),
   };
 }

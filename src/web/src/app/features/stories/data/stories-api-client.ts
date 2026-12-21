@@ -32,12 +32,15 @@ export class StoriesApiClient {
   private readonly api = inject(ApiClient);
   private readonly pages = loadPages();
 
-  /** Gets one page of stories of a feed. A page that the cache holds comes without a request. */
+  /** Gets one page of stories of a feed. A page that the cache holds comes without a request. The parameter trending is sent only when it filters. */
   stories(query: StoriesQuery): Observable<StoriesResponse> {
-    const params = new HttpParams()
+    let params = new HttpParams()
       .set('page', query.page)
       .set('pageSize', query.pageSize)
       .set('feed', query.feed);
+    if (query.trending) {
+      params = params.set('trending', true);
+    }
     const key = params.toString();
     const cached = this.pages.get(key);
     if (cached !== undefined && cached.expiresAt > Date.now()) {

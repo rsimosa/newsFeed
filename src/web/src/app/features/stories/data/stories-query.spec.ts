@@ -12,6 +12,7 @@ describe('stories query', () => {
       page: 2,
       pageSize: 10,
       feed: 'Top',
+      trending: false,
     });
   });
 
@@ -39,14 +40,24 @@ describe('stories query', () => {
     expect(queryFromParams(convertToParamMap({ feed })).feed).toBe('Top');
   });
 
-  it('omits the default page and the default feed', () => {
-    expect(queryToParams(DEFAULT_QUERY)).toEqual({ page: undefined, feed: undefined });
+  it('omits the default page, the default feed, and Trending when it is off', () => {
+    expect(queryToParams(DEFAULT_QUERY)).toEqual({
+      page: undefined,
+      feed: undefined,
+      trending: undefined,
+    });
   });
 
-  it('round trips a page and a feed with the feed in lowercase', () => {
-    const query: StoriesQuery = { page: 3, pageSize: 10, feed: 'Job' };
+  it('reads trending true only for the text true', () => {
+    expect(queryFromParams(convertToParamMap({ trending: 'true' })).trending).toBe(true);
+    expect(queryFromParams(convertToParamMap({ trending: '1' })).trending).toBe(false);
+    expect(queryFromParams(convertToParamMap({ trending: 'yes' })).trending).toBe(false);
+  });
+
+  it('round trips a page, a feed, and Trending with the feed in lowercase', () => {
+    const query: StoriesQuery = { page: 3, pageSize: 10, feed: 'Job', trending: true };
     const params = queryToParams(query);
-    expect(params).toEqual({ page: '3', feed: 'job' });
+    expect(params).toEqual({ page: '3', feed: 'job', trending: 'true' });
     expect(queryFromParams(convertToParamMap(params as Record<string, string>))).toEqual(query);
   });
 });

@@ -152,7 +152,7 @@ describe('StoriesStore', () => {
 
   it('reads the page from the URL and sends it to the API', async () => {
     const store = await start('/?page=3');
-    expect(store.query()).toEqual({ page: 3, pageSize: 10, feed: 'Top' });
+    expect(store.query()).toEqual({ page: 3, pageSize: 10, feed: 'Top', trending: false });
     const req = http.expectOne('/api/v1/stories?page=3&pageSize=10&feed=Top');
     req.flush(page('x', 3));
     await settle();
@@ -201,7 +201,12 @@ describe('StoriesStore', () => {
     store.setFeed('Job');
     await vi.waitFor(() => expect(router.url).toBe('/?feed=job'));
     TestBed.tick();
-    expect(store.query()).toEqual({ page: 1, pageSize: 10, feed: 'Job' });
+    expect(store.query()).toEqual({
+      page: 1,
+      pageSize: 10,
+      feed: 'Job',
+      trending: false,
+    });
     http.expectOne('/api/v1/stories?page=1&pageSize=10&feed=Job').flush(page('y'));
     await settle();
   });

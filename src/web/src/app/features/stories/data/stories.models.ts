@@ -83,6 +83,8 @@ export interface StoriesQuery {
   pageSize: number;
   /** The feed to read. */
   feed: Feed;
+  /** True to keep only the stories that gain points fast. */
+  trending: boolean;
 }
 
 /** The query that the page uses when the URL has no query string. */
@@ -90,4 +92,5 @@ export const DEFAULT_QUERY: StoriesQuery = {
   page: 1,
   pageSize: PAGE_SIZE,
   feed: DEFAULT_FEED,
+  trending: false,
 };
