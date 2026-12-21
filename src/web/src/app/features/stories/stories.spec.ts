@@ -3,8 +3,17 @@ import { TestBed } from '@angular/core/testing';
 import { ApiError } from '../../core/http/api-error';
 import { translocoTesting } from '../../testing/transloco-testing';
 import { StoriesStore } from './data/stories.store';
-import { StoriesResponse, StoriesStatus, StoryItem } from './data/stories.models';
+import {
+  DEFAULT_QUERY,
+  StoriesQuery,
+  StoriesResponse,
+  StoriesStatus,
+  StoryItem,
+} from './data/stories.models';
 import { Stories } from './stories';
+import { Pager } from '../../shared/pager/pager';
+
+const SLOW_AFTER_MS = 150;
 
 const story: StoryItem = {
   id: '1',
@@ -34,6 +43,9 @@ function setup(status: StoriesStatus, result?: StoriesResponse) {
   const store = {
     status: signal<StoriesStatus>(status),
     result: signal<StoriesResponse | undefined>(result),
+    query: signal<StoriesQuery>(DEFAULT_QUERY),
+    refreshing: signal(false),
+    goToPage: vi.fn(),
     isEmpty: signal(false),
     error: signal<ApiError | undefined>(undefined),
     retry: vi.fn(),
@@ -47,6 +59,10 @@ function setup(status: StoriesStatus, result?: StoriesResponse) {
 }
 
 describe('Stories', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('shows the skeleton in the list container while the status is loading', async () => {
     const { fixture, element } = setup('loading');
     await fixture.whenStable();
@@ -92,5 +108,97 @@ describe('Stories', () => {
     await fixture.whenStable();
     expect(element.querySelector('app-story-table')).toBeNull();
     expect(element.querySelector('.summary')!.textContent!.trim()).toBe('');
+  });
+
+  it('shows the pager when the page has stories', async () => {
+    const { fixture, element } = setup('loaded', response);
+    await fixture.whenStable();
+    expect(element.querySelector('.card app-pager')).not.toBeNull();
+    expect(element.querySelector('app-pager .summary')!.textContent!.trim()).toBe(
+      'Page 1 of 5, 45 total links',
+    );
+  });
+
+  it('shows no pager while the first page loads', async () => {
+    const { fixture, element } = setup('loading');
+    await fixture.whenStable();
+    expect(element.querySelector('app-pager')).toBeNull();
+  });
+
+  it('shows no pager in the error state', async () => {
+    const { fixture, store, element } = setup('error');
+    store.error.set({ kind: 'unavailable', retryAfterSeconds: null });
+    await fixture.whenStable();
+    expect(element.querySelector('app-pager')).toBeNull();
+  });
+
+  it('shows no pager when the page has no stories', async () => {
+    const { fixture, store, element } = setup('loaded', { ...response, items: [], total: 0 });
+    store.isEmpty.set(true);
+    await fixture.whenStable();
+    expect(element.querySelector('app-pager')).toBeNull();
+  });
+
+  it('goes to the page on a page change', async () => {
+    const { fixture, store } = setup('loaded', response);
+    await fixture.whenStable();
+    const pager = fixture.debugElement.query((node) => node.name === 'app-pager');
+    (pager.componentInstance as Pager).pageChange.emit(3);
+    expect(store.goToPage).toHaveBeenCalledWith(3);
+  });
+
+  it('passes the refreshing state to the pager as busy', async () => {
+    const { fixture, store, element } = setup('loaded', response);
+    await fixture.whenStable();
+    expect(element.querySelector('nav')!.getAttribute('aria-busy')).toBe('false');
+    store.refreshing.set(true);
+    await fixture.whenStable();
+    expect(element.querySelector('nav')!.getAttribute('aria-busy')).toBe('true');
+  });
+
+  describe('slow refresh', () => {
+    it('keeps the table, then shows the skeleton after 150 ms of refreshing', async () => {
+      const { fixture, store, element } = setup('loaded', response);
+      await fixture.whenStable();
+      vi.useFakeTimers();
+      store.refreshing.set(true);
+      fixture.detectChanges();
+      vi.advanceTimersByTime(SLOW_AFTER_MS - 1);
+      fixture.detectChanges();
+      expect(element.querySelector('app-story-table-skeleton')).toBeNull();
+      expect(element.querySelector('app-story-table')).not.toBeNull();
+      vi.advanceTimersByTime(1);
+      fixture.detectChanges();
+      expect(element.querySelector('app-story-table-skeleton')).not.toBeNull();
+      expect(element.querySelector('app-story-table')).toBeNull();
+    });
+
+    it('shows the table again when the refresh ends', async () => {
+      const { fixture, store, element } = setup('loaded', response);
+      await fixture.whenStable();
+      vi.useFakeTimers();
+      store.refreshing.set(true);
+      fixture.detectChanges();
+      vi.advanceTimersByTime(SLOW_AFTER_MS);
+      fixture.detectChanges();
+      store.refreshing.set(false);
+      fixture.detectChanges();
+      expect(element.querySelector('app-story-table-skeleton')).toBeNull();
+      expect(element.querySelector('app-story-table')).not.toBeNull();
+    });
+
+    it('never shows the skeleton when the refresh ends within 150 ms', async () => {
+      const { fixture, store, element } = setup('loaded', response);
+      await fixture.whenStable();
+      vi.useFakeTimers();
+      store.refreshing.set(true);
+      fixture.detectChanges();
+      vi.advanceTimersByTime(100);
+      store.refreshing.set(false);
+      fixture.detectChanges();
+      vi.advanceTimersByTime(SLOW_AFTER_MS);
+      fixture.detectChanges();
+      expect(element.querySelector('app-story-table-skeleton')).toBeNull();
+    });
   });
 });

@@ -8,16 +8,19 @@ import {
 } from '@angular/core';
 import { translateSignal } from '@jsverse/transloco';
 import { LoadingScreen } from '../../shared/loading-screen/loading-screen';
+import { Pager } from '../../shared/pager/pager';
 import { EmptyState } from './components/empty-state';
 import { ErrorState } from './components/error-state';
 import { StoryTable } from './components/story-table';
 import { StoryTableSkeleton } from './components/story-table-skeleton';
 import { StoriesStore } from './data/stories.store';
 
-/** The stories page: the heading, the list container, the story table, the skeleton, and the loading screen of the first load. */
+const SLOW_AFTER_MS = 150;
+
+/** The stories page: the heading, the list container, the story table, the skeleton, the pager, and the loading screen of the first load. */
 @Component({
   selector: 'app-stories',
-  imports: [EmptyState, ErrorState, LoadingScreen, StoryTable, StoryTableSkeleton],
+  imports: [EmptyState, ErrorState, LoadingScreen, Pager, StoryTable, StoryTableSkeleton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (showLoadingScreen()) {
@@ -48,6 +51,17 @@ import { StoriesStore } from './data/stories.store';
           }
         }
       </div>
+      @if (showPager()) {
+        <div class="pager-bar">
+          <app-pager
+            [page]="page()"
+            [pageCount]="pageCount()"
+            [summary]="pagerSummary()"
+            [busy]="store.refreshing()"
+            (pageChange)="onPageChange($event)"
+          />
+        </div>
+      }
     </div>
   `,
   styles: `
@@ -83,6 +97,12 @@ import { StoriesStore } from './data/stories.store';
       overflow: clip;
     }
 
+    .pager-bar {
+      padding: var(--space-2) var(--space-4);
+      border-top: 1px solid var(--color-outline-variant);
+      background: color-mix(in srgb, var(--color-surface-low) 60%, var(--color-surface-lowest));
+    }
+
     #stories-list:focus {
       outline: none;
     }
@@ -98,10 +118,25 @@ export class Stories {
       this.hasLoaded.set(true);
     }
   });
-  protected readonly showSkeleton = computed(() => this.store.status() === 'loading');
+  protected readonly page = computed(() => this.store.query().page);
+  protected readonly pageCount = computed(() => this.store.result()?.pageCount ?? 0);
+  private readonly total = computed(() => this.store.result()?.total ?? 0);
+  private readonly isSlow = signal(false);
+  private readonly watchSlow = effect((onCleanup) => {
+    if (!this.store.refreshing()) {
+      this.isSlow.set(false);
+      return;
+    }
+    const timer = setTimeout(() => this.isSlow.set(true), SLOW_AFTER_MS);
+    onCleanup(() => clearTimeout(timer));
+  });
+  protected readonly showSkeleton = computed(
+    () => this.store.status() === 'loading' || this.isSlow(),
+  );
   protected readonly showError = computed(() => this.store.status() === 'error');
   protected readonly showEmpty = computed(() => this.store.isEmpty());
   protected readonly showLoadingScreen = computed(() => !this.hasLoaded());
+  protected readonly showPager = computed(() => this.total() > 0);
   protected readonly firstRank = computed(() => {
     const result = this.store.result();
     if (result === undefined) {
@@ -109,9 +144,19 @@ export class Stories {
     }
     return (result.page - 1) * result.pageSize + 1;
   });
+  protected readonly pagerSummary = translateSignal('paging.summary', {
+    page: this.page,
+    pageCount: this.pageCount,
+    total: this.total,
+  });
   protected readonly summary = translateSignal('table.caption', {
     from: this.firstRank,
     to: computed(() => this.firstRank() + (this.store.result()?.items.length ?? 1) - 1),
-    total: computed(() => this.store.result()?.total ?? 0),
+    total: this.total,
   });
+
+  /** Shows a page. The pager keeps the focus. */
+  protected onPageChange(page: number): void {
+    this.store.goToPage(page);
+  }
 }
