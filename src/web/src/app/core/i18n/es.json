@@ -10,5 +10,8 @@
     "label": "Idioma",
     "en": "English",
     "es": "Español"
+  },
+  "theme": {
+    "dark": "Tema oscuro"
   }
 }
