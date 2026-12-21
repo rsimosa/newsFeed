@@ -32,7 +32,7 @@ jobs:
           fi
           files=$(git diff --name-only "$BASE" HEAD)
           shared='^(\.github/workflows/ci\.yml|global\.json)$'
-          backend='^(src/backend/|tests/backend/|coverage\.runsettings|Directory\.|.*\.sln)'
+          backend='^(src/backend/|tests/backend/|scripts/mutation-dotnet\.sh|coverage\.runsettings|Directory\.|.*\.sln)'
           web='^(src/web/)'
           for scope in backend web; do
             pattern="${!scope}"
@@ -65,6 +65,28 @@ jobs:
         run: |
           dotnet list package --vulnerable --include-transitive 2>&1 | tee audit.txt
           if grep -q "High\|Critical" audit.txt; then exit 1; fi
+
+  mutation:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - run: dotnet restore
+      - run: scripts/mutation-dotnet.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: mutation-reports
+          path: StrykerOutput/**/reports/*.html
 
   mutation-web:
     needs: changes
