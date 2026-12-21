@@ -73,18 +73,20 @@ public class FeedManagerPageTests : FeedManagerTestBase
     /// <param name="field">The field that the error must name.</param>
     /// <param name="page">The page number.</param>
     /// <param name="pageSize">The page size.</param>
+    /// <param name="sort">The sort order.</param>
     /// <param name="feed">The feed.</param>
     /// <returns>A task that ends when the test ends.</returns>
     [Theory]
-    [InlineData("page", 0, 10, FeedKind.Top)]
-    [InlineData("page", int.MaxValue, 10, FeedKind.Top)]
-    [InlineData("pageSize", 1, 0, FeedKind.Top)]
-    [InlineData("pageSize", 1, 51, FeedKind.Top)]
-    [InlineData("feed", 1, 10, (FeedKind)99)]
-    public async Task QueryWithAValueThatIsNotAllowedThrowsBeforeTheAccessor(string field, int page, int pageSize, FeedKind feed)
+    [InlineData("page", 0, 10, StoriesSort.Rank, FeedKind.Top)]
+    [InlineData("page", int.MaxValue, 10, StoriesSort.Rank, FeedKind.Top)]
+    [InlineData("pageSize", 1, 0, StoriesSort.Rank, FeedKind.Top)]
+    [InlineData("pageSize", 1, 51, StoriesSort.Rank, FeedKind.Top)]
+    [InlineData("sort", 1, 10, (StoriesSort)99, FeedKind.Top)]
+    [InlineData("feed", 1, 10, StoriesSort.Rank, (FeedKind)99)]
+    public async Task QueryWithAValueThatIsNotAllowedThrowsBeforeTheAccessor(string field, int page, int pageSize, StoriesSort sort, FeedKind feed)
     {
         var manager = CreateManager();
-        var query = Query(page: page, pageSize: pageSize, feed: feed);
+        var query = Query(page: page, pageSize: pageSize, sort: sort, feed: feed);
 
         var error = await Assert.ThrowsAsync<RequestNotValidException>(() => manager.GetStoriesAsync(new GetStoriesCriteria { Query = query }));
 
@@ -113,16 +115,18 @@ public class FeedManagerPageTests : FeedManagerTestBase
     /// <param name="message">The message that the error must have.</param>
     /// <param name="page">The page number.</param>
     /// <param name="pageSize">The page size.</param>
+    /// <param name="sort">The sort order.</param>
     /// <param name="feed">The feed.</param>
     /// <returns>A task that ends when the test ends.</returns>
     [Theory]
-    [InlineData("page", "The page must be between 1 and 42949672.", 0, 10, FeedKind.Top)]
-    [InlineData("pageSize", "The page size must be between 1 and 50.", 1, 0, FeedKind.Top)]
-    [InlineData("feed", "The feed is not known.", 1, 10, (FeedKind)99)]
-    public async Task ErrorSaysWhichValuesAreAllowed(string field, string message, int page, int pageSize, FeedKind feed)
+    [InlineData("page", "The page must be between 1 and 42949672.", 0, 10, StoriesSort.Rank, FeedKind.Top)]
+    [InlineData("pageSize", "The page size must be between 1 and 50.", 1, 0, StoriesSort.Rank, FeedKind.Top)]
+    [InlineData("sort", "The sort order is not known.", 1, 10, (StoriesSort)99, FeedKind.Top)]
+    [InlineData("feed", "The feed is not known.", 1, 10, StoriesSort.Rank, (FeedKind)99)]
+    public async Task ErrorSaysWhichValuesAreAllowed(string field, string message, int page, int pageSize, StoriesSort sort, FeedKind feed)
     {
         var manager = CreateManager();
-        var query = Query(page: page, pageSize: pageSize, feed: feed);
+        var query = Query(page: page, pageSize: pageSize, sort: sort, feed: feed);
 
         var error = await Assert.ThrowsAsync<RequestNotValidException>(() => manager.GetStoriesAsync(new GetStoriesCriteria { Query = query }));
 

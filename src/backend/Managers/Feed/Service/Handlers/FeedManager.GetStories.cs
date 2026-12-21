@@ -30,6 +30,11 @@ public sealed partial class FeedManager
             errors["pageSize"] = [$"The page size must be between 1 and {StoriesLimits.MaxPageSize}."];
         }
 
+        if (!Enum.IsDefined(query.Sort))
+        {
+            errors["sort"] = ["The sort order is not known."];
+        }
+
         if (!Enum.IsDefined(query.Feed))
         {
             errors["feed"] = ["The feed is not known."];
