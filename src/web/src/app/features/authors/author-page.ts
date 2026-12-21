@@ -125,6 +125,7 @@ import { AuthorStore } from './data/author.store';
               [firstRank]="firstRank()"
               [caption]="caption()"
               [busy]="store.refreshing()"
+              [linkAuthor]="false"
             />
           }
         </div>

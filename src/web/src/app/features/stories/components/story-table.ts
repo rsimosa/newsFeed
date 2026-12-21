@@ -92,6 +92,7 @@ function domainOf(url: string | null): string {
               [age]="row.age"
               [trending]="row.story.isTrending"
               [poll]="!!row.story.poll"
+              [linkAuthor]="linkAuthor()"
             />
           </td>
         </ng-container>
@@ -474,6 +475,9 @@ export class StoryTable {
 
   /** The caption text, for example "Showing 1-10 of 45 stories". */
   readonly caption = input.required<string>();
+
+  /** False where the author name is plain text, for example on the author page. */
+  readonly linkAuthor = input(true);
 
   /** True while new data loads. */
   readonly busy = input(false);

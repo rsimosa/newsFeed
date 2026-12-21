@@ -52,6 +52,23 @@ test('The author page says it loads, then sets the title and focuses the heading
   await expect(app.heading).toBeFocused();
 });
 
+test('An author link in the list opens the author page, and the author page shows plain names @e2e', async ({
+  page,
+  fakeHn,
+}) => {
+  const first = (await fakeHn.stories())[0];
+  const app = new AppPage(page);
+  await app.open();
+  await expect(app.rows).toHaveCount(PAGE_SIZE);
+
+  await app.rows.first().locator('.by-line a.author').click();
+
+  await expect(page).toHaveURL(new RegExp(`/authors/${first.by}$`));
+  await expect(app.heading).toHaveText(first.by ?? '');
+  await expect(app.rows.first()).toBeVisible();
+  await expect(page.locator('app-story-table a.author')).toHaveCount(0);
+});
+
 test('The author page pages forward and Back returns to page 1 @e2e', async ({ page }) => {
   const app = new AppPage(page);
   await app.open('/authors/ada');

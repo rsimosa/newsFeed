@@ -538,7 +538,7 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 
 ### Story table
 
-- `app-story-table` (`features/stories/components`) is a `mat-table` on native table elements, with `OnPush`. Its inputs are `stories`, `firstRank`, and `caption`.
+- `app-story-table` (`features/stories/components`) is a `mat-table` on native table elements, with `OnPush`. Its inputs are `stories`, `firstRank`, `caption`, and `linkAuthor` (default true, passed to `app-story-title`; the author page sets it to false).
 - The columns are "#", "Story & domain", "Points", "Comments", "Posted", and "Actions". Each header is plain text in a `<th scope="col">`. No column sorts the list. The table has no ARIA grid roles.
 - The `<caption>` is visually hidden and shows the key `table.caption`, for example "Showing 1-10 of 45 stories". `app-stories` shows the same text in a line above the list, with `aria-hidden="true"`.
 - The rank is `firstRank` plus the row index, with two digits. `app-stories` sets `firstRank` to `(page - 1) * pageSize + 1`.
@@ -550,8 +550,10 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 
 - `app-story-title` (`features/stories/components`) has the inputs `title`, `link`, `author`, `domain`, `age`, and `poll` (default false). It shows the title link, the domain, the author, and the age.
 - When `poll` is true, a tag with the key `table.poll`, "Poll", shows after the title. The table passes `!!row.story.poll`. A truthy test is needed because a page that `sessionStorage` cached before polls existed has no `poll` field.
+- `app-story-title` (`features/stories/components`) has the inputs `title`, `link`, `author`, `domain`, `age`, and `linkAuthor` (default true). It shows the title link, the domain, the author, and the age.
 - The table passes the `url` of the story as `link`. A story with no `url` gets its `discussionUrl` and the domain `news.ycombinator.com`. Any other domain is the host name without `www.`.
 - Each link has `target="_blank"` and `rel="noopener noreferrer"`. The title has a visually hidden text from the key `table.openLink`.
+- The author is a native link to `/authors/{author}` with the visible text "@author" and the accessible name from the key `table.authorLink` ("Stories by {{author}}"). Only one of the two lines (`by-line`, `age-line`) is visible at each width, so a screen reader reads one link. An empty author and `linkAuthor` false (the author page) show plain text. Below 900 px the link has a 44 px touch target.
 - The domain is a link to the same page. It is not a tab stop and has `aria-hidden="true"`, so a screen reader reads one link for each story.
 
 ### Story actions
@@ -573,7 +575,7 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 ### Story comments
 
 - `app-story-comments` (`features/stories/components`) has the inputs `storyId` and `discussionUrl`. It loads the comments with `StoriesApiClient.comments(storyId)`.
-- While the comments load, it shows 3 skeleton lines. Then it shows each comment as "@author, age" and the text. The text uses interpolation and never `innerHTML`.
+- While the comments load, it shows 3 skeleton lines. Then it shows each comment as "@author, age" and the text. The author is a link to `/authors/{author}` with the name from the key `table.authorLink`. An empty author stays text. The text uses interpolation and never `innerHTML`.
 - A story with no comments shows the key `comments.empty`. A failed load shows the key `comments.error`, "Could not load the comments.", and the button "Retry", which loads the comments again.
 - The link "Read the full discussion" always shows. It opens `discussionUrl` in a new tab with `rel="noopener noreferrer"`. It is full width below 600 px.
 - `StoriesApiClient.comments` makes no retry, because the API already retries the web service. It keeps a list for 5 minutes, up to 40 stories, and does not keep a failure.

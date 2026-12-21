@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ApiError } from '../../core/http/api-error';
 import { fakeStorage } from '../../testing/fake-storage';
+import { provideRouter } from '@angular/router';
 import { translocoTesting } from '../../testing/transloco-testing';
 import { SavedStore } from './data/saved.store';
 import { StoriesStore } from './data/stories.store';
@@ -62,7 +63,7 @@ function setup(status: StoriesStatus, result?: StoriesResponse) {
   } satisfies Partial<StoriesStore>;
   TestBed.configureTestingModule({
     imports: [translocoTesting],
-    providers: [{ provide: StoriesStore, useValue: store }],
+    providers: [{ provide: StoriesStore, useValue: store }, provideRouter([])],
   });
   const fixture = TestBed.createComponent(Stories);
   return { fixture, store, element: fixture.nativeElement as HTMLElement };

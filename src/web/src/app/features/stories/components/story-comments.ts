@@ -1,6 +1,7 @@
 import { MatButton } from '@angular/material/button';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { translateSignal, TranslocoService } from '@jsverse/transloco';
 import { formatRelativeTime } from '../../../shared/format-relative-time';
 import { linkify } from '../../../shared/linkify';
@@ -13,7 +14,7 @@ import { StoriesApiClient } from '../data/stories-api-client';
  */
 @Component({
   selector: 'app-story-comments',
-  imports: [MatButton],
+  imports: [MatButton, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="comments" [attr.aria-busy]="state() === 'loading' || null">
@@ -39,7 +40,18 @@ import { StoriesApiClient } from '../data/stories-api-client';
           <ul class="list">
             @for (comment of comments(); track comment.id) {
               <li class="item">
-                <span class="byline">{{ comment.byline }}</span>
+                @if (comment.author !== '') {
+                  <span class="byline"
+                    ><a
+                      class="author"
+                      [routerLink]="['/authors', comment.author]"
+                      [attr.aria-label]="comment.label"
+                      >&#64;{{ comment.author }}</a
+                    >{{ comment.suffix }}</span
+                  >
+                } @else {
+                  <span class="byline">&#64;{{ comment.suffix }}</span>
+                }
                 <p class="text">
                   @for (part of comment.parts; track $index) {
                     @if (part.href !== null) {
@@ -102,6 +114,30 @@ import { StoriesApiClient } from '../data/stories-api-client';
       color: var(--color-on-surface-variant);
       font-family: var(--font-mono);
       font-size: 12px;
+    }
+
+    .author {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .author:hover {
+      color: var(--color-primary);
+      text-decoration: underline;
+    }
+
+    .author:focus-visible {
+      outline: 2px solid var(--color-focus);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 899px) {
+      .author {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        margin-block: -14px;
+      }
     }
 
     .text {
@@ -218,7 +254,6 @@ export class StoryComments {
   protected readonly retryLabel = translateSignal('comments.retry');
   protected readonly emptyLabel = translateSignal('comments.empty');
   protected readonly readAll = translateSignal('comments.readAll');
-
   protected readonly state = computed<'loading' | 'error' | 'empty' | 'loaded'>(() => {
     if (this.resource.isLoading()) {
       return 'loading';
@@ -240,7 +275,9 @@ export class StoryComments {
     return this.resource.value().items.map((comment) => ({
       id: comment.id,
       parts: linkify(comment.text),
-      byline: `@${comment.author}, ${formatRelativeTime(comment.time, this.lang(), now)}`,
+      author: comment.author,
+      label: this.transloco.translate('table.authorLink', { author: comment.author }),
+      suffix: `, ${formatRelativeTime(comment.time, this.lang(), now)}`,
     }));
   });
 

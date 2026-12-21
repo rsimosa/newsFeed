@@ -1,9 +1,13 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { translocoTesting } from '../../../testing/transloco-testing';
 import { StoryTitle } from './story-title';
 
-async function render(trending: boolean, poll = false): Promise<HTMLElement> {
-  TestBed.configureTestingModule({ imports: [translocoTesting] });
+async function render(
+  trending: boolean,
+  overrides: Record<string, unknown> = {},
+): Promise<HTMLElement> {
+  TestBed.configureTestingModule({ imports: [translocoTesting], providers: [provideRouter([])] });
   const fixture = TestBed.createComponent(StoryTitle);
   const values = {
     title: 'A tiny tool',
@@ -13,7 +17,7 @@ async function render(trending: boolean, poll = false): Promise<HTMLElement> {
     domain: 'example.com',
     age: '12 min. ago',
     trending,
-    poll,
+    ...overrides,
   };
   for (const [name, value] of Object.entries(values)) {
     fixture.componentRef.setInput(name, value);
@@ -51,11 +55,34 @@ describe('StoryTitle', () => {
     expect(element.querySelector('.age-line')!.textContent).toContain('12 min. ago');
   });
 
+  it('links the author to the author page in both lines, with a name that says what it opens', async () => {
+    const element = await render(false);
+    const links = element.querySelectorAll<HTMLAnchorElement>('a.author');
+    expect(links).toHaveLength(2);
+    for (const link of links) {
+      expect(link.getAttribute('href')).toBe('/authors/pg');
+      expect(link.textContent).toBe('@pg');
+      expect(link.getAttribute('aria-label')).toBe('Stories by pg');
+      expect(link.getAttribute('target')).toBeNull();
+    }
+  });
+
+  it('shows the author as plain text when linkAuthor is false', async () => {
+    const element = await render(false, { linkAuthor: false });
+    expect(element.querySelector('a.author')).toBeNull();
+    expect(element.querySelector('.by-line')!.textContent).toContain('by @pg');
+  });
+
+  it('shows no author link when the author is empty', async () => {
+    const element = await render(false, { author: '' });
+    expect(element.querySelector('a.author')).toBeNull();
+  });
+
   it.each([
     [true, 'Poll'],
     [false, null],
   ])('with poll %s the tag shows %s', async (poll, text) => {
-    const tag = (await render(false, poll)).querySelector('.tag');
+    const tag = (await render(false, { poll })).querySelector('.tag');
     expect(tag?.textContent ?? null).toBe(text);
   });
 

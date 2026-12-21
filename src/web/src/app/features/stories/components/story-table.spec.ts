@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { translocoTesting } from '../../../testing/transloco-testing';
 import { StoryItem } from '../data/stories.models';
 import { StoryTable } from './story-table';
@@ -40,7 +41,7 @@ async function render(
 ) {
   TestBed.configureTestingModule({
     imports: [translocoTesting],
-    providers: [provideHttpClient(), provideHttpClientTesting()],
+    providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
   });
   const fixture = TestBed.createComponent(StoryTable);
   fixture.componentRef.setInput('stories', stories);

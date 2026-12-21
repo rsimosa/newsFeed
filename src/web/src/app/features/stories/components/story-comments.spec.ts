@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { translocoTesting } from '../../../testing/transloco-testing';
 import { CommentsResponse } from '../data/stories.models';
 import { StoryComments } from './story-comments';
@@ -41,7 +42,7 @@ describe('StoryComments', () => {
   async function render() {
     TestBed.configureTestingModule({
       imports: [translocoTesting],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     });
     http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(StoryComments);
@@ -94,6 +95,22 @@ describe('StoryComments', () => {
     expect(texts).toEqual(['first', 'second']);
     expect(element.querySelector('.bar')).toBeNull();
     expect(element.querySelector('.comments')!.hasAttribute('aria-busy')).toBe(false);
+  });
+
+  it('links the author of a comment to the author page', async () => {
+    const { fixture, element } = await render();
+    http.expectOne(URL_PATH).flush(TWO);
+    await fixture.whenStable();
+    const links = [...element.querySelectorAll<HTMLAnchorElement>('.byline a.author')];
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/authors/ann', '/authors/bob']);
+    expect(links[0]!.getAttribute('aria-label')).toBe('Stories by ann');
+  });
+
+  it('shows no author link when the author is empty', async () => {
+    const { fixture, element } = await render();
+    http.expectOne(URL_PATH).flush({ items: [{ ...TWO.items[0]!, author: '' }] });
+    await fixture.whenStable();
+    expect(element.querySelector('.byline a')).toBeNull();
   });
 
   it('measures the age again when new comments arrive', async () => {
