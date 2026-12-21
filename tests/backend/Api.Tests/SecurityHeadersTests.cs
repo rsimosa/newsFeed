@@ -74,6 +74,21 @@ public sealed class SecurityHeadersTests : IDisposable
     }
 
     /// <summary>
+    /// Checks that the policy allows inline styles, which Angular adds for each component.
+    /// </summary>
+    /// <returns>A task that completes when the check is done.</returns>
+    [Fact]
+    public async Task PolicyAllowsInlineStyles()
+    {
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync("/");
+        var policy = Single(response, "Content-Security-Policy");
+
+        Assert.Contains("style-src 'self' 'unsafe-inline';", policy);
+    }
+
+    /// <summary>
     /// Checks that HSTS is on when the forwarded protocol is HTTPS and off for plain HTTP, and off on localhost so that a browser does not pin localhost to HTTPS.
     /// </summary>
     /// <param name="host">The host name of the request.</param>
