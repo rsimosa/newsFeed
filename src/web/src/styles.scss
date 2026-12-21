@@ -21,6 +21,27 @@ html {
 }
 
 :root {
+  --mat-sys-primary: var(--color-primary);
+  --mat-sys-on-primary: var(--color-on-primary);
+  --mat-sys-primary-container: var(--color-primary-container);
+  --mat-sys-on-primary-container: var(--color-on-primary-container);
+  --mat-sys-secondary: var(--color-secondary);
+  --mat-sys-secondary-container: var(--color-secondary-container);
+  --mat-sys-on-secondary-container: var(--color-on-secondary-container);
+  --mat-sys-surface: var(--color-surface);
+  --mat-sys-surface-container-lowest: var(--color-surface-lowest);
+  --mat-sys-surface-container-low: var(--color-surface-low);
+  --mat-sys-surface-container: var(--color-surface-container);
+  --mat-sys-surface-container-high: var(--color-surface-high);
+  --mat-sys-surface-variant: var(--color-surface-variant);
+  --mat-sys-on-surface: var(--color-on-surface);
+  --mat-sys-on-surface-variant: var(--color-on-surface-variant);
+  --mat-sys-outline: var(--color-outline);
+  --mat-sys-outline-variant: var(--color-outline-variant);
+  --mat-sys-error: var(--color-error);
+}
+
+:root {
   color-scheme: light dark;
   --color-bg: var(--color-surface);
   --color-text: var(--color-on-surface);
