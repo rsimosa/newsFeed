@@ -27,6 +27,15 @@ test.describe('live site', { tag: '@smoke' }, () => {
     expect(await app.rows.count()).toBeGreaterThan(0);
   });
 
+  test('the next button shows other stories', async ({ page }) => {
+    const app = new AppPage(page);
+    await page.goto('/');
+    await expect(app.rows.first()).toBeVisible();
+    const first = await app.rows.first().innerText();
+    await app.next.click();
+    await expect.poll(() => app.rows.first().innerText()).not.toBe(first);
+  });
+
   test('has no accessibility violation', async ({ page }) => {
     const app = new AppPage(page);
     await app.open();
