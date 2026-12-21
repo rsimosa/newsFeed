@@ -425,7 +425,7 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 ### Story table
 
 - `app-story-table` (`features/stories/components`) is a `mat-table` on native table elements, with `OnPush`. Its inputs are `stories`, `firstRank`, and `caption`.
-- The columns are "#", "Story & domain", "Points", "Comments", and "Posted". Each header is plain text in a `<th scope="col">`. No column sorts the list. The table has no ARIA grid roles.
+- The columns are "#", "Story & domain", "Points", "Comments", "Posted", and "Actions". Each header is plain text in a `<th scope="col">`. No column sorts the list. The table has no ARIA grid roles.
 - The `<caption>` is visually hidden and shows the key `table.caption`, for example "Showing 1-10 of 45 stories". `app-stories` shows the same text in a line above the list, with `aria-hidden="true"`.
 - The rank is `firstRank` plus the row index, with two digits. `app-stories` sets `firstRank` to `(page - 1) * pageSize + 1`.
 - The comments cell is a link to the Hacker News discussion in a new tab. Its label is the key `table.commentCount` or `table.commentCountOne`.
@@ -438,6 +438,26 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - The table passes the `url` of the story as `link`. A story with no `url` gets its `discussionUrl` and the domain `news.ycombinator.com`. Any other domain is the host name without `www.`.
 - Each link has `target="_blank"` and `rel="noopener noreferrer"`. The title has a visually hidden text from the key `table.openLink`.
 - The domain is a link to the same page. It is not a tab stop and has `aria-hidden="true"`, so a screen reader reads one link for each story.
+
+### Story actions
+
+- `app-story-actions` (`features/stories/components`) has the inputs `story`, `detailsId`, and `open`, and the output `toggled`. It shows the comments arrow.
+- The arrow is a native button. It is disabled when `commentCount` is 0. It sets `aria-expanded` from `open`, `aria-controls` from `detailsId`, and its name is "Show comments" or "Hide comments" from the keys `table.showComments` and `table.hideComments`.
+- `app-story-table` shows the component in the column "Actions". Below 900 px the arrow takes a grid area of the card.
+
+### Story comments
+
+- `app-story-comments` (`features/stories/components`) has the inputs `storyId` and `discussionUrl`. It loads the comments with `StoriesApiClient.comments(storyId)`.
+- While the comments load, it shows 3 skeleton lines. Then it shows each comment as "@author, age" and the text. The text uses interpolation and never `innerHTML`.
+- A story with no comments shows the key `comments.empty`. A failed load shows the key `comments.error`, "Could not load the comments.", and the button "Retry", which loads the comments again.
+- The link "Read the full discussion" always shows. It opens `discussionUrl` in a new tab with `rel="noopener noreferrer"`. It is full width below 600 px.
+- `StoriesApiClient.comments` makes no retry, because the API already retries the web service. It keeps a list for 5 minutes, up to 40 stories, and does not keep a failure.
+- `app-story-table` has one details row for each story, with the id `details-{id}`. The row is hidden when the comments are closed. The comments fade in. With reduced motion the row does not change size.
+
+### Linkify
+
+- `linkify` (`shared/linkify.ts`) splits a text into text parts and link parts. Only `http` and `https` addresses become link parts. Closing punctuation stays outside the link.
+- A link in a comment has `target="_blank"` and `rel="noopener noreferrer nofollow ugc"`.
 
 ### Relative time
 
