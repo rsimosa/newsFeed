@@ -201,6 +201,23 @@ public class StoriesAccessorItemTests
     }
 
     /// <summary>
+    /// A story that was loaded is read from the cache by the next feed call.
+    /// </summary>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Fact]
+    public async Task LoadedItemsAreCached()
+    {
+        var handler = FakeHttpMessageHandler.Feed("[1,2]");
+        using var host = new AccessorHost(handler);
+        await host.Accessor.GetSnapshotAsync(FeedKind.Top);
+
+        var second = await host.Accessor.GetSnapshotAsync(FeedKind.Best);
+
+        Assert.Equal(2, second.Stories.Count);
+        Assert.Equal(2, handler.ItemRequests().Count);
+    }
+
+    /// <summary>
     /// The result keeps the order of the list and never runs more requests than the limit.
     /// </summary>
     /// <returns>A task that ends when the test ends.</returns>

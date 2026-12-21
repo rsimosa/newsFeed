@@ -59,6 +59,25 @@ public class StoriesAccessorStaleTests
         Assert.False(third.IsStale);
     }
 
+    /// <summary>
+    /// A feed that never loaded has no snapshot, so a failing load still throws.
+    /// </summary>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Fact]
+    public async Task FeedThatNeverLoadedStillThrows()
+    {
+        var down = false;
+        var handler = new FakeHttpMessageHandler((request, _) => Task.FromResult(Answer(request, down)));
+        using var host = new AccessorHost(handler, ShortFreshTime);
+        var time = new FakeTimeProvider();
+        var accessor = host.CreateAccessor(time);
+        await accessor.GetSnapshotAsync(FeedKind.Top);
+        down = true;
+
+        await Assert.ThrowsAsync<NewsFeedException>(
+            () => accessor.GetSnapshotAsync(FeedKind.New));
+    }
+
     private static HttpResponseMessage Answer(HttpRequestMessage request, bool down)
     {
         if (down)
