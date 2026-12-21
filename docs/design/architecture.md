@@ -135,3 +135,13 @@ Each manager, accessor, and utility is one folder named for the component, for e
 - `watchCsp(page)` collects the console messages that name `Content-Security-Policy` and the `securitypolicyviolation` events, and returns the list.
 - The checks tagged `@smoke` check that `GET /health` answers 200, that `/` loads and shows `app-root`, and that `/` loads with an empty list from `watchCsp`. The checks assume no story data and no fixed host.
 - The run needs the API with the built web app.
+
+### Mutation tests
+
+- Stryker JS mutates the files in `mutate` in `src/web/stryker.config.mjs`. A new logic file joins the list in its own task.
+- Run `pnpm mutation` in `src/web`. `scripts/mutation.sh` runs Stryker for each listed file with the spec of that file. It skips a file with no spec or not in the list. It keeps one cache and one HTML report for each file.
+- Thresholds: break below 60%, warn below 80%, good above 90%.
+- A surviving mutant means a weak test. We fix the test, not the threshold.
+- The CI job `mutation-web` runs on a web change and always uploads the HTML reports.
+- The pre-push hook runs `scripts/mutation.sh` on the changed `.ts` files in `src/web/src/app`. A changed spec maps to its source file.
+- `.stryker-cache`, `reports`, and the Stryker temp folder stay out of Git.
