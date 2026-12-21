@@ -134,6 +134,28 @@ public sealed class StoriesETagTests : IDisposable
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
+    /// <summary>
+    /// With the session required and no cookie, a matching tag still gives 403.
+    /// </summary>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Fact]
+    public async Task SessionCheckAppliesBeforeTheTag()
+    {
+        using var guarded = factory.WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("Session:Required", "true");
+            builder.UseSetting("Session:SigningKey", "a-test-signing-key-with-32-chars!!");
+            builder.UseSetting("HumanVerification:SiteKey", "the-site");
+            builder.UseSetting("HumanVerification:SecretKey", "the-secret");
+        }).CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Get, Url);
+        request.Headers.IfNoneMatch.Add(EntityTagHeaderValue.Any);
+
+        using var response = await guarded.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
     private void Seed(DateTimeOffset updatedAt, bool isStale)
     {
         factory.SeedSnapshot(new StoriesSnapshot
