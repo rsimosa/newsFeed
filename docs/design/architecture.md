@@ -70,6 +70,16 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - A status code that is not a success gives a warning with the status code and an `HttpRequestException`. The log never holds a body or a client address.
 - A body that is too large, is not valid JSON, or cannot be read gives a `NewsFeedException`. A canceled call throws the cancel exception.
 - The primary handler follows no redirect and closes pooled connections after 2 minutes.
+
+### Hacker News client
+
+`HackerNewsHttpClient` in `Accessors/HackerNewsClient` is the only class that knows the paths of the Hacker News API. It has no interface of its own, because `IHttpClient` names the behavior that every client has. The project has the folders `Contracts`, `HttpClient`, and `Tests`.
+
+- `GetIdsAsync` reads a story list from the path that the caller gives. `GetItemAsync` reads `item/<id>.json`. `GetUpdatesAsync` reads `updates.json`. Each call takes the largest answer in bytes and a cancellation token.
+- The contracts are `HnItemResponse` and `HnUpdatesResponse`. A list is a bare `long[]`.
+- `HackerNewsHttpClient.ClientName` is the key of the keyed `IHttpClient` that the class uses.
+- `HackerNewsOptions` binds the section `HackerNews`. The key `HackerNews:BaseUrl` must be an absolute HTTPS address that ends with a slash. HTTP is allowed only for a loopback host. A wrong address stops the app at the start.
+- `AddAccessors` registers the options, the keyed client, and `HackerNewsHttpClient`.
 ### Human session middleware
 
 `HumanSessionMiddleware` in `Api` handles `GET /api/v1/session`. The path match ignores the case and a final slash. It passes every other request to the next step. `UseHumanSession` adds it after `UseApi` and before `MapApi`.
