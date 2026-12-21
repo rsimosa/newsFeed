@@ -63,7 +63,7 @@ type View = 'Feed' | 'Saved';
       }
     </p>
     <div class="toolbar">
-      <app-feed-chips [showSaved]="isSaved()" (showSavedChange)="setSaved($event)" />
+      <app-feed-chips class="chips" [showSaved]="isSaved()" (showSavedChange)="setSaved($event)" />
       <div class="tools">
         <app-search-field
           class="search"
@@ -158,7 +158,13 @@ type View = 'Feed' | 'Saved';
     .toolbar {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: var(--space-4);
+    }
+
+    .chips {
+      flex: 1;
+      min-width: 0;
     }
 
     .tools {
@@ -191,6 +197,46 @@ type View = 'Feed' | 'Saved';
 
     #stories-list:focus {
       outline: none;
+    }
+
+    @media (max-width: 1199px) {
+      .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--space-3);
+      }
+
+      .tools {
+        margin-inline-start: 0;
+      }
+
+      .search {
+        flex: 1;
+        min-width: 0;
+      }
+    }
+
+    @media (max-width: 599px) {
+      .tools {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--space-2);
+      }
+
+      .search {
+        flex: none;
+      }
+
+      .tools .sort {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 899px) {
+      .search {
+        width: 100%;
+        min-width: 0;
+      }
     }
   `,
 })
