@@ -14,7 +14,8 @@ test('The chips show the feeds @e2e', async ({ page }) => {
   for (const name of ['All stories', 'New', 'Best', 'Jobs']) {
     await expect(app.chip(name)).toBeVisible();
   }
-  await expect(app.chips.getByRole('radio')).toHaveCount(4);
+  await expect(app.chips.getByRole('radio')).toHaveCount(5);
+  await expect(app.savedChip).toBeDisabled();
   await expect(app.trending).toBeVisible();
   await expect(app.chip('All stories')).toHaveAttribute('aria-checked', 'true');
   await expect(app.trending).toHaveAttribute('aria-pressed', 'false');
