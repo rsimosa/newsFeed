@@ -103,6 +103,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Utilities.HttpClie
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Utilities.HttpClient.Service", "src\backend\Utilities\HttpClient\Service\NewsFeed.Utilities.HttpClient.Service.csproj", "{C9094DB6-0911-49EC-8C60-96AD7A6FC619}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Utilities.HttpClient.Tests", "src\backend\Utilities\HttpClient\Tests\NewsFeed.Utilities.HttpClient.Tests.csproj", "{DF68E609-2FB7-40E5-B0EB-9288D339868A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -353,6 +355,18 @@ Global
 		{C9094DB6-0911-49EC-8C60-96AD7A6FC619}.Release|x64.Build.0 = Release|Any CPU
 		{C9094DB6-0911-49EC-8C60-96AD7A6FC619}.Release|x86.ActiveCfg = Release|Any CPU
 		{C9094DB6-0911-49EC-8C60-96AD7A6FC619}.Release|x86.Build.0 = Release|Any CPU
+		{DF68E609-2FB7-40E5-B0EB-9288D339868A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DF68E609-2FB7-40E5-B0EB-9288D339868A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DF68E609-2FB7-40E5-B0EB-9288D339868A}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{DF68E609-2FB7-40E5-B0EB-9288D339868A}.Debug|x64.Build.0 = Debug|Any CPU
+		{DF68E609-2FB7-40E5-B0EB-9288D339868A}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{DF68E609-2FB7-40E5-B0EB-9288D339868A}.Debug|x86.Build.0 = Debug|Any CPU
+		{DF68E609-2FB7-40E5-B0EB-9288D339868A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DF68E609-2FB7-40E5-B0EB-9288D339868A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DF68E609-2FB7-40E5-B0EB-9288D339868A}.Release|x64.ActiveCfg = Release|Any CPU
+		{DF68E609-2FB7-40E5-B0EB-9288D339868A}.Release|x64.Build.0 = Release|Any CPU
+		{DF68E609-2FB7-40E5-B0EB-9288D339868A}.Release|x86.ActiveCfg = Release|Any CPU
+		{DF68E609-2FB7-40E5-B0EB-9288D339868A}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -406,5 +420,6 @@ Global
 		{0E7011C5-D762-91BF-66F6-C4C1DCB4D5B3} = {99E96A32-4413-F931-AF7F-EEC765155955}
 		{9EC7D1BB-D5D4-4BA4-9C49-AB263E2F16BF} = {0E7011C5-D762-91BF-66F6-C4C1DCB4D5B3}
 		{C9094DB6-0911-49EC-8C60-96AD7A6FC619} = {0E7011C5-D762-91BF-66F6-C4C1DCB4D5B3}
+		{DF68E609-2FB7-40E5-B0EB-9288D339868A} = {0E7011C5-D762-91BF-66F6-C4C1DCB4D5B3}
 	EndGlobalSection
 EndGlobal
