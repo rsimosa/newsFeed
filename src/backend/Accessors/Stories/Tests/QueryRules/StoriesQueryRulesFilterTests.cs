@@ -30,9 +30,9 @@ public class StoriesQueryRulesFilterTests : StoriesQueryRulesTestBase
     {
         var stories = new[]
         {
-            Story(1, "Rust one"),
-            Story(2, "Rust two"),
-            Story(3, "Rost three", url: "https://example.com/3"),
+            Story(1, "Rust one", url: null),
+            Story(2, "Rust two", url: null),
+            Story(3, "Rost three"),
         };
 
         var withoutFilter = Ask(Query("rust", pageSize: 2), stories);
@@ -50,12 +50,12 @@ public class StoriesQueryRulesFilterTests : StoriesQueryRulesTestBase
     {
         var stories = new[]
         {
-            Story(1, "Rust a", minutes: 1, points: 1, url: "https://example.com/1"),
-            Story(2, "Rust b", minutes: 2, points: 2),
-            Story(3, "Rust c", minutes: 3, points: 3, url: "https://example.com/3"),
-            Story(4, "Rust d", minutes: 4, points: 4),
-            Story(5, "Go e", minutes: 5, points: 5, url: "https://example.com/5"),
-            Story(6, "Rust f", minutes: 6, points: 6, url: "https://example.com/6"),
+            Story(1, "Rust a", minutes: 1, points: 1),
+            Story(2, "Rust b", minutes: 2, points: 2, url: null),
+            Story(3, "Rust c", minutes: 3, points: 3),
+            Story(4, "Rust d", minutes: 4, points: 4, url: null),
+            Story(5, "Go e", minutes: 5, points: 5),
+            Story(6, "Rust f", minutes: 6, points: 6),
         };
 
         var page = Ask(Query("rust", page: 2, pageSize: 2, sort: StoriesSort.Points, onlyWithLink: true), stories);
