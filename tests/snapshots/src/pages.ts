@@ -19,7 +19,14 @@ export type Width = (typeof WIDTHS)[number];
 export type Theme = (typeof THEMES)[number];
 
 /** The name of a page state. */
-export type PageName = 'list' | 'paging-busy' | 'loading' | 'error' | 'comments-expanded';
+export type PageName =
+  | 'list'
+  | 'paging-busy'
+  | 'loading'
+  | 'empty'
+  | 'error'
+  | 'story-without-link'
+  | 'comments-expanded';
 
 /** One page state: where to go, what to set up before, and what to wait for. */
 export interface PageDef {
@@ -34,6 +41,7 @@ export interface PageDef {
 
 const STORIES_API = '**/api/v1/stories**';
 const STORIES_PER_PAGE = 10;
+const NO_LINK_SEARCH = 'Why we use Python story 4';
 
 /** Every page state that a capture shows. */
 export const PAGES: readonly PageDef[] = [
@@ -83,6 +91,13 @@ export const PAGES: readonly PageDef[] = [
     },
   },
   {
+    name: 'empty',
+    route: '/?search=zzzz-no-match',
+    ready: async (page) => {
+      await page.getByText('No stories match').waitFor();
+    },
+  },
+  {
     name: 'error',
     route: '/',
     prepare: async (page) => {
@@ -90,6 +105,16 @@ export const PAGES: readonly PageDef[] = [
     },
     ready: async (page) => {
       await page.getByText('Stories are not available right now.').waitFor();
+    },
+  },
+  {
+    name: 'story-without-link',
+    route: `/?search=${encodeURIComponent(NO_LINK_SEARCH)}`,
+    ready: async (page) => {
+      await page
+        .locator('app-story-table tbody tr', { hasText: 'news.ycombinator.com' })
+        .first()
+        .waitFor();
     },
   },
   {

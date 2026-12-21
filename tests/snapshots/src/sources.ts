@@ -56,6 +56,7 @@ export const PAGE_SOURCES: Record<PageName, readonly string[]> = {
     ...component('features/stories/components', 'story-table-skeleton'),
     ...component('shared/loading-screen', 'loading-screen'),
   ],
+  empty: [...SHELL, ...component('features/stories/components', 'empty-state')],
   error: [...SHELL, ...component('features/stories/components', 'error-state')],
   'comments-expanded': [
     ...SHELL,
@@ -63,6 +64,7 @@ export const PAGE_SOURCES: Record<PageName, readonly string[]> = {
     ...component('features/stories/components', 'story-comments'),
     `${APP}/shared/linkify.ts`,
   ],
+  'story-without-link': [...SHELL, ...STORY_TABLE],
 };
 
 /** The files under src/web/src/app that draw no page, with the reason. */
@@ -81,7 +83,6 @@ export const UNRENDERED: Record<string, string> = {
   [`${APP}/features/stories/data/stories-query.ts`]: 'Reads and writes the URL query.',
   [`${APP}/features/stories/data/stories.models.ts`]: 'Types.',
   [`${APP}/features/stories/data/stories.store.ts`]: 'State, no markup.',
-  [`${APP}/features/stories/components/empty-state.ts`]: 'The empty page is not captured.',
   [`${APP}/testing/fake-storage.ts`]: 'Test helper.',
   [`${APP}/testing/transloco-testing.ts`]: 'Test helper.',
 };
