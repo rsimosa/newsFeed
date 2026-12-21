@@ -2,7 +2,7 @@
   "name": "newsfeed-web",
   "version": "0.0.0",
   "scripts": {
-    "start": "ng serve",
+    "start": "ng serve --ssl --proxy-config proxy.conf.json",
     "lint": "ng lint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
