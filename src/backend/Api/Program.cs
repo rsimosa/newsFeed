@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.HttpOverrides;
 using NewsFeed.Accessors;
 using NewsFeed.Api;
 using NewsFeed.Managers;
@@ -8,19 +7,13 @@ builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 builder.Services.AddAccessors(builder.Configuration);
 builder.Services.AddScoped<IFeedManager, FeedManager>();
 builder.Services.AddApi();
+builder.Services.AddApiRateLimiting(builder.Configuration);
 builder.Services.AddApiSecurityHeaders(builder.Configuration);
-builder.Services.Configure<ForwardedHeadersOptions>(options =>
-{
-    options.ForwardedHeaders = ForwardedHeaders.XForwardedProto;
-    options.ForwardLimit = 1;
-    options.KnownIPNetworks.Clear();
-    options.KnownProxies.Clear();
-});
 var app = builder.Build();
 
-app.UseApi();
 app.UseApiSecurityHeaders();
-app.UseForwardedHeaders();
+app.UseApiRateLimiting();
+app.UseApi();
 app.MapApi();
 app.MapStaticSite();
 
