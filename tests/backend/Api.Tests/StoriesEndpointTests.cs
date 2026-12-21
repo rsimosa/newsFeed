@@ -144,6 +144,61 @@ public sealed class StoriesEndpointTests : IDisposable
     }
 
     /// <summary>
+    /// The feed parameter picks the feed of the query, and the default feed is Top.
+    /// </summary>
+    /// <param name="query">The query string.</param>
+    /// <param name="feed">The expected feed.</param>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Theory]
+    [InlineData("", FeedKind.Top)]
+    [InlineData("?feed=Best", FeedKind.Best)]
+    [InlineData("?feed=Job", FeedKind.Job)]
+    public async Task FeedParameterPicksTheFeed(string query, FeedKind feed)
+    {
+        factory.Manager.GetStoriesAsync(Arg.Any<GetStoriesCriteria>()).Returns(EmptyPage(1, 10, 0));
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync("/api/v1/stories" + query);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        await factory.Manager.Received(1).GetStoriesAsync(Arg.Is<GetStoriesCriteria>(criteria => criteria.Query.Feed == feed));
+    }
+
+    /// <summary>
+    /// A text that is not a feed name gives 400 with a problem document, and the manager is not called.
+    /// </summary>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Fact]
+    public async Task FeedThatIsNotANameReturnsProblem()
+    {
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync("/api/v1/stories?feed=foo");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        await factory.Manager.DidNotReceive().GetStoriesAsync(Arg.Any<GetStoriesCriteria>());
+    }
+
+    /// <summary>
+    /// A feed number that the manager rejects gives 400 with a problem document that names the field.
+    /// </summary>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Fact]
+    public async Task FeedNumberThatIsNotDefinedReturnsProblem()
+    {
+        var errors = new Dictionary<string, string[]> { ["feed"] = ["The feed is not known."] };
+        factory.Manager.GetStoriesAsync(Arg.Any<GetStoriesCriteria>()).ThrowsAsync(new RequestNotValidException(errors));
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync("/api/v1/stories?feed=7");
+        using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.True(body.RootElement.GetProperty("errors").TryGetProperty("feed", out _));
+    }
+
+    /// <summary>
     /// A page after the last page has no stories and still has the total and the page count.
     /// </summary>
     /// <returns>A task that ends when the test ends.</returns>

@@ -19,4 +19,10 @@ public sealed class StoriesRequest
     /// </summary>
     [FromQuery(Name = "pageSize")]
     public int PageSize { get; init; } = StoriesLimits.DefaultPageSize;
+
+    /// <summary>
+    /// The feed.
+    /// </summary>
+    [FromQuery(Name = "feed")]
+    public FeedKind Feed { get; init; } = FeedKind.Top;
 }
