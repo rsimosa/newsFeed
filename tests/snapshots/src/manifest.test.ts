@@ -41,13 +41,13 @@ test('Current pictures give no stale page', () => {
 test('A change of a table file lists only the pages that show the table', () => {
   const { root, screens } = currentFixture();
   appendFileSync(join(root, STORY_TABLE_FILE), 'changed');
-  assert.deepEqual(stalePages(root, screens), ['list', 'paging-busy']);
+  assert.deepEqual(stalePages(root, screens), ['list', 'paging-busy', 'comments-expanded']);
 });
 
 test('A change of the pager file lists the same pages as the table', () => {
   const { root, screens } = currentFixture();
   appendFileSync(join(root, PAGER_FILE), 'changed');
-  assert.deepEqual(stalePages(root, screens), ['list', 'paging-busy']);
+  assert.deepEqual(stalePages(root, screens), ['list', 'paging-busy', 'comments-expanded']);
 });
 
 test('A change of the skeleton file lists only the loading page', () => {
@@ -65,13 +65,13 @@ test('A change of the error state file lists only the error page', () => {
 test('A change of a shared file lists every page', () => {
   const { root, screens } = currentFixture();
   appendFileSync(join(root, 'src/web/src/styles.scss'), 'changed');
-  assert.equal(stalePages(root, screens).length, 4);
+  assert.equal(stalePages(root, screens).length, 5);
 });
 
 test('A missing manifest lists every page', () => {
   const { root, screens } = currentFixture();
   rmSync(join(screens, 'manifest.json'));
-  assert.equal(stalePages(root, screens).length, 4);
+  assert.equal(stalePages(root, screens).length, 5);
 });
 
 test('A missing picture lists its page', () => {
@@ -83,7 +83,7 @@ test('A missing picture lists its page', () => {
 test('The manifest round trip keeps the entries, sorted by id', () => {
   const { root, screens } = currentFixture();
   const manifest = readManifest(screens);
-  assert.equal(manifest.captures.length, 16);
+  assert.equal(manifest.captures.length, 20);
   assert.deepEqual(
     manifest.captures.map((entry) => entry.id),
     manifest.captures.map((entry) => entry.id).sort(),
