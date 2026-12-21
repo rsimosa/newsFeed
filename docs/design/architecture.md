@@ -16,7 +16,7 @@ Sections follow the arc42 template (https://docs.arc42.org/home/), reduced to wh
 
 ### Component layout
 
-Each manager, accessor, and utility is one folder named for the component:
+Each manager, accessor, and utility is one folder named for the component, for example `Accessors/Stories`:
 
 - `Interface` holds the `.csproj` and `I<Component>.cs` only.
 - `Contracts` holds the criteria and results of the component, one type for each file. The Interface project compiles this folder, so a caller references only the Interface project.
@@ -27,9 +27,10 @@ Each manager, accessor, and utility is one folder named for the component:
 - Inside the app, every service operation takes one **criteria** object and returns one **result** record. A criteria class inherits `CriteriaBase`, which carries the `CancellationToken`, so a method has no token parameter.
 - Each layer has its own criteria and result types. A private helper takes plain parameters.
 
-| Role    | Criteria                                    | Result                                  |
-| ------- | ------------------------------------------- | --------------------------------------- |
-| Manager | `GetStoriesCriteria`, `GetCommentsCriteria` | `GetStoriesResult`, `GetCommentsResult` |
+| Role     | Criteria                                             | Result                                           |
+| -------- | ---------------------------------------------------- | ------------------------------------------------ |
+| Manager  | `GetStoriesCriteria`, `GetCommentsCriteria`          | `GetStoriesResult`, `GetCommentsResult`          |
+| Accessor | `GetFeedStoriesCriteria`, `GetStoryCommentsCriteria` | `GetFeedStoriesResult`, `GetStoryCommentsResult` |
 
 ## Front end
 
