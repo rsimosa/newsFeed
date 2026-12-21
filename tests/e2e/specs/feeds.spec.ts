@@ -15,7 +15,9 @@ test('The chips show the feeds @e2e', async ({ page }) => {
     await expect(app.chip(name)).toBeVisible();
   }
   await expect(app.chips.getByRole('radio')).toHaveCount(4);
+  await expect(app.trending).toBeVisible();
   await expect(app.chip('All stories')).toHaveAttribute('aria-checked', 'true');
+  await expect(app.trending).toHaveAttribute('aria-pressed', 'false');
 });
 
 for (const { chip, feed, list, total } of FEEDS) {
@@ -70,4 +72,25 @@ test('A change of feed goes to page 1 @e2e', async ({ page }) => {
 
   await expect(page).not.toHaveURL(/page=/);
   await expect(app.pageButton(1)).toHaveAttribute('aria-current', 'page');
+});
+
+test('The Trending toggle keeps the hot stories @e2e', async ({ page }) => {
+  const app = new AppPage(page);
+  await app.open();
+  await expect(app.rows).toHaveCount(PAGE_SIZE);
+
+  await app.trending.click();
+
+  await expect(page).toHaveURL(/trending=true/);
+  await expect(app.trending).toHaveAttribute('aria-pressed', 'true');
+  await expect(app.chip('All stories')).toHaveAttribute('aria-checked', 'true');
+  await expect(app.caption).not.toHaveText(captionText(1, PAGE_SIZE, 45));
+  expect(await app.rows.count()).toBeGreaterThan(0);
+
+  await app.trending.click();
+
+  await expect(page).not.toHaveURL(/trending=/);
+  await expect(app.trending).toHaveAttribute('aria-pressed', 'false');
+  await expect(app.caption).toHaveText(captionText(1, PAGE_SIZE, 45));
+  await expect(app.rows).toHaveCount(PAGE_SIZE);
 });

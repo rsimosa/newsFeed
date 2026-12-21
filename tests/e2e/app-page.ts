@@ -39,6 +39,7 @@ export class AppPage {
   readonly go: Locator;
   readonly language: Locator;
   readonly chips: Locator;
+  readonly trending: Locator;
   readonly retry: Locator;
   readonly skeletons: Locator;
   readonly theme: Locator;
@@ -57,6 +58,7 @@ export class AppPage {
     this.go = this.pager.getByRole('button', { name: 'Go', exact: true });
     this.language = page.getByRole('combobox', { name: 'Language' });
     this.chips = page.getByRole('radiogroup', { name: 'Filter stories' });
+    this.trending = page.getByRole('button', { name: 'Trending' });
     this.retry = page.getByRole('button', { name: 'Retry' });
     this.theme = page.getByRole('button', { name: 'Dark theme' });
     this.skeletons = page.locator('app-story-table-skeleton');
