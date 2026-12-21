@@ -1,6 +1,6 @@
 # NewsFeed: project state
 
-This file tells an agent what the project is, which ADR was locked last, and what we do now. The agent reads it at the start of a session. The agent updates it in each ADR PR (see the `write-adr` skill).
+This file tells an agent what the project is, how the work moves, and which decisions have an ADR. The agent reads it at the start of a session. The PR that adds an ADR adds it to the table in this file (see the `write-adr` skill).
 
 ## What we build
 
@@ -8,24 +8,19 @@ NewsFeed is a Hacker News reader. It has a C# .NET Core API and an Angular front
 
 ## Workflow
 
-Ideate a topic with the owner. Lock it as an ADR (one decision, one page). Merge the ADR in its own approved PR, together with the change to [architecture.md](architecture.md), which holds the structure and the diagrams. Write the backlog from the ADR and that file. Write the code. The `write-adr` and `write-design` skills hold the steps.
+The owner asks for work. A ticket states the work: one task for each PR. A feature ticket groups the tasks of work that needs more than one PR. When a task changes the structure, its PR changes [architecture.md](architecture.md). When the owner states a trade-off decision, an ADR records it. The `write-ticket`, `write-pr`, `write-design`, and `write-adr` skills hold the steps.
 
-| File                          | Holds                               | Changes                                  |
-| ----------------------------- | ----------------------------------- | ---------------------------------------- |
-| `docs/adr/`                   | Decisions and reasons               | Never after merge. A new ADR supersedes. |
-| `docs/design/architecture.md` | Structure, rules, diagrams          | With the code and the ADRs               |
-| `docs/design/PROJECT.md`      | Last ADR, current topic, next steps | At each ADR PR                           |
+| File                          | Holds                                   | Changes                                  |
+| ----------------------------- | --------------------------------------- | ---------------------------------------- |
+| `docs/adr/`                   | Trade-off decisions and reasons         | Never after merge. A new ADR supersedes. |
+| `docs/design/architecture.md` | Structure, rules, diagrams              | With the code                            |
+| `docs/design/PROJECT.md`      | The project, the workflow, the ADR list | When an ADR merges                       |
 
 ## ADRs
 
-| ADR | Topic | Status |
-| --- | ----- | ------ |
+| ADR | Decision | Status |
+| --- | -------- | ------ |
 
-## Now
+## Backlog
 
-- Last locked ADR: none.
-- In ideation: none.
-
-## Next
-
-- The owner selects the next topic.
+The GitHub issues are the backlog. A feature ticket shows its tasks as sub-issues.
