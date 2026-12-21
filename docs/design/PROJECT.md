@@ -25,6 +25,8 @@ The owner asks for work. A ticket states the work: one task for each PR. A featu
 | [0003](../adr/0003-poll-hacker-news.md)              | Poll Hacker News, no streaming         | accepted |
 | [0004](../adr/0004-no-firebase-query-options.md)     | Fixed paths, no Firebase query options | accepted |
 | [0005](../adr/0005-cache-limit-10000-entries.md)     | Cache limit of 10,000 entries          | accepted |
+| [0006](../adr/0006-dotnet-10-lts.md)                 | Stay on .NET 10 (LTS)                  | accepted |
+| [0007](../adr/0007-mutation-tests-by-hand.md)        | Mutation tests only by hand            | accepted |
 
 ## Backlog
 
