@@ -38,6 +38,7 @@
     "@angular/compiler-cli": "^22.3.0",
     "@eslint/js": "^10.0.1",
     "@types/culori": "^4.0.1",
+    "@stryker-mutator/core": "^10.1.1",
     "@vitest/coverage-v8": "^5.1.2",
     "angular-eslint": "22.8.0",
     "culori": "^4.0.2",
