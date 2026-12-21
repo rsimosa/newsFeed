@@ -1,19 +1,46 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { DOCUMENT, inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { API_BASE } from '../http/api-config';
 
 const SESSION_URL = `${API_BASE}/session`;
 
+interface SessionInfo {
+  required: boolean;
+  siteKey: string;
+  scriptUrl: string;
+  active: boolean;
+}
+
+interface TurnstileApi {
+  render(
+    container: HTMLElement,
+    options: {
+      sitekey: string;
+      appearance: 'interaction-only';
+      callback: (token: string) => void;
+      'error-callback': () => void;
+    },
+  ): string;
+  remove(widgetId: string): void;
+}
+
+interface TurnstileWindow {
+  turnstile?: TurnstileApi;
+}
+
 /**
- * Asks the API for the session state before the first call to the stories API.
+ * Opens the session that the stories API needs. The API says whether it needs one.
+ * When it does, the Cloudflare Turnstile widget runs, and the token that it gives opens a session cookie.
  */
 @Injectable({ providedIn: 'root' })
 export class HumanCheck {
   private readonly http = inject(HttpClient);
+  private readonly document = inject(DOCUMENT);
   private ready: Promise<void> | undefined;
+  private script: Promise<TurnstileApi> | undefined;
 
-  /** Resolves when the API has answered the session call. The answer is kept, so later calls do not ask again. A failure is not kept. */
+  /** Resolves when the browser has a session or needs none. The answer is kept, so later calls do not ask again. A failure is not kept. */
   ensure(): Promise<void> {
     this.ready ??= this.start();
     return this.ready;
@@ -21,10 +48,69 @@ export class HumanCheck {
 
   private async start(): Promise<void> {
     try {
-      await firstValueFrom(this.http.get(SESSION_URL));
+      await this.open();
     } catch (error) {
       this.ready = undefined;
       throw error;
     }
+  }
+
+  private async open(): Promise<void> {
+    const info = await firstValueFrom(this.http.get<SessionInfo>(SESSION_URL));
+    if (!info.required || info.active) {
+      return;
+    }
+    const token = await this.challenge(info.siteKey, info.scriptUrl);
+    await firstValueFrom(this.http.post<void>(SESSION_URL, { challengeToken: token }));
+  }
+
+  private async challenge(siteKey: string, scriptUrl: string): Promise<string> {
+    const turnstile = await this.loadScript(scriptUrl);
+    const container = this.document.createElement('div');
+    container.className = 'human-check';
+    this.document.body.appendChild(container);
+    let widgetId = '';
+    try {
+      return await new Promise<string>((resolve, reject) => {
+        widgetId = turnstile.render(container, {
+          sitekey: siteKey,
+          appearance: 'interaction-only',
+          callback: resolve,
+          'error-callback': () => reject(new Error('The human check failed.')),
+        });
+      });
+    } finally {
+      turnstile.remove(widgetId);
+      container.remove();
+    }
+  }
+
+  private loadScript(scriptUrl: string): Promise<TurnstileApi> {
+    const existing = (this.document.defaultView as TurnstileWindow | null)?.turnstile;
+    if (existing !== undefined) {
+      return Promise.resolve(existing);
+    }
+    this.script ??= new Promise<TurnstileApi>((resolve, reject) => {
+      const element = this.document.createElement('script');
+      element.src = scriptUrl;
+      element.async = true;
+      element.onload = () => {
+        const loaded = (this.document.defaultView as TurnstileWindow | null)?.turnstile;
+        if (loaded === undefined) {
+          this.script = undefined;
+          element.remove();
+          reject(new Error('The human check script did not start.'));
+          return;
+        }
+        resolve(loaded);
+      };
+      element.onerror = () => {
+        this.script = undefined;
+        element.remove();
+        reject(new Error('The human check script did not load.'));
+      };
+      this.document.head.appendChild(element);
+    });
+    return this.script;
   }
 }
