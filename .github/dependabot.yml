@@ -1,11 +1,11 @@
 version: 2
 updates:
   - package-ecosystem: nuget
-    directory: /
+    directory: /backend
     schedule:
       interval: weekly
   - package-ecosystem: npm
-    directory: /src/web
+    directory: /webapp
     schedule:
       interval: weekly
   - package-ecosystem: github-actions

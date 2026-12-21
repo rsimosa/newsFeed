@@ -24,10 +24,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          global-json-file: global.json
+          global-json-file: backend/global.json
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          package_json_file: src/web/package.json
+          package_json_file: webapp/package.json
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -62,16 +62,16 @@ jobs:
           echo "site=$(jq -r .siteName.value <<<"$outputs")" >> "$GITHUB_OUTPUT"
 
       - name: Build the web app
-        working-directory: src/web
+        working-directory: webapp
         run: |
           pnpm install --frozen-lockfile
           pnpm build
 
       - name: Publish the API with the web app inside
         run: |
-          dotnet publish src/backend/Api -c Release -o publish
+          dotnet publish backend/src/Api -c Release -o publish
           mkdir -p publish/wwwroot
-          cp -R src/web/dist/*/browser/. publish/wwwroot/
+          cp -R webapp/dist/*/browser/. publish/wwwroot/
           (cd publish && zip -qr ../app.zip .)
 
       - name: Deploy the app
@@ -94,13 +94,13 @@ jobs:
           exit 1
 
       - name: Install the smoke test
-        working-directory: tests/e2e
+        working-directory: webapp/tests/e2e
         run: |
           pnpm install --frozen-lockfile
           pnpm exec playwright install --with-deps chromium
 
       - name: Run the smoke test
-        working-directory: tests/e2e
+        working-directory: webapp/tests/e2e
         env:
           E2E_BASE_URL: ${{ steps.infra.outputs.url }}
         run: pnpm exec playwright test --project=smoke

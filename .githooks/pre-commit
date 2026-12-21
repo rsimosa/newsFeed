@@ -9,19 +9,19 @@ staged() {
   git diff --cached --name-only --diff-filter=ACMR -- "$@"
 }
 
-cs_files="$(staged '*.cs')"
-web_files="$(staged 'src/web/*.ts' 'src/web/*.html' 'src/web/*.css' 'src/web/*.json' | sed 's#^src/web/##')"
+cs_files="$(staged 'backend/*.cs' | sed 's#^backend/##')"
+web_files="$(staged 'webapp/*.ts' 'webapp/*.html' 'webapp/*.css' 'webapp/*.json' ':!webapp/tests' | sed 's#^webapp/##')"
 
 if [ -n "$cs_files" ]; then
   need dotnet "Install the .NET SDK from global.json."
-  echo "$cs_files" | xargs dotnet format --no-restore --verify-no-changes --include
+  echo "$cs_files" | (cd backend && xargs dotnet format NewsFeed.sln --no-restore --verify-no-changes --include)
 fi
 
 if [ -n "$web_files" ]; then
   need pnpm "Run: corepack enable"
-  echo "$web_files" | (cd src/web && xargs pnpm exec prettier --check)
+  echo "$web_files" | (cd webapp && xargs pnpm exec prettier --check)
   lint_files="$(echo "$web_files" | grep -E '\.(ts|html)$' || true)"
   if [ -n "$lint_files" ]; then
-    echo "$lint_files" | (cd src/web && xargs pnpm exec eslint)
+    echo "$lint_files" | (cd webapp && xargs pnpm exec eslint)
   fi
 fi

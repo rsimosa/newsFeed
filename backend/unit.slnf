@@ -1,0 +1,30 @@
+{
+  "solution": {
+    "path": "NewsFeed.sln",
+    "projects": [
+      "src/Accessors/Extensions/NewsFeed.Accessors.csproj",
+      "src/Accessors/HackerNewsClient/NewsFeed.Accessors.HackerNewsClient.csproj",
+      "src/Accessors/HackerNewsClient/Tests/NewsFeed.Accessors.HackerNewsClient.Tests.csproj",
+      "src/Accessors/Stories/Interface/NewsFeed.Accessors.Stories.Interface.csproj",
+      "src/Accessors/Stories/Service/NewsFeed.Accessors.Stories.Service.csproj",
+      "src/Accessors/Stories/Tests/NewsFeed.Accessors.Stories.Tests.csproj",
+      "src/Api/NewsFeed.Api.csproj",
+      "src/Common/NewsFeed.Common.csproj",
+      "src/Managers/Feed/Interface/NewsFeed.Managers.Feed.Interface.csproj",
+      "src/Managers/Feed/Service/NewsFeed.Managers.Feed.Service.csproj",
+      "src/Managers/Feed/Tests/NewsFeed.Managers.Feed.Tests.csproj",
+      "src/Utilities/Cache/Interface/NewsFeed.Utilities.Cache.Interface.csproj",
+      "src/Utilities/Cache/Service/NewsFeed.Utilities.Cache.Service.csproj",
+      "src/Utilities/Cache/Tests/NewsFeed.Utilities.Cache.Tests.csproj",
+      "src/Utilities/Extensions/NewsFeed.Utilities.csproj",
+      "src/Utilities/HttpClient/Interface/NewsFeed.Utilities.HttpClient.Interface.csproj",
+      "src/Utilities/HttpClient/Service/NewsFeed.Utilities.HttpClient.Service.csproj",
+      "src/Utilities/HttpClient/Tests/NewsFeed.Utilities.HttpClient.Tests.csproj",
+      "src/Utilities/Log/Interface/NewsFeed.Utilities.Log.Interface.csproj",
+      "src/Utilities/Log/Service/NewsFeed.Utilities.Log.Service.csproj",
+      "src/Utilities/Log/Tests/NewsFeed.Utilities.Log.Tests.csproj",
+      "tests/Api.Tests/NewsFeed.Api.Tests.csproj",
+      "tests/Testing/NewsFeed.Testing.csproj"
+    ]
+  }
+}
