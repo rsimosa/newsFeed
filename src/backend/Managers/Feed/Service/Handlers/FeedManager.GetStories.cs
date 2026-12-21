@@ -30,6 +30,11 @@ public sealed partial class FeedManager
             errors["pageSize"] = [$"The page size must be between 1 and {StoriesLimits.MaxPageSize}."];
         }
 
+        if (query.Search is { Length: > StoriesLimits.MaxSearchLength })
+        {
+            errors["search"] = [$"The search text must have at most {StoriesLimits.MaxSearchLength} characters."];
+        }
+
         if (!Enum.IsDefined(query.Sort))
         {
             errors["sort"] = ["The sort order is not known."];
