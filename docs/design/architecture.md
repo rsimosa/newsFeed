@@ -255,6 +255,15 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - The URL comes from the input `url`, or from the repository variable `SMOKE_URL`. When the URL is empty, the workflow prints a notice and skips every other step. Otherwise it installs the packages of `tests/e2e` and Chromium, and runs the project with `E2E_BASE_URL` set to the URL.
 - The workflow uploads `playwright-report` and `test-results` as artifacts, also when the test fails.
 
+### Resilience of web service calls
+
+- `AddJsonHttpClient` adds the standard resilience handler (`Microsoft.Extensions.Http.Resilience`) to each client. The values are set in one place, in `HttpClientServiceCollectionExtensions`. A test can change them through the optional `tuneResilience` callback.
+- Time-out of one attempt: 3 seconds. Time-out of the whole request: 10 seconds.
+- Retry: 3 attempts with exponential back-off and jitter. The first delay is 500 ms.
+- Circuit breaker: it opens at a failure ratio of 0.5 in a sampling time of 30 seconds with at least 10 calls. It stays open for 30 seconds. While it is open, the handler gets no call.
+- The parameter `retryUnsafeMethods` is false for a service where a retry does harm. The client then does not retry a POST.
+- `JsonHttpClient` reads a body for at most the time-out of the whole request. A body that stalls gives a `NewsFeedException` and one warning. A stalled body does not block a later call.
+
 ### Mutation tests
 
 - Stryker JS mutates the files in `mutate` in `src/web/stryker.config.mjs`. A new logic file joins the list in its own task.
