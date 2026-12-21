@@ -16,6 +16,7 @@
     "by": "por @{{author}}",
     "commentCount": "{{count}} comentarios",
     "commentCountOne": "1 comentario",
+    "hot": "Popular",
     "showComments": "Mostrar comentarios",
     "hideComments": "Ocultar comentarios",
     "save": "Guardar enlace",
