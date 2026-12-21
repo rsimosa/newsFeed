@@ -22,6 +22,18 @@ Sections follow the arc42 template (https://docs.arc42.org/home/), reduced to wh
 | --------------- | ------- | ------------------------------------------------- |
 | `@angular/core` | 22.3    | The framework. Standalone components and signals. |
 
+### Color
+
+- One calm accent (a dark green). Surfaces and text are neutral.
+- Colors are CSS variables in one place. Components never hard-code a color.
+- The roles are the accent (`primary`), the warm `secondary`, the `neutral` surfaces, `error`, and `success`.
+- Never edit `theme-tokens.scss` by hand. The header of the file says so.
+
+### Fonts
+
+- The app loads no font from another host.
+- After `ng build`, a preload link for the two body fonts is added to the built `index.html`.
+
 ### Folder structure
 
 | Folder                                     | Content                                                      |
