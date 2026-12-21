@@ -20,6 +20,12 @@ html {
   );
 }
 
+@media (max-width: 899px) {
+  html {
+    scroll-padding-block-end: 88px;
+  }
+}
+
 :root {
   --mat-sys-primary: var(--color-primary);
   --mat-sys-on-primary: var(--color-on-primary);
