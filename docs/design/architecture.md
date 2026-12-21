@@ -344,8 +344,8 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 
 ### Feed chips
 
-- `app-feed-chips` (`features/stories/components`) holds an `app-segmented` with four chips: "All stories" (the `Top` feed), "New", "Best", and "Jobs" (the `Job` feed). Each chip has an icon. The chip of the current feed is on.
-- The chips hold no state. The URL query is the source. A click calls `StoriesStore.setFeed(feed)`, which navigates to page 1 of the feed.
+- `app-feed-chips` (`features/stories/components`) holds an `app-segmented` with five chips: "All stories" (the `Top` feed), "New", "Best", "Jobs" (the `Job` feed), and "Saved". Each chip has an icon. The chip of the current feed is on.
+- The feed chips hold no state. The URL query is the source. A click calls `StoriesStore.setFeed(feed)`, which navigates to page 1 of the feed.
 - `FEEDS` in `stories.models.ts` lists the feeds in chip order, and `DEFAULT_FEED` is `Top`. `queryFromParams` reads `feed` in lowercase, and an unknown value gives the top feed. `queryToParams` writes `feed` in lowercase and leaves out the default feed. `StoriesApiClient` sends `feed` in each request.
 - Below 600 px, `feed-chips` sets the custom properties of `app-segmented`: the short texts show and the icons hide. The first chip shows "All". `app-stories` puts the chips in its toolbar.
 - `app-feed-chips` holds a second `app-segmented` with `multiple` on and one part, "Trending" (flame icon). It is a button with `aria-pressed`. Below 600 px only the icon shows.
@@ -375,6 +375,11 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - The stored value is untrusted input. A value that is not valid JSON or not an array gives an empty list. The store keeps an entry only when each field of `StoryItem` has the right type, and drops the other entries.
 - `arrangeSaved` (`saved-list.ts`) filters the saved stories by search text (title or address), Trending (the value at the time of saving), and hasLink. It sorts by rank (the order of saving), points, comments, or newest, and numbers the ranks from 1.
 - `savedPageCount` is at least 1. `savedPage` cuts one page of `PAGE_SIZE` stories.
+- `SavedView` (`saved-view.ts`) is provided in root. It reads the query of `StoriesStore` (sort, Trending, hasLink) and gives the `page` and the `listing` (one page of the saved stories). It makes no API call. `goToPage` sets the page. A new query goes back to page 1.
+- The bookmark button of `app-story-actions` calls `SavedStore.toggle`. It is a native button with `aria-pressed` from `isSaved`. Its name is "Save link" or "Remove bookmark" from the keys `table.save` and `table.unsave`.
+- "Saved" is the fifth chip of `app-feed-chips`, with the count of `SavedStore`. It is off while nothing is saved. The model `showSaved` holds the choice. A click on a feed chip leaves the Saved view.
+- `app-stories` shows the Saved view with the `SavedView` listing. The view stops `StoriesStore` from loading while it shows (`paused`). The page sets this in the click handler. The URL does not hold the Saved view.
+- `app-empty-state` says "Nothing saved yet. Use the bookmark on a story." when nothing is saved, and "No saved stories match these filters." when the filters hide every saved story.
 
 ### Human check
 
@@ -453,9 +458,9 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 
 ### Story actions
 
-- `app-story-actions` (`features/stories/components`) has the inputs `story`, `detailsId`, and `open`, and the output `toggled`. It shows the comments arrow.
+- `app-story-actions` (`features/stories/components`) has the inputs `story`, `detailsId`, and `open`, and the output `toggled`. It shows the bookmark button and the comments arrow.
 - The arrow is a native button. It is disabled when `commentCount` is 0. It sets `aria-expanded` from `open`, `aria-controls` from `detailsId`, and its name is "Show comments" or "Hide comments" from the keys `table.showComments` and `table.hideComments`.
-- `app-story-table` shows the component in the column "Actions". Below 900 px the arrow takes a grid area of the card.
+- `app-story-table` shows the component in the column "Actions". Below 900 px the bookmark and the arrow take grid areas of the card.
 
 ### Story comments
 
