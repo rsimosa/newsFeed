@@ -152,6 +152,14 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 
 - **Segmented look:** `app-segmented` reads five CSS custom properties, and each has a default: `--segmented-padding`, `--segmented-text-size`, `--segmented-icon-display`, `--segmented-label-display`, and `--segmented-short-display`. A parent sets them on the element.
 
+### Stories store
+
+- `StoriesStore` (`features/stories/data`) is provided in root. It holds an `rxResource` whose stream calls `StoriesApiClient.stories()`. It loads when the store is created.
+- It exposes four read-only signals: `result` (the last `StoriesResponse`), `status` (`StoriesStatus`), `isEmpty`, and `error`.
+- `status` is `error` after a failed call, `loading` while no result exists, and `loaded` otherwise. `isEmpty` is true when the status is `loaded` and the page has no stories.
+- `error` is the `ApiError` that `toApiError` gives, or `undefined`. `retry()` loads again and clears the error.
+- Components read state from the store and never call the API client.
+
 ## Crosscutting rules
 
 - `ILog<T>` has `Information`, `Warning`, and `Failure` (the Error level). The template stays a template, so the values are named fields in the log. An exception goes as an exception, not as text in the message. `AddUtilities()` registers `ILog<>` as a singleton.
