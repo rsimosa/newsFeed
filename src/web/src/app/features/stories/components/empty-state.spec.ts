@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ApplicationRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { SavedStore } from '../data/saved.store';
 import { fakeStorage } from '../../../testing/fake-storage';
 import { translocoTesting } from '../../../testing/transloco-testing';
 import { StoriesResponse } from '../data/stories.models';
@@ -35,6 +36,7 @@ describe('EmptyState', () => {
 
   beforeEach(() => {
     vi.stubGlobal('sessionStorage', fakeStorage());
+    vi.stubGlobal('localStorage', fakeStorage());
     TestBed.configureTestingModule({
       imports: [translocoTesting],
       providers: [
@@ -71,6 +73,33 @@ describe('EmptyState', () => {
     });
     expect(element.querySelector('.state')).toBeNull();
     expect(element.querySelector('[role=status]')).not.toBeNull();
+  });
+
+  it.each([
+    ['nothing is saved yet', false, 'Nothing saved yet. Use the bookmark on a story.'],
+    ['no saved story matches the filters', true, 'No saved stories match these filters.'],
+  ])('says that %s', async (_name, hasSaved, message) => {
+    await open(NO_STORIES);
+    if (hasSaved) {
+      TestBed.inject(SavedStore).toggle({
+        id: 's1',
+        rank: 1,
+        title: 't',
+        url: null,
+        author: 'a',
+        time: '2026-01-01T00:00:00Z',
+        points: 1,
+        commentCount: 0,
+        discussionUrl: 'd',
+        text: null,
+        isTrending: false,
+      });
+    }
+    fixture.componentRef.setInput('savedEmpty', true);
+    await TestBed.inject(ApplicationRef).whenStable();
+    fixture.detectChanges();
+    expect(element.querySelector('.state')?.textContent).toContain(message);
+    expect(element.querySelector('button')).toBeNull();
   });
 
   it('shows a plain message without a button when the page has no stories', async () => {
