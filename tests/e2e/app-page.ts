@@ -4,6 +4,9 @@ import { expect, type Locator, type Page } from '@playwright/test';
 /** The axe rule sets that the target covers: WCAG 2.0 to 2.2 at levels A and AA. */
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
+/** The localStorage key of the saved stories. */
+export const SAVED_KEY = 'newsfeed.saved';
+
 /** The localStorage key of the theme. */
 export const THEME_KEY = 'newsfeed.theme';
 
@@ -45,6 +48,7 @@ export class AppPage {
   readonly skeletons: Locator;
   readonly theme: Locator;
   readonly updated: Locator;
+  readonly savedChip: Locator;
 
   constructor(readonly page: Page) {
     this.heading = page.getByRole('heading', { level: 1 });
@@ -66,6 +70,7 @@ export class AppPage {
     this.theme = page.getByRole('button', { name: 'Dark theme' });
     this.updated = page.locator('header .updated');
     this.skeletons = page.locator('app-story-table-skeleton');
+    this.savedChip = this.chips.getByRole('radio', { name: /^(Saved|Guardados)/ });
   }
 
   /** Finds the button of a numbered page. */
@@ -76,6 +81,11 @@ export class AppPage {
   /** Finds a feed chip by its visible name. */
   chip(name: string): Locator {
     return this.chips.getByRole('radio', { name, exact: true });
+  }
+
+  /** Finds the bookmark button of the row at an index. */
+  bookmark(index: number): Locator {
+    return this.rows.nth(index).locator('button.bookmark');
   }
 
   /** Picks an option of the sort select, by its visible name. */

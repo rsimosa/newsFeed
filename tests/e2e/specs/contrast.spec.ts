@@ -6,6 +6,7 @@ import { blend, parse, wcagContrast } from 'culori';
 const MIN_TEXT_RATIO = 4.5;
 
 const CHECKED = [
+  { name: 'the saved count', selector: '.segmented-count' },
   { name: 'the language value', selector: 'app-language-switch .mat-mdc-select-min-line' },
   { name: 'the sort value', selector: 'app-sort-select .mat-mdc-select-min-line' },
   {
@@ -55,6 +56,8 @@ test('Text that axe cannot measure has enough contrast @e2e', async ({ page }) =
   const app = new AppPage(page);
   await app.open();
   await app.settle();
+  await app.bookmark(0).click();
+  await expect(app.savedChip).toBeEnabled();
 
   const ratios: Record<string, number> = {};
   for (const { name, selector } of CHECKED) {
