@@ -7,6 +7,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "ng test --watch=false",
+    "test:coverage": "ng test --watch=false --coverage --coverage-reporters=json-summary --coverage-reporters=text-summary",
     "build": "ng build"
   },
   "private": true,
@@ -27,6 +28,7 @@
     "@angular/cli": "^22.3.1",
     "@angular/compiler-cli": "^22.3.0",
     "@eslint/js": "^10.0.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "angular-eslint": "22.8.0",
     "eslint": "^10.14.0",
     "eslint-plugin-jsdoc": "^65.8.3",
