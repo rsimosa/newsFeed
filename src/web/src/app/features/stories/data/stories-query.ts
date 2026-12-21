@@ -63,8 +63,8 @@ function unlessDefault<T>(value: T, defaultValue: T): string | undefined {
  */
 export function queryToParams(query: StoriesQuery): Record<string, string | undefined> {
   return {
-    page: unlessDefault(query.page, DEFAULT_QUERY.page),
     search: unlessDefault(query.search, DEFAULT_QUERY.search),
+    page: unlessDefault(query.page, DEFAULT_QUERY.page),
     sort: unlessDefault(query.sort, DEFAULT_QUERY.sort),
     hasLink: unlessDefault(query.hasLink, DEFAULT_QUERY.hasLink),
     feed: unlessDefault(query.feed, DEFAULT_FEED)?.toLowerCase(),

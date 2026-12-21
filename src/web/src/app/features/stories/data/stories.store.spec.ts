@@ -251,7 +251,7 @@ describe('StoriesStore', () => {
     await settle();
     store.goToPage(3);
     await vi.waitFor(() => expect(router.url).toContain('page=3'));
-    expect(router.url).toBe('/?page=3&search=rust&sort=points&hasLink=true');
+    expect(router.url).toBe('/?search=rust&page=3&sort=points&hasLink=true');
     TestBed.tick();
     http.expectOne(() => true).flush(page('y', 3));
     await settle();
