@@ -24,6 +24,22 @@ public sealed class StoriesEndpointTests : IDisposable
     }
 
     /// <summary>
+    /// GET /api/v1/stories sends the cache headers.
+    /// </summary>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Fact]
+    public async Task GetStoriesHasCacheHeaders()
+    {
+        factory.Manager.GetStoriesAsync(Arg.Any<GetStoriesCriteria>()).Returns(EmptyPage(1, 10, 0));
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync("/api/v1/stories");
+
+        Assert.Equal("max-age=30, private", response.Headers.CacheControl?.ToString());
+        Assert.Contains("Accept-Encoding", response.Headers.Vary);
+    }
+
+    /// <summary>
     /// GET /api/v1/stories answers 200 with the page in the body.
     /// </summary>
     /// <returns>A task that ends when the test ends.</returns>

@@ -23,6 +23,22 @@ public sealed class CommentsEndpointTests : IDisposable
     }
 
     /// <summary>
+    /// Checks that the answer has the cache headers.
+    /// </summary>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Fact]
+    public async Task CommentsHaveCacheHeaders()
+    {
+        factory.Manager.GetCommentsAsync(Arg.Any<GetCommentsCriteria>()).Returns(new GetCommentsResult { Comments = [] });
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync("/api/v1/stories/5/comments");
+
+        Assert.Equal("max-age=30, private", response.Headers.CacheControl?.ToString());
+        Assert.Contains("Accept-Encoding", response.Headers.Vary);
+    }
+
+    /// <summary>
     /// Checks that the answer has the comments in the items list and no ETag.
     /// </summary>
     /// <returns>A task that ends when the test ends.</returns>
