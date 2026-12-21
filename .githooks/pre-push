@@ -19,6 +19,7 @@ while read -r _ local_sha _ remote_sha; do
   fi
   changed="$changed
 $(git diff --name-only "$base" "$local_sha")"
+  since="$base"
 done
 
 dotnet build -v q
@@ -29,4 +30,9 @@ web_files="$(echo "$changed" | grep -E '^src/web/src/app/.*\.ts$' | sed -e 's#^s
 if [ -n "$web_files" ]; then
   echo "pre-push: mutation tests on changed web files"
   echo "$web_files" | (cd src/web && xargs scripts/mutation.sh)
+fi
+
+if echo "$changed" | grep -q '\.cs$'; then
+  echo "pre-push: mutation tests on changed .NET files"
+  scripts/mutation-dotnet.sh "--since:$since"
 fi
