@@ -5,7 +5,7 @@ const VIEWPORTS = [
   { width: 1100, height: 800 },
 ];
 const THEMES = ['light', 'dark'];
-const STATES = ['list', 'loading'] as const;
+const STATES = ['list', 'loading', 'error'] as const;
 
 for (const state of STATES) {
   for (const viewport of VIEWPORTS) {
@@ -30,6 +30,10 @@ for (const state of STATES) {
           });
           await page.goto('/');
           await app.skeletons.waitFor();
+        } else {
+          await page.route(STORIES_API, (route) => route.fulfill({ status: 503 }));
+          await page.goto('/');
+          await app.retry.waitFor();
         }
 
         try {
