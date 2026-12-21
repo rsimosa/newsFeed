@@ -1,0 +1,18 @@
+{
+  "name": "newsfeed-backend",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Run scripts for the .NET back end. The package has no dependencies.",
+  "packageManager": "pnpm@12.16.1",
+  "scripts": {
+    "start": "dotnet run --project src/Api",
+    "build": "dotnet build NewsFeed.sln",
+    "test": "dotnet test NewsFeed.sln",
+    "test:unit": "dotnet test tests/unit.slnf",
+    "test:integration": "dotnet test tests/Api.IntegrationTests",
+    "test:coverage": "dotnet test NewsFeed.sln --settings coverage.runsettings --collect:\"XPlat Code Coverage\" --results-directory ../coverage-back",
+    "mutation": "node scripts/mutation-dotnet.mjs",
+    "format": "dotnet format NewsFeed.sln",
+    "format:check": "dotnet format NewsFeed.sln --verify-no-changes"
+  }
+}

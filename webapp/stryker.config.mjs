@@ -1,7 +1,7 @@
 /** @type {import('@stryker-mutator/api/core').PartialStrykerOptions} */
 export default {
   testRunner: 'command',
-  commandRunner: { command: 'pnpm -s test --watch=false' },
+  commandRunner: { command: 'pnpm -s test:unit --watch=false' },
   mutate: [
     'src/app/core/i18n/language.service.ts',
     'src/app/core/theme.service.ts',
