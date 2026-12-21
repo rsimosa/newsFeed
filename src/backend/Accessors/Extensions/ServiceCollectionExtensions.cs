@@ -11,11 +11,11 @@ namespace NewsFeed.Accessors;
 public static class ServiceCollectionExtensions
 {
     /// <summary>
-    /// Adds <see cref="IStoriesAccessor"/> and the utilities that it needs.
+    /// Adds <see cref="IStoriesAccessor"/> with its options, and the utilities that it needs.
     /// Adds the keyed <see cref="IHttpClient"/> for Hacker News and <see cref="HackerNewsHttpClient"/>.
     /// </summary>
     /// <param name="services">The service collection.</param>
-    /// <param name="configuration">The configuration that holds the Cache and HackerNews sections.</param>
+    /// <param name="configuration">The configuration that holds the Cache, Stories and HackerNews sections.</param>
     /// <returns>The service collection.</returns>
     public static IServiceCollection AddAccessors(this IServiceCollection services, IConfiguration configuration)
     {
@@ -28,8 +28,26 @@ public static class ServiceCollectionExtensions
         services.AddJsonHttpClient(HackerNewsHttpClient.ClientName, provider => provider.GetRequiredService<IOptions<HackerNewsOptions>>().Value.BaseUrl, retryUnsafeMethods: true);
         services.AddTransient<HackerNewsHttpClient>();
 
+        services.AddOptions<StoriesOptions>()
+            .Bind(configuration.GetSection(StoriesOptions.ConfigName))
+            .Validate(IsValid, "Stories options are not valid: DiscussionUrlPrefix must be an absolute https URL and every other value must be above zero.")
+            .ValidateOnStart();
+
         services.AddSingleton<IStoriesAccessor, StoriesAccessor>();
         return services;
+    }
+
+    private static bool IsValid(StoriesOptions options)
+    {
+        return Uri.TryCreate(options.DiscussionUrlPrefix, UriKind.Absolute, out var discussionUrl)
+            && discussionUrl.Scheme == Uri.UriSchemeHttps
+            && options.FreshFor > TimeSpan.Zero
+            && options.MaxStories > 0
+            && options.MaxConcurrency > 0
+            && options.MaxTitleLength > 0
+            && options.MaxUrlLength > 0
+            && options.MaxListBytes > 0
+            && options.MaxItemBytes > 0;
     }
 
     private static bool IsAllowedScheme(Uri baseUrl)

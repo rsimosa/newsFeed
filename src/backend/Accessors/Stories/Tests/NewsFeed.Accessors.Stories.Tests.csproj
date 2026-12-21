@@ -14,9 +14,12 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Using Include="NewsFeed.Testing" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\Extensions\NewsFeed.Accessors.csproj" />
+    <ProjectReference Include="..\..\..\..\..\tests\backend\Testing\NewsFeed.Testing.csproj" />
     <ProjectReference Include="..\Service\NewsFeed.Accessors.Stories.Service.csproj" />
   </ItemGroup>
 
