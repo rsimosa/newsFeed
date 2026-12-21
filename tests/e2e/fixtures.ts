@@ -1,4 +1,4 @@
-import { test as base, expect } from '@playwright/test';
+import { test as base, expect, type Page } from '@playwright/test';
 import { watchCsp } from './csp.js';
 
 const fakePort = Number(process.env.FAKE_HN_PORT ?? 4310);
@@ -9,10 +9,16 @@ export interface FakeItem {
   id: number;
   type: string;
   title: string;
+  text?: string;
   url?: string;
   by: string;
   time: number;
   score: number;
+  descendants?: number;
+  kids?: number[];
+  deleted?: boolean;
+  dead?: boolean;
+  parent?: number;
 }
 
 /** The upstream lists of the fake server. */
@@ -36,6 +42,11 @@ export class FakeHn {
     );
   }
 
+  /** Reads one item, a story or a comment, by its id. */
+  async item(id: number): Promise<FakeItem> {
+    return (await (await fetch(`${fakeBase}/v0/item/${id}.json`)).json()) as FakeItem;
+  }
+
   /** Makes every answer wait the given number of milliseconds. Zero clears it. */
   async delay(ms: number): Promise<void> {
     const response = await fetch(`${fakeBase}/__control/delay`, {
@@ -52,6 +63,15 @@ export class FakeHn {
       body: JSON.stringify({ status }),
     });
     expect(response.ok, 'the fake server accepts the failure').toBe(true);
+  }
+
+  /** Makes the item endpoint answer with a status for the given ids only. An empty list clears it. */
+  async failItems(ids: number[], status = 500): Promise<void> {
+    const response = await fetch(`${fakeBase}/__control/fail-items`, {
+      method: 'POST',
+      body: JSON.stringify({ ids, status }),
+    });
+    expect(response.ok, 'the fake server accepts the failing ids').toBe(true);
   }
 
   /** Reads the request counters for each path. */
@@ -78,4 +98,4 @@ export const test = base.extend<{ fakeHn: FakeHn }>({
   },
 });
 
-export { expect };
+export { expect, type Page };
