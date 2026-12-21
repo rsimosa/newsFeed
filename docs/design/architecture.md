@@ -125,6 +125,28 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - A failed load is not stored. A key with no kept value throws.
 - The cache holds at most `Cache:MaxEntries` entries. The value must be above 0, or the app does not start. When the cache is full, it removes the entries that expire first and logs a warning at most once a minute.
 - The cache logs each hit.
+
+### The top feed snapshot
+
+| Key           | Fresh for                  | Content                                    |
+| ------------- | -------------------------- | ------------------------------------------ |
+| `feed:Top`    | `Stories:FreshFor` (5 min) | The ranked stories of the top feed         |
+| `item:{id}`   | 15 min                     | One story, or no story for a skipped item  |
+
+- `StoriesAccessor.GetStoriesAsync` reads the snapshot of the top feed and returns page 1. The page holds the first `PageSize` stories, the totals, and `UpdatedAt`. `UpdatedAt` is the time of the load.
+- When the snapshot is not fresh, the accessor loads it again. Callers that arrive during the load share it.
+- When the load fails and an old snapshot is kept, the accessor returns it with `IsStale` true. When no snapshot is kept, it throws `NewsFeedException`.
+- `StoriesOptions` binds the section `Stories`. The keys are `DiscussionUrlPrefix`, `FreshFor`, `MaxStories`, `MaxConcurrency`, `MaxTitleLength`, `MaxUrlLength`, `MaxListBytes`, and `MaxItemBytes`. `DiscussionUrlPrefix` must be an absolute https address, and every other value must be above 0. The app does not start when a value is not valid.
+
+### The load of the top feed
+
+1. Get the list of ids from `topstories.json`.
+2. Fetch the items that are not in the cache, at most `Stories:MaxConcurrency` (8) requests at the same time. An item that fails is logged and left out. A load where every item fails throws.
+3. Keep the first `Stories:MaxStories` (500) stories. Rank them from 1 in feed order. Set `FetchedAt` to the time of the load.
+4. Log the miss with the stories, the item requests, and the duration.
+
+`Mapper.MapStory` skips an item that is null, deleted, dead, without a title, or of a type other than `story` or `job`. It cuts the title to `Stories:MaxTitleLength` (300) characters. It keeps only an http or https address of at most `Stories:MaxUrlLength` (2048) characters. It turns the HTML text into plain text.
+
 ### Registration
 
 - `AddAccessors(services, configuration)` in `NewsFeed.Accessors` is the only place that registers an accessor. It calls `AddUtilities` and registers `IStoriesAccessor` as a singleton `StoriesAccessor`.
