@@ -292,6 +292,12 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - With no WebGL, or when the image fails, only the text shows. With reduced motion, the rings stay off.
 - The screen fades out over 600 ms when the first load ends.
 
+### Story table skeleton
+
+- `app-story-table-skeleton` (`features/stories/components`) shows `PAGE_SIZE` placeholder rows with bars for the rank, the title, the domain, the author, and the age. The rows have the height of the story rows, so the page does not jump.
+- The host has `role="status"` and the label from the key `list.loading`. The bars have `aria-hidden="true"`. With reduced motion, the shimmer stops.
+- `app-stories` shows the skeleton in the container `stories-list` while the store status is `loading`.
+
 ## Crosscutting rules
 
 - `ILog<T>` has `Information`, `Warning`, and `Failure` (the Error level). The template stays a template, so the values are named fields in the log. An exception goes as an exception, not as text in the message. `AddUtilities()` registers `ILog<>` as a singleton.
