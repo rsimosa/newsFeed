@@ -107,12 +107,7 @@ export class StoriesStore {
         filter((text) => text !== this.query().search),
         takeUntilDestroyed(),
       )
-      .subscribe((text) => {
-        void this.router.navigate([], {
-          queryParams: queryToParams({ ...this.query(), search: text, page: 1 }),
-          replaceUrl: true,
-        });
-      });
+      .subscribe((text) => this.navigate({ ...this.query(), search: text, page: 1 }, true));
   }
 
   /** Shows the text at once. After 300 ms without typing, it searches and goes to page 1. */
@@ -123,40 +118,36 @@ export class StoriesStore {
 
   /** Changes the feed and goes to page 1. The navigation adds a history entry. */
   setFeed(feed: Feed): void {
-    void this.router.navigate([], {
-      queryParams: queryToParams({ ...this.query(), feed, page: 1 }),
-    });
+    this.navigate({ ...this.query(), feed, page: 1 }, false);
   }
 
   /** Changes the trending filter and goes to page 1. The navigation adds a history entry. */
   setTrending(trending: boolean): void {
-    void this.router.navigate([], {
-      queryParams: queryToParams({ ...this.query(), trending, page: 1 }),
-    });
+    this.navigate({ ...this.query(), trending, page: 1 }, false);
   }
 
   /** Changes the order and goes to page 1. The navigation adds a history entry. */
   setSort(sort: SortOrder): void {
-    void this.router.navigate([], {
-      queryParams: queryToParams({ ...this.query(), sort, page: 1 }),
-    });
+    this.navigate({ ...this.query(), sort, page: 1 }, false);
   }
 
   /** Changes the link filter and goes to page 1. The navigation adds a history entry. */
   setHasLink(hasLink: boolean): void {
-    void this.router.navigate([], {
-      queryParams: queryToParams({ ...this.query(), hasLink, page: 1 }),
-    });
+    this.navigate({ ...this.query(), hasLink, page: 1 }, false);
   }
 
   /** Goes to a page. The navigation adds a history entry. */
   goToPage(page: number): void {
-    void this.router.navigate([], { queryParams: queryToParams({ ...this.query(), page }) });
+    this.navigate({ ...this.query(), page }, false);
   }
 
   /** Loads the stories again. A new answer clears the error. */
   retry(): void {
     this.api.clear();
     this.resource.reload();
+  }
+
+  private navigate(query: StoriesQuery, replaceUrl: boolean): void {
+    void this.router.navigate([], { queryParams: queryToParams(query), replaceUrl });
   }
 }
