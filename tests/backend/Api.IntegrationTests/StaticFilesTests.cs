@@ -3,7 +3,7 @@ using System.Net;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 
-namespace NewsFeed.Api.Tests;
+namespace NewsFeed.Api.IntegrationTests;
 
 /// <summary>
 /// Tests for static file serving, the SPA fallback, and cache headers.

@@ -8,13 +8,14 @@ Sections follow the arc42 template (https://docs.arc42.org/home/), reduced to wh
 
 ### Projects
 
-| Project     | Holds                                                                          | Calls       |
-| ----------- | ------------------------------------------------------------------------------ | ----------- |
-| `Api`       | `Program.cs`, the composition root, and the route `GET /health`                | Nothing     |
-| `Api.Tests` | The tests of the API over HTTP, with `WebApplicationFactory`                   | `Api`       |
-| `Managers`  | `FeedManager`                                                                  | `Accessors` |
-| `Accessors` | `StoriesAccessor`                                                              | Nothing     |
-| `Common`    | Enums, constants, DTOs, `CriteriaBase` and the exceptions shared by all layers | Nothing     |
+| Project                | Holds                                                                          | Calls       |
+| ---------------------- | ------------------------------------------------------------------------------ | ----------- |
+| `Api`                  | `Program.cs`, the composition root, and the route `GET /health`                | Nothing     |
+| `Api.Tests`            | The tests of the API over HTTP, with a fake stories accessor                   | `Api`       |
+| `Api.IntegrationTests` | The tests that start the real app, with `WebApplicationFactory`                | `Api`       |
+| `Managers`             | `FeedManager`                                                                  | `Accessors` |
+| `Accessors`            | `StoriesAccessor`                                                              | Nothing     |
+| `Common`               | Enums, constants, DTOs, `CriteriaBase` and the exceptions shared by all layers | Nothing     |
 
 ### Interfaces
 
@@ -27,10 +28,10 @@ Sections follow the arc42 template (https://docs.arc42.org/home/), reduced to wh
 
 `StoriesController` in `Api` has the route `api/v1/stories` and takes `IFeedManager`. It maps and calls. It holds no rule and never calls an accessor.
 
-| Route                              | Calls                                          | Answer                                       |
-| ---------------------------------- | ---------------------------------------------- | -------------------------------------------- |
-| `GET /api/v1/stories`              | `StoriesMapper.ToQuery`, then `GetStoriesAsync`  | 200 with `StoriesMapper.ToResponse`          |
-| `GET /api/v1/stories/{id}/comments` | `GetCommentsAsync` with the `long` id          | 200 with `StoriesMapper.ToCommentsResponse`  |
+| Route                               | Calls                                           | Answer                                      |
+| ----------------------------------- | ----------------------------------------------- | ------------------------------------------- |
+| `GET /api/v1/stories`               | `StoriesMapper.ToQuery`, then `GetStoriesAsync` | 200 with `StoriesMapper.ToResponse`         |
+| `GET /api/v1/stories/{id}/comments` | `GetCommentsAsync` with the `long` id           | 200 with `StoriesMapper.ToCommentsResponse` |
 
 Each route passes the request cancellation token in the criteria. The exception handlers turn an error from the manager into a problem details answer.
 
@@ -80,6 +81,7 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - `HackerNewsHttpClient.ClientName` is the key of the keyed `IHttpClient` that the class uses.
 - `HackerNewsOptions` binds the section `HackerNews`. The key `HackerNews:BaseUrl` must be an absolute HTTPS address that ends with a slash. HTTP is allowed only for a loopback host. A wrong address stops the app at the start.
 - `AddAccessors` registers the options, the keyed client, and `HackerNewsHttpClient`.
+
 ### Human session middleware
 
 `HumanSessionMiddleware` in `Api` handles `GET` and `POST /api/v1/session`. The path match ignores the case and a final slash. It passes every request that is not for the session or the stories to the next step. `UseHumanSession` adds it after `UseApi` and before `MapApi`.
@@ -164,10 +166,10 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 
 ### The top feed snapshot
 
-| Key           | Fresh for                  | Content                                    |
-| ------------- | -------------------------- | ------------------------------------------ |
-| `feed:{feed}` | `Stories:FreshFor` (5 min) | The ranked stories of one feed             |
-| `item:{id}`   | 15 min                     | One story, or no story for a skipped item  |
+| Key           | Fresh for                  | Content                                   |
+| ------------- | -------------------------- | ----------------------------------------- |
+| `feed:{feed}` | `Stories:FreshFor` (5 min) | The ranked stories of one feed            |
+| `item:{id}`   | 15 min                     | One story, or no story for a skipped item |
 
 - `StoriesAccessor.GetStoriesAsync` reads the snapshot of the feed of the query and returns the page of the query. The page holds the stories of that page, the totals, and `UpdatedAt`. `UpdatedAt` is the time of the load.
 - When the snapshot is not fresh, the accessor loads it again. Callers that arrive during the load share it.
@@ -194,11 +196,12 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - The fetch calls `GetUpdatesAsync` with `Stories:MaxListBytes`. It removes `item:{id}` for each id in `items`. The next load fetches only those items again.
 - When `updates.json` fails or holds invalid JSON, the fetch logs the warning `The list of updated items could not be read. Cached items are kept.` and returns an empty list. The feed still loads. A cancel by the caller is not caught.
 - The `profiles` field is not read.
+
 ### The comments of a story
 
-| Key                          | Fresh for | Content                                  |
-| ---------------------------- | --------- | ---------------------------------------- |
-| `comments:{storyId}:{limit}` | 5 min     | The first `limit` comments of a story    |
+| Key                          | Fresh for | Content                               |
+| ---------------------------- | --------- | ------------------------------------- |
+| `comments:{storyId}:{limit}` | 5 min     | The first `limit` comments of a story |
 
 - `StoriesAccessor.GetCommentsAsync` reads the story, then the first `limit` `kids` of the story. It keeps the order of the `kids`. It sends at most `Stories:MaxConcurrency` (8) item requests at the same time.
 - A story that is missing, deleted, dead, or without `kids` gives an empty list.
@@ -220,12 +223,12 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - `UseResponseCompression` runs before the exception handler. Compression is on for HTTPS. The providers are Brotli (level `Fastest`), then gzip. The MIME types are the defaults plus `application/problem+json`. Static files keep their `Vary: Accept-Encoding` header.
 - `StaticAssetCache.Apply` sets `Cache-Control` on static files by file name:
 
-| File                                                                                         | `Cache-Control`                      |
-| -------------------------------------------------------------------------------------------- | ------------------------------------ |
-| `index.html`                                                                                | `no-cache`                           |
-| `favicon.svg`                                                                               | `public, max-age=300`                |
+| File                                                                                                                  | `Cache-Control`                       |
+| --------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| `index.html`                                                                                                          | `no-cache`                            |
+| `favicon.svg`                                                                                                         | `public, max-age=300`                 |
 | A build file: a hash of 8 or more characters before the extension `js`, `css`, `woff`, `woff2`, `png`, `svg` or `ico` | `public, max-age=31536000, immutable` |
-| Any other file                                                                               | No header                            |
+| Any other file                                                                                                        | No header                             |
 
 - `UseStaticFiles` and `MapFallbackToFile` both use `StaticAssetCache.Apply`.
 
@@ -306,6 +309,7 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - `features/stories/data/stories.models.ts` holds the types of the API responses: `StoryItem`, `Comment`, `CommentsResponse`, and `StoriesResponse`.
 - Each field has the name of the field in the JSON. A nullable C# field is `T | null`. The ids and the times are strings.
 - The file holds data only. It has no logic. `StoriesQuery` holds the `page` and the `pageSize`, and `DEFAULT_QUERY` holds the first page of `PAGE_SIZE` stories.
+
 ### API client
 
 - `ApiClient` (`core/http`) is the one door to the API. It adds `API_BASE` (`/api/v1`) before a path. `API_BASE` is the only place that holds the path.
@@ -400,6 +404,7 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - The policy in `SecurityHeaders:ContentSecurityPolicy` names the host of `HumanVerification:ScriptUrl` in `script-src`. It has no `'unsafe-eval'`.
 - When a call to `/api/v1/` gets `403`, `humanCheckInterceptor` calls `HumanCheck.renew()` and sends the same call again one time. A second `403` goes to the caller. A call to `/api/v1/session` never starts a renewal. Another error passes through with no new session.
 - `renew()` runs the widget again, also when the old session looked active, and posts the new token. Calls that run together share one check. A failed renewal is not kept, so the next call asks again.
+
 ### Language
 
 - `LanguageService` (`core/i18n`) holds the active language. The first language is the saved one, then the browser language when the app has a file for it, then English.

@@ -1,7 +1,7 @@
 using System.Net;
 using Microsoft.AspNetCore.Mvc.Testing;
 
-namespace NewsFeed.Api.Tests;
+namespace NewsFeed.Api.IntegrationTests;
 
 /// <summary>
 /// Tests for the health endpoint.

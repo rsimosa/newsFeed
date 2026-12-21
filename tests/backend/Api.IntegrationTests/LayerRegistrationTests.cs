@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using NewsFeed.Accessors;
 using NewsFeed.Managers;
 
-namespace NewsFeed.Api.Tests;
+namespace NewsFeed.Api.IntegrationTests;
 
 /// <summary>
 /// Tests that the app registers each layer in dependency injection.

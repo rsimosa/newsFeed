@@ -2,7 +2,7 @@ using System.Net;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 
-namespace NewsFeed.Api.Tests;
+namespace NewsFeed.Api.IntegrationTests;
 
 /// <summary>
 /// Tests for the security headers on the answers of the app.

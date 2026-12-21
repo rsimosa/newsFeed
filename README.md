@@ -52,7 +52,8 @@ The human check is off by default. To turn it on, set `Session__Required=true` b
 
 ## Test
 
-- Back end: run `dotnet test` in the repository root.
+- Back end, unit tests: run `dotnet test tests/unit.slnf` in the repository root. These tests do not start the real app. The pre-push hook runs this command.
+- Back end, integration tests: run `dotnet test tests/backend/Api.IntegrationTests` in the repository root. These tests start the real app.
 - Front end: run `pnpm test` in `src/web`.
 - End to end: run `pnpm test` in `tests/e2e`. The run builds the web app when a source file is newer than the build.
 - Fake Hacker News server: run `pnpm test` in `tests/fake-hn`.
@@ -61,7 +62,7 @@ The human check is off by default. To turn it on, set `Session__Required=true` b
 ## Coverage
 
 - Front end: run `pnpm test:coverage` in `src/web`.
-- Back end: run `dotnet test --settings coverage.runsettings --collect:"XPlat Code Coverage"` in the repository root.
+- Back end: run `dotnet test NewsFeed.sln --settings coverage.runsettings --collect:"XPlat Code Coverage"` in the repository root.
 
 ## Mutation
 
