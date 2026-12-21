@@ -44,3 +44,14 @@ Sections follow the arc42 template (https://docs.arc42.org/home/), reduced to wh
 - The back end uses `coverage.runsettings` (coverlet). Test projects, `NewsFeed.Testing` and generated files are not counted. The script merges the files of the test projects and takes the most hits for each line.
 - The report does not block a PR. The goal is 80% lines and 80% branches in every file.
 - The API serves the built SPA from `wwwroot`.
+- The API sends a strict set of security headers.
+
+| Header                    | Value                                          |
+| ------------------------- | ---------------------------------------------- |
+| Transport                 | HSTS                                           |
+| `X-Content-Type-Options`  | `nosniff`                                      |
+| `Referrer-Policy`         | `strict-origin-when-cross-origin`              |
+| `Permissions-Policy`      | All features off                               |
+| `Content-Security-Policy` | Set in `SecurityHeaders:ContentSecurityPolicy` |
+
+- Scripts never allow inline code.
