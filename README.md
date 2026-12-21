@@ -7,8 +7,8 @@ NewsFeed shows the newest Hacker News stories, with search, sort, and paging. Th
 | Tool                                              | Version                                                                     | Used for                                        |
 | ------------------------------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------- |
 | [.NET SDK](https://dotnet.microsoft.com/download) | 10.0 or newer (`backend/global.json` pins 10.0.100 and allows a newer feature band) | The API and its tests                           |
-| [Node.js](https://nodejs.org)                     | 24 or newer                                                                 | The Angular app and the test tools              |
-| [pnpm](https://pnpm.io/installation)              | 12.16.1 (`packageManager` in `webapp/package.json`)                        | All JavaScript commands. Never use npm or yarn. |
+| [Node.js](https://nodejs.org)                     | 26 (LTS) or newer                                                                 | The Angular app and the test tools              |
+| [pnpm](https://pnpm.io/installation)              | 12.30.1 (`packageManager` in `webapp/package.json`)                        | All JavaScript commands. Never use npm or yarn. |
 | Git                                               | Any recent version                                                          | The git hooks                                   |
 
 The end-to-end tests also need Chromium for Playwright (install step 5). No database and no Azure account is needed to run the app on your machine.
@@ -18,7 +18,7 @@ The end-to-end tests also need Chromium for Playwright (install step 5). No data
 1. Clone the repository and open its folder.
 2. Install pnpm:
    ```
-   npm install -g pnpm@12.16.1
+   npm install -g pnpm@12.30.1
    ```
 3. Turn on the git hooks:
    ```

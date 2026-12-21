@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "Run scripts for the .NET back end. The package has no dependencies.",
-  "packageManager": "pnpm@12.16.1",
+  "packageManager": "pnpm@12.30.1",
   "scripts": {
     "start": "dotnet run --project src/Api",
     "build": "dotnet build NewsFeed.sln",
