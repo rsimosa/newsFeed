@@ -66,4 +66,92 @@ public class FeedManagerPageTests : FeedManagerTestBase
 
         await Accessor.Received(1).GetStoriesAsync(Arg.Is<GetFeedStoriesCriteria>(criteria => criteria.Cancellation == source.Token && criteria.Cancellation.IsCancellationRequested));
     }
+
+    /// <summary>
+    /// A query with a value that is not allowed throws before the accessor is called, and the error names the field.
+    /// </summary>
+    /// <param name="field">The field that the error must name.</param>
+    /// <param name="page">The page number.</param>
+    /// <param name="pageSize">The page size.</param>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Theory]
+    [InlineData("page", 0, 10)]
+    [InlineData("page", int.MaxValue, 10)]
+    [InlineData("pageSize", 1, 0)]
+    [InlineData("pageSize", 1, 51)]
+    public async Task QueryWithAValueThatIsNotAllowedThrowsBeforeTheAccessor(string field, int page, int pageSize)
+    {
+        var manager = CreateManager();
+        var query = Query(page: page, pageSize: pageSize);
+
+        var error = await Assert.ThrowsAsync<RequestNotValidException>(() => manager.GetStoriesAsync(new GetStoriesCriteria { Query = query }));
+
+        Assert.Contains(field, error.Errors.Keys);
+        await Accessor.DidNotReceive().GetStoriesAsync(Arg.Any<GetFeedStoriesCriteria>());
+    }
+
+    /// <summary>
+    /// The error names every field that is not allowed, not only the first.
+    /// </summary>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Fact]
+    public async Task ErrorNamesEveryFieldThatIsNotAllowed()
+    {
+        var manager = CreateManager();
+
+        var error = await Assert.ThrowsAsync<RequestNotValidException>(() => manager.GetStoriesAsync(new GetStoriesCriteria { Query = Query(page: 0, pageSize: 0) }));
+
+        Assert.Equal(["page", "pageSize"], error.Errors.Keys.Order().ToArray());
+    }
+
+    /// <summary>
+    /// The error of a field that is not allowed says which values are allowed.
+    /// </summary>
+    /// <param name="field">The field.</param>
+    /// <param name="message">The message that the error must have.</param>
+    /// <param name="page">The page number.</param>
+    /// <param name="pageSize">The page size.</param>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Theory]
+    [InlineData("page", "The page must be between 1 and 42949672.", 0, 10)]
+    [InlineData("pageSize", "The page size must be between 1 and 50.", 1, 0)]
+    public async Task ErrorSaysWhichValuesAreAllowed(string field, string message, int page, int pageSize)
+    {
+        var manager = CreateManager();
+        var query = Query(page: page, pageSize: pageSize);
+
+        var error = await Assert.ThrowsAsync<RequestNotValidException>(() => manager.GetStoriesAsync(new GetStoriesCriteria { Query = query }));
+
+        Assert.Equal([message], error.Errors[field]);
+    }
+
+    /// <summary>
+    /// The edge values of the page and the page size are allowed.
+    /// </summary>
+    /// <param name="page">The page number.</param>
+    /// <param name="pageSize">The page size.</param>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Theory]
+    [InlineData(1, 1)]
+    [InlineData(StoriesLimits.MaxPage, StoriesLimits.MaxPageSize)]
+    public async Task EdgeValuesOfTheLimitsReachTheAccessor(int page, int pageSize)
+    {
+        Accessor.GetStoriesAsync(Arg.Any<GetFeedStoriesCriteria>()).Returns(new GetFeedStoriesResult
+        {
+            Page = new StoriesPage
+            {
+                Stories = [],
+                Total = 0,
+                PageCount = 0,
+                Page = page,
+                PageSize = pageSize,
+                UpdatedAt = Start,
+            },
+        });
+        var manager = CreateManager();
+
+        await manager.GetStoriesAsync(new GetStoriesCriteria { Query = Query(page: page, pageSize: pageSize) });
+
+        await Accessor.Received(1).GetStoriesAsync(Arg.Any<GetFeedStoriesCriteria>());
+    }
 }
