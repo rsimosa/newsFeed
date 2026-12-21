@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { phosphorFire } from '@ng-icons/phosphor-icons/regular';
+import { phosphorArrowSquareOut, phosphorFire } from '@ng-icons/phosphor-icons/regular';
 import { translateSignal } from '@jsverse/transloco';
 
 /**
@@ -11,7 +11,7 @@ import { translateSignal } from '@jsverse/transloco';
 @Component({
   selector: 'app-story-title',
   imports: [NgIcon, NgTemplateOutlet],
-  providers: [provideIcons({ phosphorFire })],
+  providers: [provideIcons({ phosphorFire, phosphorArrowSquareOut })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ng-template #flame>
@@ -34,10 +34,10 @@ import { translateSignal } from '@jsverse/transloco';
         [attr.title]="title()"
         target="_blank"
         rel="noopener noreferrer"
-        >{{ title() }}<ng-container [ngTemplateOutlet]="inlineFlame" /><span
-          class="visually-hidden"
-          >{{ openLink() }}</span
-        ></a
+        >{{ title()
+        }}<ng-icon class="external" name="phosphorArrowSquareOut" aria-hidden="true" /><ng-container
+          [ngTemplateOutlet]="inlineFlame"
+        /><span class="visually-hidden">{{ openLink() }}</span></a
       >
       @if (trending()) {
         <ng-container [ngTemplateOutlet]="flame" />
@@ -63,7 +63,8 @@ import { translateSignal } from '@jsverse/transloco';
     }
 
     .age-line,
-    .rank-inline {
+    .rank-inline,
+    .external {
       display: none;
     }
 
@@ -150,6 +151,15 @@ import { translateSignal } from '@jsverse/transloco';
         margin-inline-start: var(--space-1);
         vertical-align: middle;
         translate: 0 -1px;
+      }
+
+      .external {
+        display: inline-flex;
+        margin-inline-start: var(--space-1);
+        vertical-align: middle;
+        translate: 0 -1px;
+        color: var(--color-on-surface-variant);
+        font-size: 14px;
       }
 
       .title-line {

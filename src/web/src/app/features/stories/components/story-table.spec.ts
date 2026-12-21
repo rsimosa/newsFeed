@@ -117,6 +117,11 @@ describe('StoryTable', () => {
     expect(rows[1].querySelector('.hot')).toBeNull();
   });
 
+  it('has no separate open-link icon button', async () => {
+    const { element } = await render([withUrl]);
+    expect(element.querySelector('td.c-actions ng-icon[name="phosphorArrowSquareOut"]')).toBeNull();
+  });
+
   it('measures the age again when the stories change', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     try {

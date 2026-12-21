@@ -29,8 +29,9 @@ describe('StoryTitle', () => {
     expect(link.rel).toBe('noopener noreferrer');
   });
 
-  it('shows the domain as a link to the story', async () => {
+  it('shows the rank before the title and the domain as a link to the story', async () => {
     const element = await render(false);
+    expect(element.querySelector('.rank-inline')!.textContent).toBe('01');
     const domain = element.querySelector<HTMLAnchorElement>('a.domain')!;
     expect(domain.textContent).toBe('example.com');
     expect(domain.getAttribute('href')).toBe('https://example.com/post');
@@ -38,9 +39,9 @@ describe('StoryTitle', () => {
     expect(domain.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('shows the rank before the title', async () => {
+  it('puts the external link icon inside the title link', async () => {
     const element = await render(false);
-    expect(element.querySelector('.rank-inline')!.textContent).toBe('01');
+    expect(element.querySelector('a.title ng-icon.external')).not.toBeNull();
   });
 
   it('shows the author and the age', async () => {
