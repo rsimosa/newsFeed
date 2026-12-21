@@ -20,8 +20,8 @@ public static class StoriesMapper
         {
             Feed = FeedKind.Top,
             Trending = false,
-            Page = 1,
-            PageSize = StoriesLimits.DefaultPageSize,
+            Page = request.Page,
+            PageSize = request.PageSize,
             Sort = StoriesSort.Rank,
             OnlyWithLink = false,
         };
