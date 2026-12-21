@@ -4,12 +4,17 @@ import { expect, type Locator, type Page } from '@playwright/test';
 /** The axe rule sets that the target covers: WCAG 2.0 to 2.2 at levels A and AA. */
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
+/** The localStorage key of the theme. */
+export const THEME_KEY = 'newsfeed.theme';
+
 /** The locators and actions of the app page. */
 export class AppPage {
   readonly language: Locator;
+  readonly theme: Locator;
 
   constructor(readonly page: Page) {
     this.language = page.getByRole('combobox', { name: 'Language' });
+    this.theme = page.getByRole('button', { name: 'Dark theme' });
   }
 
   /** Opens a path and waits until the app shell shows. */
