@@ -1,6 +1,6 @@
 # ADR 0004: Call fixed paths, without Firebase query options
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-21
 - Issue: none
 - Related: [ADR 0001](0001-in-memory-cache.md), [ADR 0002](0002-hacker-news-lists-not-maxitem.md)

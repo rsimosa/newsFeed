@@ -1,6 +1,6 @@
 # ADR 0002: Use the six lists, not maxitem
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-21
 - Issue: none
 - Related: [ADR 0001](0001-in-memory-cache.md)

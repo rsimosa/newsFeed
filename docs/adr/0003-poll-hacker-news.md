@@ -1,6 +1,6 @@
 # ADR 0003: Poll Hacker News, do not stream it
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-21
 - Issue: none
 - Related: [ADR 0001](0001-in-memory-cache.md), [ADR 0002](0002-hacker-news-lists-not-maxitem.md)
