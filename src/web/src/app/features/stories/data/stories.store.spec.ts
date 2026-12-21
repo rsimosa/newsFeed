@@ -211,6 +211,27 @@ describe('StoriesStore', () => {
     await settle();
   });
 
+  it('goes to page 1 when Trending changes and keeps it when the feed changes', async () => {
+    const store = await start('/?page=3');
+    request().flush(page('x', 3));
+    await settle();
+    store.setTrending(true);
+    await vi.waitFor(() => expect(router.url).toBe('/?trending=true'));
+    TestBed.tick();
+    http.expectOne('/api/v1/stories?page=1&pageSize=10&feed=Top&trending=true').flush(page('y'));
+    await settle();
+    store.setFeed('Job');
+    await vi.waitFor(() => expect(router.url).toBe('/?feed=job&trending=true'));
+    TestBed.tick();
+    http.expectOne('/api/v1/stories?page=1&pageSize=10&feed=Job&trending=true').flush(page('z'));
+    await settle();
+    store.setTrending(false);
+    await vi.waitFor(() => expect(router.url).toBe('/?feed=job'));
+    TestBed.tick();
+    http.expectOne('/api/v1/stories?page=1&pageSize=10&feed=Job').flush(page('w'));
+    await settle();
+  });
+
   it('keeps the URL query empty for the top feed', async () => {
     const store = await start('/?feed=best');
     request().flush(page('x'));

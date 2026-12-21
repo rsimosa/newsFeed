@@ -85,6 +85,13 @@ export class StoriesStore {
     });
   }
 
+  /** Changes the trending filter and goes to page 1. The navigation adds a history entry. */
+  setTrending(trending: boolean): void {
+    void this.router.navigate([], {
+      queryParams: queryToParams({ ...this.query(), trending, page: 1 }),
+    });
+  }
+
   /** Goes to a page. The navigation adds a history entry. */
   goToPage(page: number): void {
     void this.router.navigate([], { queryParams: queryToParams({ ...this.query(), page }) });
