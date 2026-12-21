@@ -96,3 +96,7 @@ Each manager, accessor, and utility is one folder named for the component, for e
 | `Content-Security-Policy` | Set in `SecurityHeaders:ContentSecurityPolicy` |
 
 - Scripts never allow inline code.
+- `tests/e2e` is a private pnpm project with Playwright. The project `smoke` has `testDir` `./smoke` and `baseURL` from `E2E_BASE_URL`. It uses one worker and no retry.
+- `watchCsp(page)` collects the console messages that name `Content-Security-Policy` and the `securitypolicyviolation` events, and returns the list.
+- The checks tagged `@smoke` check that `GET /health` answers 200, that `/` loads and shows `app-root`, and that `/` loads with an empty list from `watchCsp`. The checks assume no story data and no fixed host.
+- The run needs the API with the built web app.
