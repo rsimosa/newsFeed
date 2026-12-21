@@ -18,9 +18,12 @@ The owner asks for work. A ticket states the work: one task for each PR. A featu
 
 ## ADRs
 
-| ADR                                    | Decision        | Status   |
-| -------------------------------------- | --------------- | -------- |
-| [0001](../adr/0001-in-memory-cache.md) | In-memory cache | accepted |
+| ADR                                                  | Decision                               | Status   |
+| ---------------------------------------------------- | -------------------------------------- | -------- |
+| [0001](../adr/0001-in-memory-cache.md)               | In-memory cache                        | accepted |
+| [0002](../adr/0002-hacker-news-lists-not-maxitem.md) | Six lists, not `maxitem.json`          | proposed |
+| [0003](../adr/0003-poll-hacker-news.md)              | Poll Hacker News, no streaming         | proposed |
+| [0004](../adr/0004-no-firebase-query-options.md)     | Fixed paths, no Firebase query options | proposed |
 
 ## Backlog
 
