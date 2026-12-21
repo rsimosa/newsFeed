@@ -12,7 +12,7 @@ using NSubstitute.ExceptionExtensions;
 namespace NewsFeed.Api.Tests;
 
 /// <summary>
-/// Tests for the error answers of the stories API with a fake accessor.
+/// Tests for the error answers, the unserved versions, and the compression of the stories API with a fake accessor.
 /// </summary>
 public sealed class StoriesErrorTests : IDisposable
 {
@@ -116,6 +116,38 @@ public sealed class StoriesErrorTests : IDisposable
 
         Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
         Assert.Contains(logs.Messages, message => message.StartsWith("Error: Request failed with an unexpected error.", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// Checks that an unknown version and a missing version are not served.
+    /// </summary>
+    /// <param name="path">The request path.</param>
+    [Theory]
+    [InlineData("/api/v2/stories")]
+    [InlineData("/api/stories")]
+    public async Task UnsupportedVersionIsNotServed(string path)
+    {
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync(path);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    /// <summary>
+    /// Checks that a client that accepts gzip gets a gzip body.
+    /// </summary>
+    [Fact]
+    public async Task GzipIsUsedWhenAccepted()
+    {
+        factory.Seed(TestApiFactory.CreateStory(1, "Rust is great", null, "ann", DateTimeOffset.UnixEpoch));
+        using var client = factory.CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/v1/stories");
+        request.Headers.AcceptEncoding.ParseAdd("gzip");
+
+        using var response = await client.SendAsync(request);
+
+        Assert.Contains("gzip", response.Content.Headers.ContentEncoding);
     }
 
     private WebApplicationFactory<Program> Logged(ListLoggerProvider logs)
