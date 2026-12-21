@@ -190,6 +190,10 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - `watchCsp(page)` collects the console messages that name `Content-Security-Policy` and the `securitypolicyviolation` events, and returns the list.
 - The checks tagged `@smoke` check that `GET /health` answers 200, that `/` loads and shows `app-root`, and that `/` loads with an empty list from `watchCsp`. The checks assume no story data and no fixed host.
 - The run needs the API with the built web app.
+- Every failure answers in the problem details format with the content type `application/problem+json`. `AddApi` calls `AddProblemDetails` and registers three exception handlers in this order: `RequestNotValidExceptionHandler`, `NewsFeedExceptionHandler`, and `UnhandledExceptionHandler`. `UseApi` calls `UseExceptionHandler`.
+- `RequestNotValidException` gives 400 with `ValidationProblemDetails`. `errors` maps each field to its messages. The handler writes no log entry, because the client caused the error.
+- `NewsFeedException` gives 503 with `Retry-After: 5`. The handler writes one warning, "A service is not available."
+- Every other exception gives 500 with the title "An error happened." The handler writes one failure entry. The body has no exception message and no stack trace.
 
 ### Mutation tests
 
