@@ -76,7 +76,9 @@ test('Only a story with comments has an arrow @e2e', async ({ page, fakeHn }) =>
 
 test('A story without comments has a disabled arrow @e2e', async ({ page, fakeHn }) => {
   const stories = await fakeHn.stories();
-  const index = stories.findIndex((story) => (story.descendants ?? 0) === 0);
+  const index = stories.findIndex(
+    (story) => (story.descendants ?? 0) === 0 && story.type !== 'poll',
+  );
   if (index < 0) {
     throw new Error('The fake set has no story without comments.');
   }
@@ -170,7 +172,7 @@ test('The discussion link opens the story page @e2e', async ({ page, fakeHn }) =
   await openList(app);
   await arrowOf(app, main).click();
 
-  const link = detailsOf(page).getByRole('link', { name: 'Read the full discussion' });
+  const link = detailsOf(page).getByRole('link', { name: 'Read full discussion' });
   await expect(link).toHaveAttribute('href', hnPage);
   await expect(link).toHaveAttribute('target', '_blank');
   await expect(rowOf(app, main).locator('a.comments')).toHaveAttribute('href', hnPage);
@@ -193,7 +195,7 @@ test('A failing comments call shows an error and Retry loads the comments @e2e',
   const details = detailsOf(page);
   await expect(details.getByText('Could not load the comments.')).toBeVisible();
   await expect(details.locator('.item')).toHaveCount(0);
-  await expect(details.getByRole('link', { name: 'Read the full discussion' })).toBeVisible();
+  await expect(details.getByRole('link', { name: 'Read full discussion' })).toBeVisible();
 
   await fakeHn.failItems([]);
   await details.getByRole('button', { name: 'Retry' }).click();

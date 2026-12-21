@@ -30,10 +30,26 @@ describe('PollResultsPanel', () => {
       'Maybe',
     ]);
     expect(items.map((item) => item.querySelector('.votes')!.textContent)).toEqual([
+      '75% (15)',
+      '25% (5)',
+      '0% (0)',
+    ]);
+    expect(items.map((item) => item.querySelector('.visually-hidden')!.textContent)).toEqual([
       '15 votes, 75%',
       '5 votes, 25%',
       '0 votes, 0%',
     ]);
+  });
+
+  it('shows the title and the total of the votes above the options', async () => {
+    const element = await render(full);
+    expect(element.querySelector('.title')!.textContent).toBe('Poll results');
+    expect(element.querySelector('.total')!.textContent).toBe('20 total votes');
+  });
+
+  it('uses the singular text for one vote in total', async () => {
+    const element = await render({ optionCount: 1, options: [option('1', 'Only', 1)] });
+    expect(element.querySelector('.total')!.textContent).toBe('1 total vote');
   });
 
   it('names the list and sets the width of each bar to the share', async () => {
@@ -52,7 +68,8 @@ describe('PollResultsPanel', () => {
 
   it('uses the singular text for 1 vote', async () => {
     const element = await render({ optionCount: 1, options: [option('1', 'Only', 1)] });
-    expect(element.querySelector('.votes')!.textContent).toBe('1 vote, 100%');
+    expect(element.querySelector('.visually-hidden')!.textContent).toBe('1 vote, 100%');
+    expect(element.querySelector('.votes')!.textContent).toBe('100% (1)');
   });
 
   it('shows the empty text and no list when the poll has no options', async () => {

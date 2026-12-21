@@ -257,6 +257,71 @@ describe('StoryTable', () => {
       expect(element.querySelector('.tag')!.textContent).toBe('Poll');
     });
 
+    it('closes the open row from the button Hide and puts the focus on the row button', async () => {
+      const { fixture, element } = await render([withUrl]);
+      await openDetails(fixture, element);
+      const hide = element.querySelector<HTMLButtonElement>('tr.details.open button.hide')!;
+      expect(hide.textContent).toContain('Hide');
+      hide.click();
+      fixture.detectChanges();
+      expect(element.querySelector('button.expand')!.getAttribute('aria-expanded')).toBe('false');
+      expect(document.activeElement).toBe(element.querySelector('button.expand'));
+    });
+
+    it('scrolls the details into view on a phone when a story opens below the fold', async () => {
+      const scroll = vi.fn();
+      const details = document.createElement('div');
+      details.id = 'details-1';
+      details.scrollIntoView = scroll;
+      details.getBoundingClientRect = () => ({ top: 900 }) as DOMRect;
+      document.body.append(details);
+      vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('max-width') }));
+      try {
+        const { fixture, element } = await render([withUrl]);
+        await openDetails(fixture, element);
+        expect(scroll).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+      } finally {
+        vi.unstubAllGlobals();
+        details.remove();
+      }
+    });
+
+    it('does not scroll when the system asks for less motion', async () => {
+      const scroll = vi.fn();
+      const details = document.createElement('div');
+      details.id = 'details-1';
+      details.scrollIntoView = scroll;
+      details.getBoundingClientRect = () => ({ top: 900 }) as DOMRect;
+      document.body.append(details);
+      vi.stubGlobal('matchMedia', () => ({ matches: true }));
+      try {
+        const { fixture, element } = await render([withUrl]);
+        await openDetails(fixture, element);
+        expect(scroll).not.toHaveBeenCalled();
+      } finally {
+        vi.unstubAllGlobals();
+        details.remove();
+      }
+    });
+
+    it('does not scroll on a desktop width', async () => {
+      const scroll = vi.fn();
+      const details = document.createElement('div');
+      details.id = 'details-1';
+      details.scrollIntoView = scroll;
+      details.getBoundingClientRect = () => ({ top: 900 }) as DOMRect;
+      document.body.append(details);
+      vi.stubGlobal('matchMedia', () => ({ matches: false }));
+      try {
+        const { fixture, element } = await render([withUrl]);
+        await openDetails(fixture, element);
+        expect(scroll).not.toHaveBeenCalled();
+      } finally {
+        vi.unstubAllGlobals();
+        details.remove();
+      }
+    });
+
     it('shows no comments block in the open row of a poll without comments', async () => {
       const poll = { optionCount: 1, options: [{ id: '9', text: 'Yes', votes: 3 }] };
       const { fixture, element } = await render([

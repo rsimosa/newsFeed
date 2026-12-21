@@ -53,8 +53,6 @@ test('A user reads the results of a poll @e2e', async ({ page }) => {
   await expect(items.nth(1)).toContainText('5 votes, 25%');
   await expect(items.nth(2)).toContainText('Maybe');
   await expect(items.nth(2)).toContainText('0 votes, 0%');
-  await expect(page.locator('tr.details.open app-story-comments')).toContainText(
-    'No comments to show yet.',
-  );
+  await expect(page.locator('tr.details.open app-story-comments')).toHaveCount(0);
   await app.expectNoAxeViolations();
 });

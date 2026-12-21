@@ -2,7 +2,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  afterNextRender,
   inject,
+  Injector,
   input,
   linkedSignal,
 } from '@angular/core';
@@ -10,7 +12,11 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { phosphorArrowFatUp, phosphorChatCircle } from '@ng-icons/phosphor-icons/regular';
+import {
+  phosphorArrowFatUp,
+  phosphorCaretUp,
+  phosphorChatCircle,
+} from '@ng-icons/phosphor-icons/regular';
 import { translateSignal, TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { formatRelativeTime } from '../../../shared/format-relative-time';
 import { StoryItem } from '../data/stories.models';
@@ -56,7 +62,7 @@ function domainOf(url: string | null): string {
     StoryTitle,
     TranslocoPipe,
   ],
-  providers: [provideIcons({ phosphorArrowFatUp, phosphorChatCircle })],
+  providers: [provideIcons({ phosphorArrowFatUp, phosphorCaretUp, phosphorChatCircle })],
   template: `
     <div class="wrap">
       @if (busy()) {
@@ -166,8 +172,13 @@ function domainOf(url: string | null): string {
                     <app-story-comments
                       [storyId]="row.story.id"
                       [discussionUrl]="row.story.discussionUrl"
+                      [commentCount]="row.story.commentCount"
                     />
                   }
+                  <button type="button" class="hide" (click)="hide(row.story.id, row.detailsId)">
+                    {{ hideLabel() }}
+                    <ng-icon name="phosphorCaretUp" aria-hidden="true" />
+                  </button>
                 </div>
               </div>
             }
@@ -309,6 +320,11 @@ function domainOf(url: string | null): string {
 
     .details {
       border-bottom: 1px solid var(--color-outline-variant);
+      scroll-margin-top: var(--space-4);
+    }
+
+    .details.open {
+      background: var(--color-surface-low);
     }
 
     .details:not(.open) {
@@ -333,8 +349,15 @@ function domainOf(url: string | null): string {
     }
 
     .clip {
+      display: grid;
+      gap: var(--space-4);
       min-height: 0;
+      padding-block: var(--space-4);
       overflow: hidden;
+    }
+
+    .hide {
+      display: none;
     }
 
     @keyframes details-fade {
@@ -420,6 +443,49 @@ function domainOf(url: string | null): string {
       }
 
       .row {
+        margin: var(--space-3) var(--space-3) 0;
+        border: 1px solid var(--color-outline-variant);
+        border-radius: var(--radius-lg);
+        background: var(--color-surface-lowest);
+      }
+
+      .row:has(+ .details.open) {
+        border-end-start-radius: 0;
+        border-end-end-radius: 0;
+        border-bottom-color: transparent;
+      }
+
+      .details.open {
+        overflow: hidden;
+        margin-inline: var(--space-3);
+        border: 1px solid var(--color-outline-variant);
+        border-top: 0;
+        border-end-start-radius: var(--radius-lg);
+        border-end-end-radius: var(--radius-lg);
+      }
+
+      .hide {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-1);
+        justify-self: end;
+        min-height: 44px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--color-primary);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .hide:focus-visible {
+        outline: 2px solid var(--color-focus);
+        outline-offset: 2px;
+      }
+
+      .row {
         display: grid;
         grid-template-columns: auto auto 1fr auto auto;
         grid-template-areas:
@@ -460,6 +526,7 @@ function domainOf(url: string | null): string {
 })
 export class StoryTable {
   private readonly transloco = inject(TranslocoService);
+  private readonly injector = inject(Injector);
   private readonly lang = toSignal(this.transloco.langChanges$, {
     initialValue: this.transloco.getActiveLang(),
   });
@@ -488,6 +555,7 @@ export class StoryTable {
   protected readonly commentsLabel = translateSignal('table.comments');
   protected readonly postedLabel = translateSignal('table.posted');
   protected readonly actionsLabel = translateSignal('table.actions');
+  protected readonly hideLabel = translateSignal('comments.hide');
 
   protected readonly expanded = linkedSignal<StoryItem[], ReadonlySet<string>>({
     source: this.stories,
@@ -534,9 +602,35 @@ export class StoryTable {
     } else {
       open.add(id);
       closing.delete(id);
+      afterNextRender(() => this.scrollToDetails(id), { injector: this.injector });
     }
     this.expanded.set(open);
     this.closing.set(closing);
+  }
+
+  /** Closes the details from the button at the end of the card, and puts the focus on the row button. */
+  protected hide(id: string, detailsId: string): void {
+    this.toggle(id);
+    document.querySelector<HTMLElement>(`button[aria-controls="${detailsId}"]`)?.focus();
+  }
+
+  /**
+   * On a phone, a story opens below the fold. This scrolls the page smoothly, so that the details
+   * show without a scroll by hand. It does nothing when the details are already in view, or when
+   * the system asks for less motion.
+   */
+  private scrollToDetails(id: string): void {
+    const phone = window.matchMedia('(max-width: 899px)').matches;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const details = document.getElementById(`details-${id}`);
+    if (!phone || calm || details === null) {
+      return;
+    }
+    const top = details.getBoundingClientRect().top;
+    if (top > 0 && top < window.innerHeight * 0.5) {
+      return;
+    }
+    details.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   protected finishCloseOnFade(id: string, event: TransitionEvent): void {

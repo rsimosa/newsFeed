@@ -31,7 +31,11 @@
     "error": "No se pudieron cargar los comentarios.",
     "retry": "Reintentar",
     "empty": "Aún no hay comentarios que mostrar.",
-    "readAll": "Leer la discusión completa"
+    "readAll": "Leer la discusión completa",
+    "title": "Principales comentarios",
+    "top": "Principales comentarios ({{shown}} de {{total}})",
+    "topAll": "Principales comentarios ({{count}})",
+    "hide": "Ocultar"
   },
   "filter": {
     "label": "Ordenar por",
@@ -128,7 +132,10 @@
     "votes": "{{count}} votos, {{percent}} %",
     "votesOne": "1 voto, {{percent}} %",
     "empty": "Esta encuesta no tiene opciones para mostrar.",
-    "partial": "Se muestran {{shown}} de {{count}} opciones"
+    "partial": "Se muestran {{shown}} de {{count}} opciones",
+    "total": "{{count}} votos en total",
+    "totalOne": "1 voto en total",
+    "share": "{{percent}} % ({{count}})"
   },
   "author": {
     "back": "Volver a las historias",

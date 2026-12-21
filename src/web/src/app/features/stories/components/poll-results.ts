@@ -23,11 +23,18 @@ interface PollRow {
     @if (rows().length === 0) {
       <p class="note">{{ emptyLabel() }}</p>
     } @else {
+      <div class="head">
+        <span class="title">{{ label() }}</span>
+        <span class="total">{{ totalKey() | transloco: { count: totalVotes() } }}</span>
+      </div>
       <ol class="options" [attr.aria-label]="label()">
         @for (row of rows(); track row.id) {
           <li class="option">
             <span class="text">{{ row.text }}</span>
-            <span class="votes">{{
+            <span class="votes" aria-hidden="true">{{
+              'poll.share' | transloco: { count: row.votes, percent: row.percent }
+            }}</span>
+            <span class="visually-hidden">{{
               row.key | transloco: { count: row.votes, percent: row.percent }
             }}</span>
             <span class="track" aria-hidden="true">
@@ -44,8 +51,29 @@ interface PollRow {
   styles: `
     :host {
       display: block;
-      padding: var(--space-3) var(--space-3) 0;
-      border-inline-start: 2px solid var(--color-outline-variant);
+      padding: var(--space-3) var(--space-4);
+      border: 1px solid var(--color-outline-variant);
+      border-radius: var(--radius-lg);
+      background: var(--color-surface-lowest);
+    }
+
+    .head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-bottom: var(--space-3);
+      font-size: 12px;
+    }
+
+    .title {
+      color: var(--color-primary);
+      font-weight: 700;
+    }
+
+    .total {
+      color: var(--color-on-surface-variant);
+      font-family: var(--font-mono);
     }
 
     .options {
@@ -59,7 +87,7 @@ interface PollRow {
     .option {
       display: grid;
       grid-template-columns: 1fr auto;
-      gap: var(--space-2);
+      gap: var(--space-1) var(--space-2);
       align-items: baseline;
     }
 
@@ -72,7 +100,7 @@ interface PollRow {
     }
 
     .votes {
-      color: var(--color-on-surface-variant);
+      color: var(--color-primary);
       font-family: var(--font-mono);
       font-size: 12px;
       font-variant-numeric: tabular-nums;
@@ -80,16 +108,16 @@ interface PollRow {
 
     .track {
       grid-column: 1 / -1;
-      height: 0.5rem;
+      height: 0.625rem;
       overflow: hidden;
-      border-radius: var(--radius);
-      background: var(--color-surface-high);
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface-high));
     }
 
     .fill {
       display: block;
       height: 100%;
-      border-radius: var(--radius);
+      border-radius: 999px;
       background: var(--color-primary);
       transform-origin: left center;
     }
@@ -108,7 +136,6 @@ interface PollRow {
 
     .note {
       margin: 0;
-      padding-bottom: var(--space-3);
       color: var(--color-on-surface-variant);
       font-size: 14px;
     }
@@ -135,6 +162,17 @@ export class PollResultsPanel {
       }
       return { id: option.id, text: option.text, votes: option.votes, percent: shares[index], key };
     });
+  });
+
+  protected readonly totalVotes = computed(() =>
+    this.poll().options.reduce((sum, option) => sum + option.votes, 0),
+  );
+
+  protected readonly totalKey = computed(() => {
+    if (this.totalVotes() === 1) {
+      return 'poll.totalOne';
+    }
+    return 'poll.total';
   });
 
   protected readonly partialParams = computed(() => ({

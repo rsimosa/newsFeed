@@ -276,6 +276,12 @@ import { AuthorStore } from './data/author.store';
     }
 
     @media (max-width: 899px) {
+      .card {
+        border: 0;
+        background: transparent;
+        overflow: visible;
+      }
+
       .search {
         width: 100%;
       }

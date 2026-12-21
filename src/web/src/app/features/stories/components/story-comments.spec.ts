@@ -55,6 +55,24 @@ describe('StoryComments', () => {
 
   afterEach(() => http.verify());
 
+  it('shows the heading with the shown and the total number of comments', async () => {
+    const { fixture, element } = await render();
+    fixture.componentRef.setInput('commentCount', 94);
+    fixture.detectChanges();
+    expect(element.querySelector('.heading')!.textContent).toBe('Top comments');
+    http.expectOne(URL_PATH).flush(TWO);
+    await fixture.whenStable();
+    expect(element.querySelector('.heading')!.textContent).toBe('Top comments (2 of 94)');
+  });
+
+  it('shows only the number of comments when all of them show', async () => {
+    const { fixture, element } = await render();
+    fixture.componentRef.setInput('commentCount', 2);
+    http.expectOne(URL_PATH).flush(TWO);
+    await fixture.whenStable();
+    expect(element.querySelector('.heading')!.textContent).toBe('Top comments (2)');
+  });
+
   it('shows three skeleton lines and is busy while loading', async () => {
     const { element } = await render();
     expect(element.querySelectorAll('.bar')).toHaveLength(3);
@@ -91,7 +109,7 @@ describe('StoryComments', () => {
     await fixture.whenStable();
     const bylines = [...element.querySelectorAll('.byline')].map((e) => e.textContent);
     const texts = [...element.querySelectorAll('.text')].map((e) => e.textContent?.trim());
-    expect(bylines).toEqual(['@ann, 5 min. ago', '@bob, 2 hr. ago']);
+    expect(bylines).toEqual(['@ann · 5 min. ago', '@bob · 2 hr. ago']);
     expect(texts).toEqual(['first', 'second']);
     expect(element.querySelector('.bar')).toBeNull();
     expect(element.querySelector('.comments')!.hasAttribute('aria-busy')).toBe(false);
@@ -122,13 +140,13 @@ describe('StoryComments', () => {
       const { fixture, element } = await render();
       http.expectOne(URL_PATH).flush({ items: [comment] });
       await fixture.whenStable();
-      expect(element.querySelector('.byline')!.textContent).toBe('@ann, 5 min. ago');
+      expect(element.querySelector('.byline')!.textContent).toBe('@ann · 5 min. ago');
       vi.setSystemTime(new Date('2026-01-01T13:05:00Z'));
       fixture.componentRef.setInput('storyId', '2');
       fixture.detectChanges();
       http.expectOne('/api/v1/stories/2/comments').flush({ items: [comment] });
       await fixture.whenStable();
-      expect(element.querySelector('.byline')!.textContent).toBe('@ann, 1 hr. ago');
+      expect(element.querySelector('.byline')!.textContent).toBe('@ann · 1 hr. ago');
     } finally {
       vi.useRealTimers();
     }
@@ -177,6 +195,6 @@ describe('StoryComments', () => {
     expect(link.getAttribute('href')).toBe(DISCUSSION);
     expect(link.target).toBe('_blank');
     expect(link.rel).toBe('noopener noreferrer');
-    expect(link.textContent).toContain('Read the full discussion');
+    expect(link.textContent).toContain('Read full discussion');
   });
 });

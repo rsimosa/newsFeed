@@ -31,7 +31,11 @@
     "error": "Could not load the comments.",
     "retry": "Retry",
     "empty": "No comments to show yet.",
-    "readAll": "Read the full discussion"
+    "readAll": "Read full discussion",
+    "title": "Top comments",
+    "top": "Top comments ({{shown}} of {{total}})",
+    "topAll": "Top comments ({{count}})",
+    "hide": "Hide"
   },
   "filter": {
     "label": "Sort by",
@@ -128,7 +132,10 @@
     "votes": "{{count}} votes, {{percent}}%",
     "votesOne": "1 vote, {{percent}}%",
     "empty": "This poll has no options to show.",
-    "partial": "Showing {{shown}} of {{count}} options"
+    "partial": "Showing {{shown}} of {{count}} options",
+    "total": "{{count}} total votes",
+    "totalOne": "1 total vote",
+    "share": "{{percent}}% ({{count}})"
   },
   "author": {
     "back": "Back to stories",

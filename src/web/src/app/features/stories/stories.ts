@@ -256,6 +256,12 @@ type View = 'Feed' | 'Saved';
     }
 
     @media (max-width: 899px) {
+      .card {
+        border: 0;
+        background: transparent;
+        overflow: visible;
+      }
+
       .search {
         width: 100%;
         min-width: 0;

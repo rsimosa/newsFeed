@@ -1,6 +1,8 @@
 import { MatButton } from '@angular/material/button';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { phosphorArrowRight, phosphorChats } from '@ng-icons/phosphor-icons/regular';
 import { RouterLink } from '@angular/router';
 import { translateSignal, TranslocoService } from '@jsverse/transloco';
 import { formatRelativeTime } from '../../../shared/format-relative-time';
@@ -14,73 +16,83 @@ import { StoriesApiClient } from '../data/stories-api-client';
  */
 @Component({
   selector: 'app-story-comments',
-  imports: [MatButton, RouterLink],
+  imports: [MatButton, NgIcon, RouterLink],
+  providers: [provideIcons({ phosphorArrowRight, phosphorChats })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="comments" [attr.aria-busy]="state() === 'loading' || null">
-      @switch (state()) {
-        @case ('loading') {
-          <div class="skeleton" role="status" animate.leave="skeleton-out">
-            <span class="visually-hidden">{{ loadingLabel() }}</span>
-            <span class="bar" aria-hidden="true"></span>
-            <span class="bar" aria-hidden="true"></span>
-            <span class="bar" aria-hidden="true"></span>
-          </div>
-        }
-        @case ('error') {
-          <div class="message" role="status">
-            <p>{{ errorLabel() }}</p>
-            <button matButton="outlined" type="button" (click)="retry()">{{ retryLabel() }}</button>
-          </div>
-        }
-        @case ('empty') {
-          <p class="message" role="status">{{ emptyLabel() }}</p>
-        }
-        @case ('loaded') {
-          <ul class="list">
-            @for (comment of comments(); track comment.id) {
-              <li class="item">
-                @if (comment.author !== '') {
-                  <span class="byline"
-                    ><a
-                      class="author"
-                      [routerLink]="['/authors', comment.author]"
-                      [attr.aria-label]="comment.label"
-                      >&#64;{{ comment.author }}</a
-                    >{{ comment.suffix }}</span
-                  >
-                } @else {
-                  <span class="byline">&#64;{{ comment.suffix }}</span>
-                }
-                <p class="text">
-                  @for (part of comment.parts; track $index) {
-                    @if (part.href !== null) {
-                      <a
-                        class="link"
-                        [href]="part.href"
-                        target="_blank"
-                        rel="noopener noreferrer nofollow ugc"
-                        >{{ part.text }}</a
-                      >
-                    } @else {
-                      {{ part.text }}
-                    }
+      <p class="heading">{{ heading() }}</p>
+      <div class="body">
+        @switch (state()) {
+          @case ('loading') {
+            <div class="skeleton" role="status" animate.leave="skeleton-out">
+              <span class="visually-hidden">{{ loadingLabel() }}</span>
+              <span class="bar" aria-hidden="true"></span>
+              <span class="bar" aria-hidden="true"></span>
+              <span class="bar" aria-hidden="true"></span>
+            </div>
+          }
+          @case ('error') {
+            <div class="message" role="status">
+              <p>{{ errorLabel() }}</p>
+              <button matButton="outlined" type="button" (click)="retry()">
+                {{ retryLabel() }}
+              </button>
+            </div>
+          }
+          @case ('empty') {
+            <p class="message" role="status">{{ emptyLabel() }}</p>
+          }
+          @case ('loaded') {
+            <ul class="list">
+              @for (comment of comments(); track comment.id) {
+                <li class="item">
+                  @if (comment.author !== '') {
+                    <span class="byline"
+                      ><a
+                        class="author"
+                        [routerLink]="['/authors', comment.author]"
+                        [attr.aria-label]="comment.label"
+                        >&#64;{{ comment.author }}</a
+                      >{{ comment.suffix }}</span
+                    >
+                  } @else {
+                    <span class="byline">&#64;{{ comment.suffix }}</span>
                   }
-                </p>
-              </li>
-            }
-          </ul>
+                  <p class="text">
+                    @for (part of comment.parts; track $index) {
+                      @if (part.href !== null) {
+                        <a
+                          class="link"
+                          [href]="part.href"
+                          target="_blank"
+                          rel="noopener noreferrer nofollow ugc"
+                          >{{ part.text }}</a
+                        >
+                      } @else {
+                        {{ part.text }}
+                      }
+                    }
+                  </p>
+                </li>
+              }
+            </ul>
+          }
         }
-      }
-      <a
-        matButton="outlined"
-        class="all"
-        [href]="discussionUrl()"
-        [disabled]="state() === 'loading'"
-        target="_blank"
-        rel="noopener noreferrer"
-        >{{ readAll() }}</a
-      >
+      </div>
+      <div class="foot">
+        <a
+          matButton="filled"
+          class="all"
+          [href]="discussionUrl()"
+          [disabled]="state() === 'loading'"
+          target="_blank"
+          rel="noopener noreferrer"
+          ><span class="content"
+            ><ng-icon name="phosphorChats" aria-hidden="true" />{{ readAll()
+            }}<ng-icon name="phosphorArrowRight" aria-hidden="true" /></span
+        ></a>
+      </div>
     </div>
   `,
   styles: `
@@ -91,10 +103,33 @@ import { StoriesApiClient } from '../data/stories-api-client';
     .comments {
       position: relative;
       display: grid;
+      grid-template-areas:
+        'heading'
+        'body'
+        'foot';
       gap: var(--space-3);
-      padding: var(--space-3) var(--space-3) var(--space-4);
-      border-inline-start: 2px solid var(--color-outline-variant);
-      background: color-mix(in srgb, var(--color-primary) 3%, transparent);
+    }
+
+    .heading {
+      grid-area: heading;
+      white-space: nowrap;
+      margin: 0;
+      color: var(--color-primary);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .body {
+      grid-area: body;
+      position: relative;
+      display: grid;
+    }
+
+    .foot {
+      grid-area: foot;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
     }
 
     .list,
@@ -104,10 +139,19 @@ import { StoriesApiClient } from '../data/stories-api-client';
 
     .list {
       display: grid;
-      gap: var(--space-3);
       margin: 0;
       padding: 0;
       list-style: none;
+    }
+
+    .item {
+      padding-block: var(--space-2);
+      border-top: 1px solid var(--color-outline-variant);
+    }
+
+    .item:first-child {
+      padding-top: 0;
+      border-top: 0;
     }
 
     .byline {
@@ -210,13 +254,52 @@ import { StoriesApiClient } from '../data/stories-api-client';
     }
 
     .all {
-      justify-self: end;
+      white-space: nowrap;
     }
 
-    @media (max-width: 599px) {
+    .content {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .content ng-icon {
+      display: inline-flex;
+      font-size: 18px;
+    }
+
+    @media (max-width: 899px) {
+      .comments {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+      }
+
+      .heading {
+        order: 1;
+      }
+
+      .foot {
+        display: contents;
+      }
+
       .all {
-        justify-self: stretch;
-        width: 100%;
+        order: 2;
+        flex: none;
+        max-width: 100%;
+        margin-inline-start: auto;
+        --mat-button-filled-horizontal-padding: 12px;
+      }
+
+      .content {
+        gap: var(--space-1);
+      }
+
+      .body {
+        order: 3;
+        flex: 0 0 100%;
       }
     }
 
@@ -249,6 +332,10 @@ export class StoryComments {
   /** The link to the full discussion. */
   readonly discussionUrl = input.required<string>();
 
+  /** The number of comments of the story. */
+  readonly commentCount = input(0);
+
+  protected readonly titleLabel = translateSignal('comments.title');
   protected readonly loadingLabel = translateSignal('comments.loading');
   protected readonly errorLabel = translateSignal('comments.error');
   protected readonly retryLabel = translateSignal('comments.retry');
@@ -267,6 +354,24 @@ export class StoryComments {
     return 'loaded';
   });
 
+  protected readonly heading = computed(() => {
+    const shown = this.shown();
+    if (this.state() === 'loading' || shown === 0) {
+      return this.titleLabel();
+    }
+    if (this.commentCount() > shown) {
+      return this.transloco.translate('comments.top', { shown, total: this.commentCount() });
+    }
+    return this.transloco.translate('comments.topAll', { count: shown });
+  });
+
+  private readonly shown = computed(() => {
+    if (!this.resource.hasValue()) {
+      return 0;
+    }
+    return this.resource.value().items.length;
+  });
+
   protected readonly comments = computed(() => {
     if (!this.resource.hasValue()) {
       return [];
@@ -277,7 +382,7 @@ export class StoryComments {
       parts: linkify(comment.text),
       author: comment.author,
       label: this.transloco.translate('table.authorLink', { author: comment.author }),
-      suffix: `, ${formatRelativeTime(comment.time, this.lang(), now)}`,
+      suffix: ` · ${formatRelativeTime(comment.time, this.lang(), now)}`,
     }));
   });
 
