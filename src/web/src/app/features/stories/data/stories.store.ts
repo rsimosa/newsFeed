@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, linkedSignal } from '@angular/core';
+import { computed, inject, Injectable, linkedSignal, signal } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { StoriesApiClient } from './stories-api-client';
@@ -19,9 +19,17 @@ export class StoriesStore {
     requireSync: true,
   });
   private readonly resource = rxResource({
-    params: () => this.query(),
+    params: () => {
+      if (this.paused()) {
+        return undefined;
+      }
+      return this.query();
+    },
     stream: ({ params }) => this.api.stories(params),
   });
+
+  /** When true, the store does not load. The last page stays. The Saved view sets it. */
+  readonly paused = signal(false);
 
   /** The current query, read from the URL. */
   readonly query = computed<StoriesQuery>(() => queryFromParams(this.params()));

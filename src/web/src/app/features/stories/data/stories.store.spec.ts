@@ -293,4 +293,20 @@ describe('StoriesStore', () => {
     expect(store.error()).toBeUndefined();
     expect(store.result()?.items[0].title).toBe('again');
   });
+
+  it('does not load while it is paused, and loads when it resumes', async () => {
+    const store = await start();
+    request().flush(page('old'));
+    await settle();
+    expect(store.result()?.items[0].title).toBe('old');
+    store.paused.set(true);
+    await go('/?page=2');
+    http.expectNone(() => true);
+    expect(store.result()?.items[0].title).toBe('old');
+    store.paused.set(false);
+    TestBed.tick();
+    request().flush(page('new', 2));
+    await settle();
+    expect(store.result()?.items[0].title).toBe('new');
+  });
 });
