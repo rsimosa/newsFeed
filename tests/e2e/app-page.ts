@@ -44,6 +44,7 @@ export class AppPage {
   readonly retry: Locator;
   readonly skeletons: Locator;
   readonly theme: Locator;
+  readonly updated: Locator;
 
   constructor(readonly page: Page) {
     this.heading = page.getByRole('heading', { level: 1 });
@@ -63,6 +64,7 @@ export class AppPage {
     this.sort = page.getByRole('combobox', { name: 'Sort by' });
     this.retry = page.getByRole('button', { name: 'Retry' });
     this.theme = page.getByRole('button', { name: 'Dark theme' });
+    this.updated = page.locator('header .updated');
     this.skeletons = page.locator('app-story-table-skeleton');
   }
 

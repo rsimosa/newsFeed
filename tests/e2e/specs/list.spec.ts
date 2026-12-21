@@ -11,6 +11,7 @@ test('The reader opens the list @e2e', async ({ page }) => {
   await app.open();
 
   await expect(app.heading).toHaveText('Curated Link Feed');
+  await expect(app.updated).toHaveText(/^Updated \S/);
   await expect(app.caption).toHaveText('Showing 1-10 of 45 stories');
   await expect(page.locator('p.summary[aria-hidden]')).toHaveText('Showing 1-10 of 45 stories');
   await expect(app.rows).toHaveCount(PAGE_SIZE);
