@@ -8,27 +8,15 @@ namespace NewsFeed.Accessors.Tests;
 public class StoriesAccessorStubTests
 {
     /// <summary>
-    /// Each method of the stub throws until a later task implements it.
+    /// The comments method of the stub throws until a later task implements it.
     /// </summary>
+    /// <returns>A task that ends when the test ends.</returns>
     [Fact]
-    public async Task EachMethodThrowsNotImplemented()
+    public async Task CommentsMethodThrowsNotImplemented()
     {
-        var accessor = new StoriesAccessor();
-        var stories = new GetFeedStoriesCriteria
-        {
-            Query = new StoriesQuery
-            {
-                Feed = FeedKind.Top,
-                Trending = false,
-                Page = 1,
-                PageSize = 1,
-                Sort = StoriesSort.Rank,
-                OnlyWithLink = false,
-            },
-        };
+        using var host = new AccessorHost(FakeHttpMessageHandler.Feed("[]"));
         var comments = new GetStoryCommentsCriteria { StoryId = 1, Limit = 1 };
 
-        await Assert.ThrowsAsync<NotImplementedException>(() => accessor.GetStoriesAsync(stories));
-        await Assert.ThrowsAsync<NotImplementedException>(() => accessor.GetCommentsAsync(comments));
+        await Assert.ThrowsAsync<NotImplementedException>(() => host.Accessor.GetCommentsAsync(comments));
     }
 }

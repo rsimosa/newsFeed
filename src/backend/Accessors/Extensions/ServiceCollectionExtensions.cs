@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Options;
 using NewsFeed.Utilities;
 
@@ -16,8 +17,12 @@ public static class ServiceCollectionExtensions
     /// </summary>
     /// <param name="services">The service collection.</param>
     /// <param name="configuration">The configuration that holds the Cache, Stories and HackerNews sections.</param>
+    /// <param name="tuneResilience">An optional callback that changes the pipeline values, used by tests.</param>
     /// <returns>The service collection.</returns>
-    public static IServiceCollection AddAccessors(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddAccessors(
+        this IServiceCollection services,
+        IConfiguration configuration,
+        Action<HttpStandardResilienceOptions>? tuneResilience = null)
     {
         services.AddUtilities(configuration);
         services.AddOptions<HackerNewsOptions>()
@@ -25,7 +30,7 @@ public static class ServiceCollectionExtensions
             .Validate(IsHackerNewsValid, "HackerNews options are not valid: BaseUrl must be an absolute https URL that ends with a slash (http only for a loopback host).")
             .ValidateOnStart();
 
-        services.AddJsonHttpClient(HackerNewsHttpClient.ClientName, provider => provider.GetRequiredService<IOptions<HackerNewsOptions>>().Value.BaseUrl, retryUnsafeMethods: true);
+        services.AddJsonHttpClient(HackerNewsHttpClient.ClientName, provider => provider.GetRequiredService<IOptions<HackerNewsOptions>>().Value.BaseUrl, retryUnsafeMethods: true, tuneResilience);
         services.AddTransient<HackerNewsHttpClient>();
 
         services.AddOptions<StoriesOptions>()
