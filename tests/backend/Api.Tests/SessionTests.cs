@@ -3,7 +3,6 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using NewsFeed.Api.HumanVerification;
 using NewsFeed.Common;
-using NewsFeed.Managers;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
@@ -36,19 +35,7 @@ public sealed class SessionTests : IDisposable
     [Fact]
     public async Task NoCheckNeedsNoSession()
     {
-        factory.Manager.GetStoriesAsync(Arg.Any<GetStoriesCriteria>()).Returns(new GetStoriesResult
-        {
-            Page = new StoriesPage
-            {
-                Stories = [],
-                Total = 0,
-                PageCount = 0,
-                Page = 1,
-                PageSize = 10,
-                UpdatedAt = DateTimeOffset.UtcNow,
-                IsStale = false,
-            },
-        });
+        factory.Seed();
         using var client = factory.CreateClient();
 
         using var stories = await client.GetAsync(StoriesUrl);
@@ -81,8 +68,8 @@ public sealed class SessionTests : IDisposable
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
         Assert.False(response.Headers.Contains("ETag"));
-        await factory.Manager.DidNotReceiveWithAnyArgs().GetStoriesAsync(default!);
-        await factory.Manager.DidNotReceiveWithAnyArgs().GetCommentsAsync(default!);
+        await factory.Accessor.DidNotReceiveWithAnyArgs().GetStoriesAsync(default!);
+        await factory.Accessor.DidNotReceiveWithAnyArgs().GetCommentsAsync(default!);
     }
 
     /// <summary>
@@ -322,19 +309,7 @@ public sealed class SessionTests : IDisposable
 
     private void SeedStories()
     {
-        factory.Manager.GetStoriesAsync(Arg.Any<GetStoriesCriteria>()).Returns(new GetStoriesResult
-        {
-            Page = new StoriesPage
-            {
-                Stories = [],
-                Total = 0,
-                PageCount = 0,
-                Page = 1,
-                PageSize = 10,
-                UpdatedAt = DateTimeOffset.UtcNow,
-                IsStale = false,
-            },
-        });
+        factory.Seed();
     }
 
     private HttpClient CreateClient(bool required = true, bool handleCookies = true)

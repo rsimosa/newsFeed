@@ -4,9 +4,6 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using NewsFeed.Common;
-using NewsFeed.Managers;
-using NSubstitute;
 
 namespace NewsFeed.Api.Tests;
 
@@ -181,7 +178,7 @@ public class RateLimitTests
     private static WebApplicationFactory<Program> Create(params (string Key, string Value)[] settings)
     {
         var factory = new TestApiFactory();
-        factory.Manager.GetStoriesAsync(Arg.Any<GetStoriesCriteria>()).Returns(OnePage());
+        factory.Seed(TestApiFactory.CreateStory(1, "Rust is great", "https://example.com/1", "ann", DateTimeOffset.UnixEpoch));
         return factory.WithWebHostBuilder(builder =>
         {
             foreach (var (key, value) in settings)
@@ -189,37 +186,6 @@ public class RateLimitTests
                 builder.UseSetting(key, value);
             }
         });
-    }
-
-    private static GetStoriesResult OnePage()
-    {
-        return new GetStoriesResult
-        {
-            Page = new StoriesPage
-            {
-                Stories =
-                [
-                    new Story
-                    {
-                        Id = "1",
-                        Rank = 1,
-                        Title = "Rust is great",
-                        Url = null,
-                        Author = "ann",
-                        Time = DateTimeOffset.UnixEpoch,
-                        Points = 0,
-                        CommentCount = 0,
-                        DiscussionUrl = "https://news.ycombinator.com/item?id=1",
-                    },
-                ],
-                Total = 1,
-                PageCount = 1,
-                Page = 1,
-                PageSize = 10,
-                UpdatedAt = DateTimeOffset.UnixEpoch,
-                IsStale = false,
-            },
-        };
     }
 
     private static HttpRequestMessage Request(string path, string forwardedFor)

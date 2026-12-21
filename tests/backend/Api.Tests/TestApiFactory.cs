@@ -1,29 +1,85 @@
+using NewsFeed.Common;
+using NewsFeed.Accessors;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using NewsFeed.Managers;
+using Microsoft.Extensions.Hosting;
 using NSubstitute;
 
 namespace NewsFeed.Api.Tests;
 
 /// <summary>
-/// Starts the app with a fake feed manager so that no test reaches the layers below.
+/// Starts the app with a fake stories accessor so that no test calls Hacker News.
 /// </summary>
 public sealed class TestApiFactory : WebApplicationFactory<Program>
 {
     /// <summary>
-    /// The fake manager that a test sets up.
+    /// The fake accessor that a test sets up.
     /// </summary>
-    public IFeedManager Manager { get; } = Substitute.For<IFeedManager>();
+    public IStoriesAccessor Accessor { get; } = Substitute.For<IStoriesAccessor>();
+
+    /// <summary>
+    /// The fetch time that <see cref="Seed"/> gives to the snapshot.
+    /// </summary>
+    public DateTimeOffset FetchedAt { get; set; } = DateTimeOffset.UtcNow;
+
+    /// <summary>
+    /// Creates a story.
+    /// </summary>
+    /// <param name="id">The item number.</param>
+    /// <param name="title">The title.</param>
+    /// <param name="url">The link, or null.</param>
+    /// <param name="author">The author.</param>
+    /// <param name="time">The time of the post.</param>
+    /// <returns>The story.</returns>
+    public static Story CreateStory(long id, string title, string? url, string author, DateTimeOffset time)
+    {
+        return new Story
+        {
+            Id = id.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            Rank = (int)id,
+            Title = title,
+            Url = url,
+            Author = author,
+            Time = time,
+            Points = 0,
+            CommentCount = 0,
+            DiscussionUrl = "https://news.ycombinator.com/item?id=" + id,
+        };
+    }
+
+    /// <summary>
+    /// Makes the fake accessor return a snapshot.
+    /// </summary>
+    /// <param name="stories">The stories of the snapshot.</param>
+    public void Seed(params Story[] stories)
+    {
+        SeedSnapshot(new StoriesSnapshot
+        {
+            Stories = stories,
+            FetchedAt = FetchedAt,
+        });
+    }
+
+    /// <summary>
+    /// Makes the fake accessor return the page of a query on a snapshot, with the rules of the real accessor.
+    /// </summary>
+    /// <param name="snapshot">The snapshot.</param>
+    public void SeedSnapshot(StoriesSnapshot snapshot)
+    {
+        Accessor.GetStoriesAsync(Arg.Any<GetFeedStoriesCriteria>())
+            .Returns(call => new GetFeedStoriesResult { Page = StoriesQueryRules.GetPage(snapshot, call.Arg<GetFeedStoriesCriteria>().Query) });
+    }
 
     /// <inheritdoc />
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.ConfigureServices(services =>
         {
-            services.RemoveAll<IFeedManager>();
-            services.AddSingleton(Manager);
+            services.RemoveAll<IStoriesAccessor>();
+            services.RemoveAll<IHostedService>();
+            services.AddSingleton(Accessor);
         });
     }
 }

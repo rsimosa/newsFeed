@@ -1,4 +1,4 @@
-using NewsFeed.Managers;
+using NewsFeed.Accessors;
 using System.Net;
 using System.Text.Json;
 using NewsFeed.Common;
@@ -23,23 +23,7 @@ public sealed class CommentsEndpointTests : IDisposable
     }
 
     /// <summary>
-    /// Checks that the answer has the cache headers.
-    /// </summary>
-    /// <returns>A task that ends when the test ends.</returns>
-    [Fact]
-    public async Task CommentsHaveCacheHeaders()
-    {
-        factory.Manager.GetCommentsAsync(Arg.Any<GetCommentsCriteria>()).Returns(new GetCommentsResult { Comments = [] });
-        using var client = factory.CreateClient();
-
-        using var response = await client.GetAsync("/api/v1/stories/5/comments");
-
-        Assert.Equal("max-age=30, private", response.Headers.CacheControl?.ToString());
-        Assert.Contains("Accept-Encoding", response.Headers.Vary);
-    }
-
-    /// <summary>
-    /// Checks that the answer has the comments in the items list and no ETag.
+    /// Checks that the answer has the comments in the items list and the cache header.
     /// </summary>
     /// <returns>A task that ends when the test ends.</returns>
     [Fact]
@@ -53,13 +37,14 @@ public sealed class CommentsEndpointTests : IDisposable
             Time = time,
             Text = "Nice",
         }];
-        factory.Manager.GetCommentsAsync(Arg.Is<GetCommentsCriteria>(criteria => criteria.StoryId == 5)).Returns(new GetCommentsResult { Comments = comments });
+        factory.Accessor.GetCommentsAsync(Arg.Is<GetStoryCommentsCriteria>(criteria => criteria.StoryId == 5 && criteria.Limit == 3)).Returns(new GetStoryCommentsResult { Comments = comments });
         using var client = factory.CreateClient();
 
         using var response = await client.GetAsync("/api/v1/stories/5/comments");
         using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("max-age=30, private", response.Headers.CacheControl?.ToString());
         Assert.False(response.Headers.Contains("ETag"));
         var item = body.RootElement.GetProperty("items").EnumerateArray().Single();
         Assert.Equal("9", item.GetProperty("id").GetString());
@@ -75,7 +60,7 @@ public sealed class CommentsEndpointTests : IDisposable
     [Fact]
     public async Task StoryWithoutCommentsGivesEmptyItems()
     {
-        factory.Manager.GetCommentsAsync(Arg.Is<GetCommentsCriteria>(criteria => criteria.StoryId == 5)).Returns(new GetCommentsResult { Comments = [] });
+        factory.Accessor.GetCommentsAsync(Arg.Is<GetStoryCommentsCriteria>(criteria => criteria.StoryId == 5 && criteria.Limit == 3)).Returns(new GetStoryCommentsResult { Comments = [] });
         using var client = factory.CreateClient();
 
         using var response = await client.GetAsync("/api/v1/stories/5/comments");
@@ -108,7 +93,7 @@ public sealed class CommentsEndpointTests : IDisposable
     [Fact]
     public async Task UnavailableCommentsReturn503()
     {
-        factory.Manager.GetCommentsAsync(Arg.Is<GetCommentsCriteria>(criteria => criteria.StoryId == 5))
+        factory.Accessor.GetCommentsAsync(Arg.Is<GetStoryCommentsCriteria>(criteria => criteria.StoryId == 5 && criteria.Limit == 3))
             .ThrowsAsync(new NewsFeedException("down"));
         using var client = factory.CreateClient();
 

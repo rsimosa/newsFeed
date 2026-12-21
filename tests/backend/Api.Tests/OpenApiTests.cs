@@ -1,8 +1,5 @@
 using System.Net;
 using System.Text.Json;
-using NewsFeed.Common;
-using NewsFeed.Managers;
-using NSubstitute;
 
 namespace NewsFeed.Api.Tests;
 
@@ -11,7 +8,6 @@ namespace NewsFeed.Api.Tests;
 /// </summary>
 public sealed class OpenApiTests : IDisposable
 {
-    private static readonly DateTimeOffset Time = new(2026, 12, 1, 8, 0, 0, TimeSpan.Zero);
     private readonly TestApiFactory factory = new();
 
     /// <summary>
@@ -28,33 +24,7 @@ public sealed class OpenApiTests : IDisposable
     [Fact]
     public async Task DocumentMatchesRealResponse()
     {
-        factory.Manager.GetStoriesAsync(Arg.Any<GetStoriesCriteria>()).Returns(new GetStoriesResult
-        {
-            Page = new StoriesPage
-            {
-                Stories =
-                [
-                    new Story
-                    {
-                        Id = "1",
-                        Rank = 1,
-                        Title = "Rust is great",
-                        Url = null,
-                        Author = "ann",
-                        Time = Time,
-                        Points = 0,
-                        CommentCount = 0,
-                        DiscussionUrl = "https://news.ycombinator.com/item?id=1",
-                    },
-                ],
-                Total = 1,
-                PageCount = 1,
-                Page = 1,
-                PageSize = 10,
-                UpdatedAt = Time,
-                IsStale = false,
-            },
-        });
+        factory.Seed(TestApiFactory.CreateStory(1, "Rust is great", null, "ann", DateTimeOffset.UnixEpoch));
         using var client = factory.CreateClient();
 
         using var documentResponse = await client.GetAsync("/openapi/v1.json");
@@ -64,7 +34,7 @@ public sealed class OpenApiTests : IDisposable
 
         var operation = document.RootElement.GetProperty("paths").GetProperty("/api/v1/stories").GetProperty("get");
         var responses = operation.GetProperty("responses");
-        foreach (var code in new[] { "200", "400", "500", "503" })
+        foreach (var code in new[] { "200", "304", "400", "500", "503" })
         {
             Assert.True(responses.TryGetProperty(code, out _), code);
         }

@@ -1,6 +1,4 @@
 using NewsFeed.Common;
-using NewsFeed.Managers;
-using NSubstitute;
 
 namespace NewsFeed.Api.Tests;
 
@@ -9,41 +7,16 @@ namespace NewsFeed.Api.Tests;
 /// </summary>
 public sealed class CompressionTests : IDisposable
 {
-    private static readonly DateTimeOffset Time = new(2026, 12, 1, 8, 0, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset Start = new(2026, 12, 1, 8, 0, 0, TimeSpan.Zero);
     private readonly TestApiFactory factory = new();
 
     /// <summary>
-    /// Sets up the fake manager to return one story.
+    /// Seeds one story.
     /// </summary>
     public CompressionTests()
     {
-        factory.Manager.GetStoriesAsync(Arg.Any<GetStoriesCriteria>()).Returns(new GetStoriesResult
-        {
-            Page = new StoriesPage
-            {
-                Stories =
-                [
-                    new Story
-                    {
-                        Id = "1",
-                        Rank = 1,
-                        Title = "One",
-                        Url = null,
-                        Author = "ann",
-                        Time = Time,
-                        Points = 0,
-                        CommentCount = 0,
-                        DiscussionUrl = "https://news.ycombinator.com/item?id=1",
-                    },
-                ],
-                Total = 1,
-                PageCount = 1,
-                Page = 1,
-                PageSize = 10,
-                UpdatedAt = Time,
-                IsStale = false,
-            },
-        });
+        factory.FetchedAt = Start;
+        factory.Seed(TestApiFactory.CreateStory(1, "One", null, "ann", Start));
     }
 
     /// <inheritdoc />

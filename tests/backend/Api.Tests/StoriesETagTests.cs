@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using NewsFeed.Common;
-using NewsFeed.Managers;
+using NewsFeed.Accessors;
 using NSubstitute;
 
 namespace NewsFeed.Api.Tests;
@@ -17,7 +17,7 @@ public sealed class StoriesETagTests : IDisposable
     private readonly HttpClient client;
 
     /// <summary>
-    /// Sets up the fake manager and creates the client.
+    /// Sets up the fake accessor and creates the client.
     /// </summary>
     public StoriesETagTests()
     {
@@ -136,18 +136,11 @@ public sealed class StoriesETagTests : IDisposable
 
     private void Seed(DateTimeOffset updatedAt, bool isStale)
     {
-        factory.Manager.GetStoriesAsync(Arg.Any<GetStoriesCriteria>()).Returns(new GetStoriesResult
+        factory.SeedSnapshot(new StoriesSnapshot
         {
-            Page = new StoriesPage
-            {
-                Stories = [],
-                Total = 0,
-                PageCount = 0,
-                Page = 1,
-                PageSize = 10,
-                UpdatedAt = updatedAt,
-                IsStale = isStale,
-            },
+            Stories = [],
+            FetchedAt = updatedAt,
+            IsStale = isStale,
         });
     }
 

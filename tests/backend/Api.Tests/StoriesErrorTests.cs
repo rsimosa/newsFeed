@@ -5,14 +5,14 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using NewsFeed.Common;
-using NewsFeed.Managers;
+using NewsFeed.Accessors;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 
 namespace NewsFeed.Api.Tests;
 
 /// <summary>
-/// Tests for the error answers of the stories API with a fake manager.
+/// Tests for the error answers of the stories API with a fake accessor.
 /// </summary>
 public sealed class StoriesErrorTests : IDisposable
 {
@@ -33,17 +33,14 @@ public sealed class StoriesErrorTests : IDisposable
     [Fact]
     public async Task ValueNotValidReturns400WithTheField()
     {
-        var errors = new Dictionary<string, string[]> { ["page"] = ["The page must be 1 or more."] };
-        factory.Manager.GetStoriesAsync(Arg.Any<GetStoriesCriteria>())
-            .ThrowsAsync(new RequestNotValidException(errors));
         using var client = factory.CreateClient();
 
-        using var response = await client.GetAsync("/api/v1/stories");
+        using var response = await client.GetAsync("/api/v1/stories?page=0");
         using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
-        Assert.Equal("The page must be 1 or more.", body.RootElement.GetProperty("errors").GetProperty("page")[0].GetString());
+        Assert.Equal("The page must be between 1 and 42949672.", body.RootElement.GetProperty("errors").GetProperty("page")[0].GetString());
     }
 
     /// <summary>
@@ -53,7 +50,7 @@ public sealed class StoriesErrorTests : IDisposable
     [Fact]
     public async Task UnavailableServiceReturns503()
     {
-        factory.Manager.GetStoriesAsync(Arg.Any<GetStoriesCriteria>())
+        factory.Accessor.GetStoriesAsync(Arg.Any<GetFeedStoriesCriteria>())
             .ThrowsAsync(new NewsFeedException("empty"));
         using var client = factory.CreateClient();
 
@@ -71,7 +68,7 @@ public sealed class StoriesErrorTests : IDisposable
     [Fact]
     public async Task UnexpectedErrorReturns500WithoutDetails()
     {
-        factory.Manager.GetStoriesAsync(Arg.Any<GetStoriesCriteria>())
+        factory.Accessor.GetStoriesAsync(Arg.Any<GetFeedStoriesCriteria>())
             .ThrowsAsync(new InvalidOperationException("secret detail"));
         using var client = factory.CreateClient();
 
@@ -93,7 +90,7 @@ public sealed class StoriesErrorTests : IDisposable
     public async Task UnavailableServiceIsLogged()
     {
         var logs = new ListLoggerProvider();
-        factory.Manager.GetStoriesAsync(Arg.Any<GetStoriesCriteria>())
+        factory.Accessor.GetStoriesAsync(Arg.Any<GetFeedStoriesCriteria>())
             .ThrowsAsync(new NewsFeedException("empty"));
         using var client = Logged(logs).CreateClient();
 
@@ -111,7 +108,7 @@ public sealed class StoriesErrorTests : IDisposable
     public async Task UnexpectedErrorIsLogged()
     {
         var logs = new ListLoggerProvider();
-        factory.Manager.GetStoriesAsync(Arg.Any<GetStoriesCriteria>())
+        factory.Accessor.GetStoriesAsync(Arg.Any<GetFeedStoriesCriteria>())
             .ThrowsAsync(new InvalidOperationException("secret detail"));
         using var client = Logged(logs).CreateClient();
 
