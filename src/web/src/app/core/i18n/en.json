@@ -1,6 +1,7 @@
 {
   "list": {
-    "skip": "Skip to the list"
+    "skip": "Skip to the list",
+    "loadingFeed": "Loading your news feed"
   },
   "app": {
     "title": "NewsFeed: top Hacker News stories",
@@ -13,5 +14,8 @@
   },
   "theme": {
     "dark": "Dark theme"
+  },
+  "page": {
+    "title": "Curated Link Feed"
   }
 }
