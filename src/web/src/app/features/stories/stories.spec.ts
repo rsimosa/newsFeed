@@ -3,12 +3,37 @@ import { TestBed } from '@angular/core/testing';
 import { ApiError } from '../../core/http/api-error';
 import { translocoTesting } from '../../testing/transloco-testing';
 import { StoriesStore } from './data/stories.store';
-import { StoriesStatus } from './data/stories.models';
+import { StoriesResponse, StoriesStatus, StoryItem } from './data/stories.models';
 import { Stories } from './stories';
 
-function setup(status: StoriesStatus) {
+const story: StoryItem = {
+  id: '1',
+  rank: 1,
+  title: 'First story',
+  url: 'https://example.com/a',
+  author: 'pg',
+  time: new Date().toISOString(),
+  points: 10,
+  commentCount: 2,
+  discussionUrl: 'https://news.ycombinator.com/item?id=1',
+  text: null,
+  isTrending: false,
+};
+
+const response: StoriesResponse = {
+  items: [story],
+  total: 45,
+  page: 1,
+  pageSize: 10,
+  pageCount: 5,
+  updatedAt: new Date().toISOString(),
+  isStale: false,
+};
+
+function setup(status: StoriesStatus, result?: StoriesResponse) {
   const store = {
     status: signal<StoriesStatus>(status),
+    result: signal<StoriesResponse | undefined>(result),
     isEmpty: signal(false),
     error: signal<ApiError | undefined>(undefined),
     retry: vi.fn(),
@@ -50,5 +75,22 @@ describe('Stories', () => {
     await fixture.whenStable();
     expect(element.querySelector('#stories-list app-empty-state .state')).not.toBeNull();
     expect(element.querySelector('app-error-state')).toBeNull();
+  });
+
+  it('shows the table with the caption when the page is loaded', async () => {
+    const { fixture, element } = setup('loaded', response);
+    await fixture.whenStable();
+    expect(element.querySelector('#stories-list app-story-table')).not.toBeNull();
+    expect(element.querySelector('caption')!.textContent!.trim()).toBe('Showing 1-1 of 45 stories');
+    expect(element.querySelector('.summary')!.textContent!.trim()).toBe(
+      'Showing 1-1 of 45 stories',
+    );
+  });
+
+  it('shows no table while the page loads', async () => {
+    const { fixture, element } = setup('loading');
+    await fixture.whenStable();
+    expect(element.querySelector('app-story-table')).toBeNull();
+    expect(element.querySelector('.summary')!.textContent!.trim()).toBe('');
   });
 });

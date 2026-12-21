@@ -5,6 +5,7 @@
     "loadingFeed": "Cargando tus noticias"
   },
   "table": {
+    "caption": "Mostrando {{from}}-{{to}} de {{total}} historias",
     "rank": "#",
     "openLink": "Se abre en una pestaña nueva",
     "story": "Historia y dominio",

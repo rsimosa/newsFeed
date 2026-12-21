@@ -10,40 +10,77 @@ import { translateSignal } from '@jsverse/transloco';
 import { LoadingScreen } from '../../shared/loading-screen/loading-screen';
 import { EmptyState } from './components/empty-state';
 import { ErrorState } from './components/error-state';
+import { StoryTable } from './components/story-table';
 import { StoryTableSkeleton } from './components/story-table-skeleton';
 import { StoriesStore } from './data/stories.store';
 
-/** The stories page: the heading, the list container, the skeleton, and the loading screen of the first load. */
+/** The stories page: the heading, the list container, the story table, the skeleton, and the loading screen of the first load. */
 @Component({
   selector: 'app-stories',
-  imports: [EmptyState, ErrorState, LoadingScreen, StoryTableSkeleton],
+  imports: [EmptyState, ErrorState, LoadingScreen, StoryTable, StoryTableSkeleton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (showLoadingScreen()) {
       <app-loading-screen animate.leave="screen-leave" />
     }
     <h1 class="visually-hidden">{{ pageTitle() }}</h1>
-    <div id="stories-list" tabindex="-1">
-      @if (showSkeleton()) {
-        <app-story-table-skeleton />
-      } @else if (showError()) {
-        <app-error-state />
-      } @else if (showEmpty()) {
-        <app-empty-state />
+    <p class="summary" aria-hidden="true">
+      @if (store.result()) {
+        {{ summary() }}
       }
+    </p>
+    <div class="card">
+      <div id="stories-list" tabindex="-1">
+        @if (showSkeleton()) {
+          <app-story-table-skeleton />
+        } @else if (showError()) {
+          <app-error-state />
+        } @else if (showEmpty()) {
+          <app-empty-state />
+        } @else {
+          @let current = store.result();
+          @if (current) {
+            <app-story-table
+              [stories]="current.items"
+              [firstRank]="firstRank()"
+              [caption]="summary()"
+            />
+          }
+        }
+      </div>
     </div>
   `,
   styles: `
     :host {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
       --row-height: 72px;
       --head-height: 41px;
     }
 
     @media (max-width: 899px) {
       :host {
+        gap: 16px;
         --row-height: 150px;
         --head-height: 0px;
       }
+    }
+
+    .summary {
+      margin: 0;
+      color: var(--color-on-surface-variant);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      min-height: 16px;
+    }
+
+    .card {
+      border: 1px solid var(--color-outline-variant);
+      border-radius: var(--radius-lg);
+      background: var(--color-surface-lowest);
+      overflow: clip;
     }
 
     #stories-list:focus {
@@ -65,4 +102,16 @@ export class Stories {
   protected readonly showError = computed(() => this.store.status() === 'error');
   protected readonly showEmpty = computed(() => this.store.isEmpty());
   protected readonly showLoadingScreen = computed(() => !this.hasLoaded());
+  protected readonly firstRank = computed(() => {
+    const result = this.store.result();
+    if (result === undefined) {
+      return 1;
+    }
+    return (result.page - 1) * result.pageSize + 1;
+  });
+  protected readonly summary = translateSignal('table.caption', {
+    from: this.firstRank,
+    to: computed(() => this.firstRank() + (this.store.result()?.items.length ?? 1) - 1),
+    total: computed(() => this.store.result()?.total ?? 0),
+  });
 }

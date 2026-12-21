@@ -5,6 +5,7 @@
     "loadingFeed": "Loading your news feed"
   },
   "table": {
+    "caption": "Showing {{from}}-{{to}} of {{total}} stories",
     "rank": "#",
     "openLink": "Opens in a new tab",
     "story": "Story & domain",
