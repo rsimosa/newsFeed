@@ -18,5 +18,15 @@
   },
   "page": {
     "title": "Curated Link Feed"
+  },
+  "error": {
+    "title": "Could not load stories.",
+    "unavailable": "Stories are not available right now.",
+    "rateLimited": "Too many requests.",
+    "moment": "Try again in a moment.",
+    "wait": "Try again in {{seconds}} seconds",
+    "waitOne": "Try again in 1 second",
+    "unknown": "Something went wrong. Check your connection and try again.",
+    "retry": "Retry"
   }
 }

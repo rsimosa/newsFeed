@@ -18,5 +18,15 @@
   },
   "page": {
     "title": "Feed de enlaces seleccionados"
+  },
+  "error": {
+    "title": "No se pudieron cargar las historias.",
+    "unavailable": "Las historias no están disponibles ahora.",
+    "rateLimited": "Demasiadas solicitudes.",
+    "moment": "Inténtalo de nuevo en un momento.",
+    "wait": "Inténtalo de nuevo en {{seconds}} segundos",
+    "waitOne": "Inténtalo de nuevo en 1 segundo",
+    "unknown": "Algo salió mal. Revisa tu conexión e inténtalo de nuevo.",
+    "retry": "Reintentar"
   }
 }
