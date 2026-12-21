@@ -63,7 +63,10 @@ describe('AuthorStore', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([{ path: 'authors/:id', component: Host }]),
+        provideRouter([
+          { path: 'authors/:id', component: Host },
+          { path: 'authors', component: Host },
+        ]),
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: RETRY_DELAY_MS, useValue: 0 },
@@ -126,6 +129,14 @@ describe('AuthorStore', () => {
     http.match(() => true);
   });
 
+  it('gives an empty id when the route has no id parameter', async () => {
+    const store = await start('/authors');
+    expect(store.id()).toBe('');
+    profileRequest('').flush(profile(''));
+    storiesRequest().flush(page('x'));
+    await settle();
+  });
+
   it('loads the profile and the first page', async () => {
     const store = await start();
     expect(store.status()).toBe('loading');
@@ -185,15 +196,15 @@ describe('AuthorStore', () => {
   });
 
   it('does not navigate when the text equals the search in the URL', async () => {
-    const store = await start('/authors/pg?search=rust');
+    const store = await start('/authors/pg?page=3&search=rust');
     profileRequest().flush(profile());
-    storiesRequest().flush(page('x'));
+    storiesRequest().flush(page('x', 3));
     await settle();
     vi.useFakeTimers();
     store.setSearch('rust');
     await vi.advanceTimersByTimeAsync(400);
     vi.useRealTimers();
-    expect(router.url).toBe('/authors/pg?search=rust');
+    expect(router.url).toBe('/authors/pg?page=3&search=rust');
   });
 
   it('loads a new profile and drops the rows when the id changes', async () => {
