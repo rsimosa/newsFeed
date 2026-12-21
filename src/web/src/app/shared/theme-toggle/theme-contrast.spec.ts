@@ -123,4 +123,9 @@ describe('theme contrast', () => {
       });
     }
   }
+
+  it('maps the Material text and outline tokens to the project colors', () => {
+    expect(styles).toContain('--mat-sys-on-surface-variant: var(--color-on-surface-variant);');
+    expect(styles).toContain('--mat-sys-outline: var(--color-outline);');
+  });
 });
