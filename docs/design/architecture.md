@@ -76,6 +76,20 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - `Program.cs` calls `AddAccessors` and registers `IFeedManager` as a scoped `FeedManager`.
 - `Api` references the manager interface, the manager service, `NewsFeed.Accessors`, `Common`, and `NewsFeed.Utilities`. It calls the manager only and never calls an accessor.
 
+### Response compression and static file cache
+
+- `UseResponseCompression` runs before the exception handler. Compression is on for HTTPS. The providers are Brotli (level `Fastest`), then gzip. The MIME types are the defaults plus `application/problem+json`. Static files keep their `Vary: Accept-Encoding` header.
+- `StaticAssetCache.Apply` sets `Cache-Control` on static files by file name:
+
+| File                                                                                         | `Cache-Control`                      |
+| -------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `index.html`                                                                                | `no-cache`                           |
+| `favicon.svg`                                                                               | `public, max-age=300`                |
+| A build file: a hash of 8 or more characters before the extension `js`, `css`, `woff`, `woff2`, `png`, `svg` or `ico` | `public, max-age=31536000, immutable` |
+| Any other file                                                                               | No header                            |
+
+- `UseStaticFiles` and `MapFallbackToFile` both use `StaticAssetCache.Apply`.
+
 ## Front end
 
 ### Libraries (checked 2026-12-16)
