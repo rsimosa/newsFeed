@@ -18,7 +18,7 @@ public sealed class SecurityHeadersTests : IDisposable
     public SecurityHeadersTests()
     {
         File.WriteAllText(Path.Combine(webRoot, "index.html"), "<html>page</html>");
-        factory = new RealApiFactory().WithWebHostBuilder(b => b.UseWebRoot(webRoot));
+        factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b => b.UseWebRoot(webRoot));
     }
 
     /// <summary>

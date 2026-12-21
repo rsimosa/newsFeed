@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using NewsFeed.Accessors;
 using NewsFeed.Managers;
@@ -7,7 +8,7 @@ namespace NewsFeed.Api.Tests;
 /// <summary>
 /// Tests that the app registers each layer in dependency injection.
 /// </summary>
-public class LayerRegistrationTests(RealApiFactory factory) : IClassFixture<RealApiFactory>
+public class LayerRegistrationTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
 {
     /// <summary>
     /// The app resolves the feed manager in a scope and the stories accessor from the root.
