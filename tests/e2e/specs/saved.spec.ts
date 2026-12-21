@@ -1,6 +1,8 @@
 import { expect, test } from '../fixtures.js';
 import { AppPage, PAGE_SIZE, SAVED_KEY } from '../app-page.js';
 
+const TOAST_CLOSES_BY_MS = 8000;
+
 async function savedIds(page: import('@playwright/test').Page): Promise<string[]> {
   const raw = await page.evaluate((key) => localStorage.getItem(key), SAVED_KEY);
   return (JSON.parse(raw ?? '[]') as { id: string }[]).map((story) => story.id);
@@ -119,4 +121,85 @@ test('The Saved view searches and sorts @e2e', async ({ page, fakeHn }) => {
   await expect(app.rows.first()).toContainText(stories[2].title);
   await app.search.fill('xyz');
   await expect(page.getByText('No stories match "xyz"')).toBeVisible();
+});
+
+test('A reader removes a saved story and gets a message @e2e', async ({ page }) => {
+  const app = new AppPage(page);
+  await openList(app);
+  await app.bookmark(0).click();
+  await app.bookmark(1).click();
+  await app.savedChip.click();
+  await expect(app.rows).toHaveCount(2);
+
+  await app.bookmark(0).click();
+
+  const toast = page.locator('app-toast-stack .toast.front');
+  await expect(app.rows).toHaveCount(1);
+  await expect(toast).toBeVisible();
+  await expect(toast).toContainText('Story removed');
+  await expect(toast.getByRole('button', { name: 'Close' })).toHaveCount(1);
+  expect(await savedIds(page)).toHaveLength(1);
+});
+
+test('A screen reader gets the save message @e2e', async ({ page }) => {
+  const app = new AppPage(page);
+  await openList(app);
+  const status = page.locator('app-toast-stack [aria-live="polite"]');
+
+  await app.bookmark(0).click();
+
+  await expect(status).toContainText('Story saved');
+  await expect(app.bookmark(0)).toBeFocused();
+});
+
+test('The toast closes by itself @e2e', async ({ page }) => {
+  const app = new AppPage(page);
+  await openList(app);
+  await app.bookmark(0).click();
+  const toast = page.locator('app-toast-stack .toast');
+  await expect(toast).toBeVisible();
+
+  await expect(toast).toBeHidden({ timeout: TOAST_CLOSES_BY_MS });
+});
+
+test('The Close button closes the toast at once @e2e', async ({ page }) => {
+  const app = new AppPage(page);
+  await openList(app);
+  await app.bookmark(0).click();
+  const toast = page.locator('app-toast-stack .toast');
+  await expect(toast).toBeVisible();
+
+  await toast.getByRole('button', { name: 'Close' }).click();
+
+  await expect(toast).toBeHidden();
+});
+
+test('The toast does not cover the header controls @e2e', async ({ page }) => {
+  const app = new AppPage(page);
+  await openList(app);
+  await app.bookmark(0).click();
+  await expect(page.locator('app-toast-stack .toast')).toBeVisible();
+
+  const before = await page.locator('html').getAttribute('data-theme');
+  await app.theme.click({ timeout: 2000 });
+
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', before ?? '');
+});
+
+test('The toasts stay while the reader points at them, and close after the pointer leaves @e2e', async ({
+  page,
+}) => {
+  const app = new AppPage(page);
+  await openList(app);
+  await app.bookmark(0).click();
+  await app.bookmark(0).click();
+  const toasts = page.locator('app-toast-stack .toast');
+  await expect(toasts).toHaveCount(2);
+
+  await page.locator('app-toast-stack .toast.front').hover();
+  await page.waitForTimeout(TOAST_CLOSES_BY_MS);
+  await expect(toasts).toHaveCount(2);
+
+  await page.mouse.move(5, 5);
+  await expect(toasts).toHaveCount(0, { timeout: TOAST_CLOSES_BY_MS * 2 });
 });
