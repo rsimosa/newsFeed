@@ -56,8 +56,19 @@ const TRENDING_ID = 'trending';
       display: flex;
       flex-wrap: wrap;
       align-items: center;
+      justify-content: space-between;
       gap: var(--space-3);
       min-width: 0;
+    }
+
+    .toggles {
+      margin-inline-start: auto;
+    }
+
+    @media (max-width: 899px) {
+      :host {
+        gap: var(--space-2);
+      }
     }
 
     @media (max-width: 599px) {
@@ -71,6 +82,19 @@ const TRENDING_ID = 'trending';
 
       .toggles {
         --segmented-label-display: none;
+      }
+    }
+
+    @media (max-width: 1599px) {
+      .feeds:lang(es) {
+        --segmented-label-display: none;
+        --segmented-short-display: inline;
+      }
+    }
+
+    @media (min-width: 900px) {
+      :host {
+        justify-content: flex-start;
       }
     }
   `,
