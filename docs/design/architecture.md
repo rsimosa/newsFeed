@@ -133,6 +133,14 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - The top 10 percent of the snapshot, rounded up, set the threshold rate. A story is trending when it has at least 10 points and a rate at or above the threshold. Equal rates are all trending. An empty snapshot has no trending story.
 - `GetPage` finds the ids on the whole snapshot. When `query.Trending` is true, it keeps only those stories, before the paging. It sets `IsTrending` on each story of the page. A story has the same flag on every page and every query.
 
+### Sort and link filter
+
+`StoriesRequest` has `Sort` (query parameter `sort`, type `StoriesSort`, default `Rank`) and `HasLink` (query parameter `hasLink`, default false). `StoriesMapper.ToQuery` copies `Sort` into `StoriesQuery.Sort` and `HasLink` into `StoriesQuery.OnlyWithLink`. A text that is not a value gives 400.
+
+- `FeedManager` rejects a number that `StoriesSort` does not define. The error names the field `sort`.
+- `StoriesQueryRules.Order` is a private static method of `Accessors/Stories`. `Rank` keeps the feed order. `Newest` and `Oldest` order by the story time. `Points` and `Comments` order from the largest number. A tie keeps the feed order, so the sort is stable and the rank of a story does not change.
+- `GetPage` runs the trending filter, then the link filter, then the sort, then the paging. When `query.OnlyWithLink` is true, the link filter keeps the stories that have a url.
+
 ## Data and cache
 
 ### The cache
