@@ -4,6 +4,7 @@ import { ApplicationRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RETRY_DELAY_MS } from '../../../core/http/api-config';
+import { fakeStorage } from '../../../testing/fake-storage';
 import { translocoTesting } from '../../../testing/transloco-testing';
 import { StoriesResponse } from '../data/stories.models';
 import { StoriesStore } from '../data/stories.store';
@@ -44,6 +45,7 @@ describe('ErrorState', () => {
   const text = (): string => element.querySelector('.state')?.textContent ?? '';
 
   beforeEach(() => {
+    vi.stubGlobal('sessionStorage', fakeStorage());
     TestBed.configureTestingModule({
       imports: [translocoTesting],
       providers: [

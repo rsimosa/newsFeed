@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ApplicationRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { fakeStorage } from '../../../testing/fake-storage';
 import { translocoTesting } from '../../../testing/transloco-testing';
 import { StoriesResponse } from '../data/stories.models';
 import { EmptyState } from './empty-state';
@@ -32,6 +33,7 @@ describe('EmptyState', () => {
   }
 
   beforeEach(() => {
+    vi.stubGlobal('sessionStorage', fakeStorage());
     TestBed.configureTestingModule({
       imports: [translocoTesting],
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],

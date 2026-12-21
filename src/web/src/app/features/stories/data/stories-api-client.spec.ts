@@ -2,8 +2,13 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { RETRY_DELAY_MS } from '../../../core/http/api-config';
+import { fakeStorage } from '../../../testing/fake-storage';
 import { StoriesApiClient } from './stories-api-client';
 import { DEFAULT_QUERY, StoriesResponse } from './stories.models';
+
+const PAGES_KEY = 'newsfeed.pages';
+const BASE = Date.parse('2026-06-01T12:00:00Z');
+const URL_PATH = '/api/v1/stories';
 
 const RESPONSE: StoriesResponse = {
   items: [],
@@ -15,11 +20,38 @@ const RESPONSE: StoriesResponse = {
   isStale: false,
 };
 
+function response(updatedAt: string, title = 'first'): StoriesResponse {
+  return {
+    items: [
+      {
+        id: '1',
+        rank: 1,
+        title,
+        url: null,
+        author: 'a',
+        time: '2026-06-01T11:00:00Z',
+        points: 1,
+        commentCount: 0,
+        discussionUrl: 'd',
+        text: null,
+        isTrending: false,
+      },
+    ],
+    total: 1,
+    page: 1,
+    pageSize: 10,
+    pageCount: 1,
+    updatedAt,
+    isStale: false,
+  };
+}
+
 describe('StoriesApiClient', () => {
   let api: StoriesApiClient;
   let http: HttpTestingController;
+  let storage: Storage;
 
-  beforeEach(() => {
+  function setup(): void {
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
@@ -29,9 +61,27 @@ describe('StoriesApiClient', () => {
     });
     api = TestBed.inject(StoriesApiClient);
     http = TestBed.inject(HttpTestingController);
+  }
+
+  function load(query = DEFAULT_QUERY): { title: string | undefined } {
+    const seen: { title: string | undefined } = { title: undefined };
+    api.stories(query).subscribe((value) => (seen.title = value.items[0]?.title));
+    return seen;
+  }
+
+  beforeEach(() => {
+    storage = fakeStorage();
+    vi.stubGlobal('sessionStorage', storage);
+    vi.useFakeTimers();
+    vi.setSystemTime(BASE);
+    setup();
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
 
   it('sends the page and the page size to /api/v1/stories', () => {
     let result: StoriesResponse | undefined;
@@ -54,5 +104,151 @@ describe('StoriesApiClient', () => {
     api.stories({ ...DEFAULT_QUERY, feed: 'Job' }).subscribe();
 
     http.expectOne('/api/v1/stories?page=1&pageSize=10&feed=Job').flush(RESPONSE);
+  });
+
+  it('serves the same query from the cache without a request', () => {
+    load();
+    http
+      .expectOne((r) => r.url.startsWith(`${URL_PATH}?`))
+      .flush(response(new Date(BASE).toISOString(), 'cached'));
+    const again = load();
+    http.expectNone((r) => r.url.startsWith(`${URL_PATH}?`));
+    expect(again.title).toBe('cached');
+  });
+
+  it('caches each query on its own', () => {
+    load();
+    http
+      .expectOne((r) => r.url.startsWith(`${URL_PATH}?`))
+      .flush(response(new Date(BASE).toISOString()));
+    load({ ...DEFAULT_QUERY, page: 2 });
+    http
+      .expectOne((r) => r.url.startsWith(`${URL_PATH}?`))
+      .flush(response(new Date(BASE).toISOString()));
+  });
+
+  it.each([
+    ['5 minutes after updatedAt', 30_000, new Date(BASE).toISOString(), 299_000, 301_000],
+    [
+      '5 minutes after updatedAt to the millisecond',
+      30_000,
+      new Date(BASE).toISOString(),
+      299_999,
+      300_000,
+    ],
+    ['5 seconds when updatedAt is old', 0, new Date(BASE - 600_000).toISOString(), 4_900, 5_100],
+    [
+      '5 minutes with a 7-digit fraction in updatedAt',
+      30_000,
+      '2026-06-01T12:00:00.1234567Z',
+      300_100,
+      300_200,
+    ],
+  ])('keeps a page for %s', (_name, firstOffset, updatedAt, cachedOffset, expiredOffset) => {
+    vi.setSystemTime(BASE + firstOffset);
+    load();
+    http.expectOne((r) => r.url.startsWith(`${URL_PATH}?`)).flush(response(updatedAt));
+    vi.setSystemTime(BASE + cachedOffset);
+    load();
+    http.expectNone((r) => r.url.startsWith(`${URL_PATH}?`));
+    vi.setSystemTime(BASE + expiredOffset);
+    load();
+    http
+      .expectOne((r) => r.url.startsWith(`${URL_PATH}?`))
+      .flush(response(new Date(BASE).toISOString()));
+  });
+
+  it('forgets every page on clear', () => {
+    load();
+    http
+      .expectOne((r) => r.url.startsWith(`${URL_PATH}?`))
+      .flush(response(new Date(BASE).toISOString()));
+    api.clear();
+    expect(JSON.parse(storage.getItem(PAGES_KEY)!)).toEqual([]);
+    load();
+    http
+      .expectOne((r) => r.url.startsWith(`${URL_PATH}?`))
+      .flush(response(new Date(BASE).toISOString()));
+  });
+
+  it('shares the pages with a new client through sessionStorage', () => {
+    load();
+    http
+      .expectOne((r) => r.url.startsWith(`${URL_PATH}?`))
+      .flush(response(new Date(BASE).toISOString(), 'stored'));
+    expect(storage.getItem(PAGES_KEY)).not.toBeNull();
+    TestBed.resetTestingModule();
+    setup();
+    const again = load();
+    http.expectNone((r) => r.url.startsWith(`${URL_PATH}?`));
+    expect(again.title).toBe('stored');
+  });
+
+  it('keeps serving the memory cache when sessionStorage is full', () => {
+    vi.spyOn(storage, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+    load();
+    http
+      .expectOne((r) => r.url.startsWith(`${URL_PATH}?`))
+      .flush(response(new Date(BASE).toISOString(), 'kept'));
+    const again = load();
+    http.expectNone((r) => r.url.startsWith(`${URL_PATH}?`));
+    expect(again.title).toBe('kept');
+  });
+
+  it('drops the oldest stored pages and tries once more when the write fails', () => {
+    const write = storage.setItem.bind(storage);
+    vi.spyOn(storage, 'setItem').mockImplementation((key, value) => {
+      if ((JSON.parse(value) as unknown[]).length > 2) {
+        throw new DOMException('full', 'QuotaExceededError');
+      }
+      write(key, value);
+    });
+    for (const page of [1, 2, 3, 4]) {
+      load({ ...DEFAULT_QUERY, page });
+      http
+        .expectOne((r) => r.url.startsWith(`${URL_PATH}?`) && r.url.includes(`page=${page}&`))
+        .flush(response(new Date(BASE).toISOString(), 'page ' + page));
+    }
+    const stored = JSON.parse(storage.getItem(PAGES_KEY)!) as [string, unknown][];
+    expect(stored.map(([key]) => /page=(\d)/.exec(key)![1])).toEqual(['3', '4']);
+    const first = load({ ...DEFAULT_QUERY, page: 1 });
+    http.expectNone((r) => r.url.startsWith(`${URL_PATH}?`));
+    expect(first.title).toBe('page 1');
+  });
+
+  it('ignores a broken value in sessionStorage', () => {
+    storage.setItem(PAGES_KEY, '{not json');
+    TestBed.resetTestingModule();
+    setup();
+    load();
+    http
+      .expectOne((r) => r.url.startsWith(`${URL_PATH}?`))
+      .flush(response(new Date(BASE).toISOString()));
+  });
+
+  it('drops a page that expired when a newer page is kept', () => {
+    load();
+    http
+      .expectOne((r) => r.url.startsWith(`${URL_PATH}?`))
+      .flush(response(new Date(BASE).toISOString()));
+    vi.setSystemTime(BASE + 300_000);
+    load({ ...DEFAULT_QUERY, page: 2 });
+    http
+      .expectOne((r) => r.url.startsWith(`${URL_PATH}?`))
+      .flush(response(new Date(BASE + 300_000).toISOString()));
+    const stored = JSON.parse(storage.getItem(PAGES_KEY)!) as [string, unknown][];
+    expect(stored).toHaveLength(1);
+  });
+
+  it('keeps at most 40 pages', () => {
+    for (let page = 1; page <= 45; page++) {
+      load({ ...DEFAULT_QUERY, page });
+      http
+        .expectOne((r) => r.url.startsWith(`${URL_PATH}?`))
+        .flush(response(new Date(BASE).toISOString()));
+    }
+    expect(JSON.parse(storage.getItem(PAGES_KEY)!)).toHaveLength(40);
   });
 });

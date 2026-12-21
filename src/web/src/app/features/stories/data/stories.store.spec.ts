@@ -8,6 +8,7 @@ import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RETRY_DELAY_MS } from '../../../core/http/api-config';
+import { fakeStorage } from '../../../testing/fake-storage';
 import { StoriesResponse } from './stories.models';
 import { StoriesStore } from './stories.store';
 
@@ -42,6 +43,7 @@ describe('StoriesStore', () => {
   let router: Router;
 
   beforeEach(() => {
+    vi.stubGlobal('sessionStorage', fakeStorage());
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', children: [] }]),

@@ -92,6 +92,7 @@ export class StoriesStore {
 
   /** Loads the stories again. A new answer clears the error. */
   retry(): void {
+    this.api.clear();
     this.resource.reload();
   }
 }
