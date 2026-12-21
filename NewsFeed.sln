@@ -101,6 +101,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "HttpClient", "HttpClient", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Utilities.HttpClient.Interface", "src\backend\Utilities\HttpClient\Interface\NewsFeed.Utilities.HttpClient.Interface.csproj", "{9EC7D1BB-D5D4-4BA4-9C49-AB263E2F16BF}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Utilities.HttpClient.Service", "src\backend\Utilities\HttpClient\Service\NewsFeed.Utilities.HttpClient.Service.csproj", "{C9094DB6-0911-49EC-8C60-96AD7A6FC619}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -339,6 +341,18 @@ Global
 		{9EC7D1BB-D5D4-4BA4-9C49-AB263E2F16BF}.Release|x64.Build.0 = Release|Any CPU
 		{9EC7D1BB-D5D4-4BA4-9C49-AB263E2F16BF}.Release|x86.ActiveCfg = Release|Any CPU
 		{9EC7D1BB-D5D4-4BA4-9C49-AB263E2F16BF}.Release|x86.Build.0 = Release|Any CPU
+		{C9094DB6-0911-49EC-8C60-96AD7A6FC619}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C9094DB6-0911-49EC-8C60-96AD7A6FC619}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C9094DB6-0911-49EC-8C60-96AD7A6FC619}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{C9094DB6-0911-49EC-8C60-96AD7A6FC619}.Debug|x64.Build.0 = Debug|Any CPU
+		{C9094DB6-0911-49EC-8C60-96AD7A6FC619}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{C9094DB6-0911-49EC-8C60-96AD7A6FC619}.Debug|x86.Build.0 = Debug|Any CPU
+		{C9094DB6-0911-49EC-8C60-96AD7A6FC619}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C9094DB6-0911-49EC-8C60-96AD7A6FC619}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C9094DB6-0911-49EC-8C60-96AD7A6FC619}.Release|x64.ActiveCfg = Release|Any CPU
+		{C9094DB6-0911-49EC-8C60-96AD7A6FC619}.Release|x64.Build.0 = Release|Any CPU
+		{C9094DB6-0911-49EC-8C60-96AD7A6FC619}.Release|x86.ActiveCfg = Release|Any CPU
+		{C9094DB6-0911-49EC-8C60-96AD7A6FC619}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -391,5 +405,6 @@ Global
 		{A84A0F7E-8E42-4DF3-BE65-8A003193EB42} = {BB8B5A95-BDE2-E8FF-1EE3-7D2C3641AE7F}
 		{0E7011C5-D762-91BF-66F6-C4C1DCB4D5B3} = {99E96A32-4413-F931-AF7F-EEC765155955}
 		{9EC7D1BB-D5D4-4BA4-9C49-AB263E2F16BF} = {0E7011C5-D762-91BF-66F6-C4C1DCB4D5B3}
+		{C9094DB6-0911-49EC-8C60-96AD7A6FC619} = {0E7011C5-D762-91BF-66F6-C4C1DCB4D5B3}
 	EndGlobalSection
 EndGlobal
