@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Http" />
     <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
   </ItemGroup>
 
@@ -14,6 +15,8 @@
     <ProjectReference Include="..\Log\Service\NewsFeed.Utilities.Log.Service.csproj" />
     <ProjectReference Include="..\Cache\Interface\NewsFeed.Utilities.Cache.Interface.csproj" />
     <ProjectReference Include="..\Cache\Service\NewsFeed.Utilities.Cache.Service.csproj" />
+    <ProjectReference Include="..\HttpClient\Interface\NewsFeed.Utilities.HttpClient.Interface.csproj" />
+    <ProjectReference Include="..\HttpClient\Service\NewsFeed.Utilities.HttpClient.Service.csproj" />
   </ItemGroup>
 
 </Project>
