@@ -89,12 +89,23 @@ public sealed partial class StoriesAccessor : IStoriesAccessor
 
     private static string ListPath(FeedKind feed)
     {
-        if (feed == FeedKind.Top)
+        switch (feed)
         {
-            return "topstories.json";
+            case FeedKind.Top:
+                return "topstories.json";
+            case FeedKind.New:
+                return "newstories.json";
+            case FeedKind.Best:
+                return "beststories.json";
+            case FeedKind.Ask:
+                return "askstories.json";
+            case FeedKind.Show:
+                return "showstories.json";
+            case FeedKind.Job:
+                return "jobstories.json";
+            default:
+                throw new ArgumentOutOfRangeException(nameof(feed), feed, "Hacker News has no such feed.");
         }
-
-        throw new ArgumentOutOfRangeException(nameof(feed), feed, "Hacker News has no such feed.");
     }
 
     private Task<HnItemResponse?> ReadItemAsync(long id, CancellationToken cancellationToken)

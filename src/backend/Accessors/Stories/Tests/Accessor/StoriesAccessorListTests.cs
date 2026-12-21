@@ -23,18 +23,26 @@ public class StoriesAccessorListTests
     }
 
     /// <summary>
-    /// The top feed goes to its own list path.
+    /// Each feed goes to its own list path.
     /// </summary>
+    /// <param name="feed">The feed.</param>
+    /// <param name="path">The expected path.</param>
     /// <returns>A task that ends when the test ends.</returns>
-    [Fact]
-    public async Task TopFeedGoesToItsListPath()
+    [Theory]
+    [InlineData(FeedKind.Top, "/v0/topstories.json")]
+    [InlineData(FeedKind.New, "/v0/newstories.json")]
+    [InlineData(FeedKind.Best, "/v0/beststories.json")]
+    [InlineData(FeedKind.Ask, "/v0/askstories.json")]
+    [InlineData(FeedKind.Show, "/v0/showstories.json")]
+    [InlineData(FeedKind.Job, "/v0/jobstories.json")]
+    public async Task EachFeedGoesToItsOwnListPath(FeedKind feed, string path)
     {
         var handler = FakeHttpMessageHandler.Feed("[]");
 
-        await AccessorHost.LoadAsync(handler);
+        await AccessorHost.LoadAsync(handler, feed: feed);
 
         var request = handler.Requests[0];
-        Assert.EndsWith("/v0/topstories.json", request.RequestUri?.AbsolutePath, StringComparison.Ordinal);
+        Assert.EndsWith(path, request.RequestUri?.AbsolutePath, StringComparison.Ordinal);
     }
 
     /// <summary>
