@@ -129,18 +129,50 @@ public class JsonHttpClientEdgeTests
     }
 
     /// <summary>
+    /// A body that stalls after the headers fails with the unavailable error, and a later call still works.
+    /// </summary>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Fact]
+    public async Task StalledBodyFailsAndDoesNotBlockALaterCall()
+    {
+        var stall = true;
+        var handler = new FakeHttpMessageHandler((_, _) =>
+        {
+            if (stall)
+            {
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StalledContent() });
+            }
+
+            return Task.FromResult(FakeHttpMessageHandler.Reply(HttpStatusCode.OK, ListBody));
+        });
+        var logs = new ListLoggerProvider();
+        var client = TestClients.Create(handler, resilience => resilience.TotalRequestTimeout.Timeout = TimeSpan.FromMilliseconds(300), logs);
+
+        var error = await Assert.ThrowsAsync<NewsFeedException>(() => client.GetAsync<long[]>(new HttpGetRequest
+        {
+            Path = ListPath,
+            MaxBytes = ListLimit,
+        }));
+        Assert.Equal("The answer did not arrive in time.", error.Message);
+        Assert.Contains("Warning: The answer body did not arrive within 0.3 seconds.", logs.Messages);
+        stall = false;
+        var ids = await client.GetAsync<long[]>(new HttpGetRequest
+        {
+            Path = ListPath,
+            MaxBytes = ListLimit,
+        });
+
+        Assert.Equal(7, ids?.Length);
+    }
+
+    /// <summary>
     /// A canceled call is not hidden.
     /// </summary>
     /// <returns>A task that ends when the test ends.</returns>
     [Fact]
     public async Task CanceledCallThrows()
     {
-        var handler = new FakeHttpMessageHandler((_, token) =>
-        {
-            token.ThrowIfCancellationRequested();
-            return Task.FromResult(FakeHttpMessageHandler.Reply(HttpStatusCode.OK, ListBody));
-        });
-        var client = TestClients.Create(handler);
+        var client = TestClients.Create(FakeHttpMessageHandler.Json(ListBody));
         using var source = new CancellationTokenSource();
         await source.CancelAsync();
 
@@ -157,6 +189,25 @@ public class JsonHttpClientEdgeTests
         protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context)
         {
             throw new IOException("The connection closed.");
+        }
+
+        protected override bool TryComputeLength(out long length)
+        {
+            length = 0;
+            return false;
+        }
+    }
+
+    private sealed class StalledContent : HttpContent
+    {
+        protected override async Task SerializeToStreamAsync(Stream stream, TransportContext? context)
+        {
+            await Task.Delay(Timeout.Infinite);
+        }
+
+        protected override async Task SerializeToStreamAsync(Stream stream, TransportContext? context, CancellationToken cancellationToken)
+        {
+            await Task.Delay(Timeout.Infinite, cancellationToken);
         }
 
         protected override bool TryComputeLength(out long length)
