@@ -282,6 +282,14 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - `error` is the `ApiError` that `toApiError` gives, or `undefined`. `retry()` loads again and clears the error.
 - Components read state from the store and never call the API client.
 
+### Saved store
+
+- `SavedStore` (`features/stories/data`) is provided in root. It keeps the saved stories in localStorage under the key `SAVED_KEY` (`newsfeed.saved`). It uses `readStored` and `writeStored`, so a blocked storage keeps the list for the visit only.
+- It exposes the read-only signals `stories` (the newest save first) and `count`, and the methods `toggle(story)`, `isSaved(id)`, and `remove(id)`. `toggle` returns true when the story is saved now. Each change writes the whole list as JSON.
+- The stored value is untrusted input. A value that is not valid JSON or not an array gives an empty list. The store keeps an entry only when each field of `StoryItem` has the right type, and drops the other entries.
+- `arrangeSaved` (`saved-list.ts`) filters the saved stories by search text (title or address), Trending (the value at the time of saving), and hasLink. It sorts by rank (the order of saving), points, comments, or newest, and numbers the ranks from 1.
+- `savedPageCount` is at least 1. `savedPage` cuts one page of `PAGE_SIZE` stories.
+
 ### Human check
 
 - `HumanCheck` (`core/human-check`) sends `GET /api/v1/session` once and keeps the answer. A later call does not ask again. A failed call is not kept, so the next call asks again.
