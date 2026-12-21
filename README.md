@@ -22,7 +22,7 @@ The end-to-end tests also need Chromium for Playwright (install step 5). No data
    ```
 3. Turn on the git hooks:
    ```
-   scripts/setup.sh
+   git config core.hooksPath .githooks
    ```
 4. Install the front-end packages:
    ```
@@ -46,8 +46,6 @@ The human check is off by default. To turn it on, set `Session__Required=true` b
 
 ## Scripts
 
-The scripts work on macOS, Linux and Windows.
-
 | Task | In `backend` | In `webapp` |
 |---|---|---|
 | Start | `pnpm start` | `pnpm start` |
@@ -58,7 +56,6 @@ The scripts work on macOS, Linux and Windows.
 | Coverage | `pnpm test:coverage` | `pnpm test:coverage` |
 | Mutation | `pnpm mutation` | `pnpm mutation` |
 | Format check | `pnpm format:check` | `pnpm format:check` |
-| Install everything | none | `pnpm install:all` |
 
 Other tests:
 
@@ -66,7 +63,7 @@ Other tests:
 - Fake Hacker News server: `pnpm test` in `webapp/tests/fake-hn`.
 - Snapshots: `pnpm test` in `webapp/tests/snapshots`. `pnpm snapshots` in `webapp` makes the pictures.
 - `pnpm test:e2e` builds the web app when a source file is newer than the build.
-- The pre-push hook runs the back-end unit tests and the front-end unit tests.
+- The pre-push hook runs the back-end and front-end unit tests, and the mutation tests on the changed files.
 
 ## Mutation
 
@@ -79,7 +76,7 @@ Other tests:
 - `backend`: the C# .NET API, its tests, and the .NET settings and tools.
 - `webapp`: the Angular app, its end-to-end tests, the fake Hacker News server, and the snapshot tool.
 - `docs`: the design documents and the decision records.
-- `scripts`: the start script, the coverage report and the hook setup.
+- `scripts`: the start script and the coverage report.
 - `start.command`, `start.cmd`: open one of them to start the app.
 - `.github`: the CI workflows and the Dependabot settings.
 - `.githooks`: the pre-commit and pre-push hooks.

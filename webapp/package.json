@@ -12,7 +12,6 @@
     "build": "ng build && node scripts/preload-fonts.mjs",
     "mutation": "node scripts/mutation.mjs",
     "snapshots": "pnpm --dir tests/snapshots snapshots",
-    "install:all": "pnpm install && pnpm --dir tests/e2e install && pnpm --dir tests/e2e exec playwright install chromium && pnpm --dir tests/snapshots install",
     "tokens": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/generate-tokens.ts && prettier --write src/theme-tokens.scss",
     "logo-heat": "node scripts/generate-logo-heat.mjs"
   },
