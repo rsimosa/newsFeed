@@ -84,6 +84,8 @@
     "retry": "Reintentar"
   },
   "empty": {
+    "search": "Ninguna historia coincide con \"{{search}}\"",
+    "clearSearch": "Borrar búsqueda",
     "noLink": "No hay historias con enlace.",
     "showAll": "Mostrar todas las historias",
     "none": "Aún no hay historias.",

@@ -84,6 +84,8 @@
     "retry": "Retry"
   },
   "empty": {
+    "search": "No stories match \"{{search}}\"",
+    "clearSearch": "Clear search",
     "noLink": "No stories with a link.",
     "showAll": "Show all stories",
     "none": "No stories yet.",

@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { translateSignal } from '@jsverse/transloco';
@@ -6,11 +7,14 @@ import { phosphorMagnifyingGlassMinus } from '@ng-icons/phosphor-icons/regular';
 import { SavedStore } from '../data/saved.store';
 import { StoriesStore } from '../data/stories.store';
 
+const SEARCH_INPUT_ID = 'search-input';
+
 /**
- * Tells the reader that a loaded page has no stories. With the link filter on, it offers Show
- * all stories. The live region is always in the page, so the text is announced once when it
- * appears. With the saved stories as the list, it says that nothing is saved, or that no saved
- * story matches the filters.
+ * Tells the reader that a loaded page has no stories. With search text, it names the text and
+ * offers Clear search. With only the link filter on, it offers Show all stories. The live
+ * region is always in the page, so the text is announced once when it appears. With the saved
+ * stories as the list, it says that nothing is saved, or that no saved story matches the
+ * filters.
  */
 @Component({
   selector: 'app-empty-state',
@@ -27,6 +31,11 @@ import { StoriesStore } from '../data/stories.store';
           /></span>
           @if (savedEmpty()) {
             <p class="state-message">{{ savedMessage() }}</p>
+          } @else if (search() !== '') {
+            <p class="state-message">{{ searchMessage() }}</p>
+            <button matButton="outlined" type="button" (click)="onClearSearch()">
+              {{ clearSearch() }}
+            </button>
           } @else if (hasLink()) {
             <p class="state-message">{{ noLinkMessage() }}</p>
             <button matButton="outlined" type="button" (click)="onShowAll()">
@@ -43,12 +52,16 @@ import { StoriesStore } from '../data/stories.store';
 export class EmptyState {
   private readonly store = inject(StoriesStore);
   private readonly saved = inject(SavedStore);
+  private readonly document = inject(DOCUMENT);
 
   /** True when the saved stories are the list, so an empty list has its own text. */
   readonly savedEmpty = input(false);
 
   protected readonly show = computed(() => this.savedEmpty() || this.store.isEmpty());
+  protected readonly search = computed(() => this.store.query().search);
   protected readonly hasLink = computed(() => this.store.query().hasLink);
+  protected readonly searchMessage = translateSignal('empty.search', { search: this.search });
+  protected readonly clearSearch = translateSignal('empty.clearSearch');
   protected readonly noLinkMessage = translateSignal('empty.noLink');
   protected readonly showAll = translateSignal('empty.showAll');
   private readonly nothingSavedMessage = translateSignal('empty.saved');
@@ -60,6 +73,12 @@ export class EmptyState {
     return this.savedFilteredMessage();
   });
   protected readonly noneMessage = translateSignal('empty.none');
+
+  /** Empties the search text and puts the focus back in the search input. */
+  protected onClearSearch(): void {
+    this.store.setSearch('');
+    this.document.getElementById(SEARCH_INPUT_ID)?.focus();
+  }
 
   /** Turns the link filter off. */
   protected onShowAll(): void {

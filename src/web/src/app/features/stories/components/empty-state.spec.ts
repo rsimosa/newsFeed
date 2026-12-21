@@ -4,6 +4,7 @@ import { ApplicationRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { SavedStore } from '../data/saved.store';
+import { StoriesStore } from '../data/stories.store';
 import { fakeStorage } from '../../../testing/fake-storage';
 import { translocoTesting } from '../../../testing/transloco-testing';
 import { StoriesResponse } from '../data/stories.models';
@@ -46,10 +47,14 @@ describe('EmptyState', () => {
       ],
     });
     http = TestBed.inject(HttpTestingController);
+    const input = document.createElement('input');
+    input.id = 'search-input';
+    document.body.append(input);
   });
 
   afterEach(() => {
     http.verify();
+    document.getElementById('search-input')?.remove();
   });
 
   it('shows nothing while the page has stories', async () => {
@@ -106,6 +111,19 @@ describe('EmptyState', () => {
     await open(NO_STORIES);
     expect(element.querySelector('.state')?.textContent).toContain('No stories yet.');
     expect(element.querySelector('button')).toBeNull();
+  });
+
+  it('names the search text and clears the search with the focus back in the input', async () => {
+    await open(NO_STORIES, '/?search=zzzzqq');
+    expect(element.querySelector('.state')?.textContent).toContain('No stories match "zzzzqq"');
+    const button = element.querySelector('button')!;
+    expect(button.textContent?.trim()).toBe('Clear search');
+    const store = TestBed.inject(StoriesStore);
+    expect(store.searchText()).toBe('zzzzqq');
+    button.focus();
+    button.click();
+    expect(store.searchText()).toBe('');
+    expect(document.activeElement).toBe(document.getElementById('search-input'));
   });
 
   it('offers Show all stories when the link filter is on', async () => {
