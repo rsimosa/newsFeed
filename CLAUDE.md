@@ -3,6 +3,8 @@
 Web app that shows the newest Hacker News stories, with search and paging. Angular front end, C# .NET Core API.
 
 ## Read first
+- `docs/design/PROJECT.md`: the last locked ADR, the topic in ideation, and what comes next.
+- `docs/design/architecture.md`: the projects, folders, data types, rules, and call-chain diagrams. It binds every code change.
 - `docs/adr/`: the decisions and the reasons for them.
 
 ## Conventions
