@@ -7,7 +7,16 @@ const FIRST_ID = 43_000_000;
 const DEFAULT_COUNT = 45;
 const NO_URL_EVERY = 7;
 const TEXT_EVERY = 5;
-const TOP_PATH = '/v0/topstories.json';
+const BEST_COUNT = 20;
+const JOB_COUNT = 6;
+const JOB_FIRST_ID = 46_000_000;
+const STEP_JOB_SECONDS = 1200;
+const LIST_PATHS = {
+  '/v0/topstories.json': 'top',
+  '/v0/newstories.json': 'new',
+  '/v0/beststories.json': 'best',
+  '/v0/jobstories.json': 'job',
+};
 const LEADS = [
   'Show HN',
   'Ask HN',
@@ -64,8 +73,36 @@ export function buildStories(seed = 1, count = DEFAULT_COUNT) {
   return stories;
 }
 
+/**
+ * Builds the seeded job posts. Each one has a link.
+ * @param {number} seed A whole number that shifts the ids.
+ * @returns {object[]} Items shaped like the Hacker News API.
+ */
+export function buildJobs(seed = 1) {
+  return Array.from({ length: JOB_COUNT }, (_, index) => {
+    const id = JOB_FIRST_ID + seed * 1000 - index;
+    return {
+      id,
+      type: 'job',
+      by: AUTHORS[(index + seed) % AUTHORS.length],
+      time: BASE_TIME + seed * 100 - index * STEP_JOB_SECONDS,
+      title: `Company ${index + 1} is hiring an engineer`,
+      url: `https://jobs.example.net/${id}`,
+      score: 1,
+    };
+  });
+}
+
 function byScoreDescending(stories) {
   return [...stories].sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+}
+
+function byCommentsDescending(stories) {
+  return [...stories].sort((a, b) => (b.descendants ?? 0) - (a.descendants ?? 0));
+}
+
+function byTimeDescending(stories) {
+  return [...stories].sort((a, b) => b.time - a.time);
 }
 
 function readBody(request) {
@@ -88,12 +125,14 @@ function sleep(ms) {
  */
 export function createFakeHn({ seed = 1, count = DEFAULT_COUNT } = {}) {
   let stories = buildStories(seed, count);
+  let jobs = buildJobs(seed);
   let delayMs = 0;
   let failStatus = null;
   let counters = {};
 
   function reset() {
     stories = buildStories(seed, count);
+    jobs = buildJobs(seed);
     delayMs = 0;
     failStatus = null;
     counters = {};
@@ -109,8 +148,21 @@ export function createFakeHn({ seed = 1, count = DEFAULT_COUNT } = {}) {
     response.end(body);
   }
 
+  function listFor(feed) {
+    if (feed === 'top') {
+      return byScoreDescending(stories);
+    }
+    if (feed === 'new') {
+      return byTimeDescending(stories);
+    }
+    if (feed === 'best') {
+      return byCommentsDescending(stories).slice(0, BEST_COUNT);
+    }
+    return jobs;
+  }
+
   function findItem(id) {
-    return stories.find((item) => item.id === id);
+    return [...stories, ...jobs].find((item) => item.id === id);
   }
 
   async function handleApi(request, response, path) {
@@ -122,8 +174,9 @@ export function createFakeHn({ seed = 1, count = DEFAULT_COUNT } = {}) {
       send(response, failStatus, JSON.stringify({ error: 'fake failure' }));
       return;
     }
-    if (path === TOP_PATH) {
-      send(response, 200, JSON.stringify(byScoreDescending(stories).map((story) => story.id)));
+    const feed = LIST_PATHS[path];
+    if (feed !== undefined) {
+      send(response, 200, JSON.stringify(listFor(feed).map((story) => story.id)));
       return;
     }
     const match = /^\/v0\/item\/(\d+)\.json$/.exec(path);

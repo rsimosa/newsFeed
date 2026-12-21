@@ -1,6 +1,6 @@
 import { test, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildStories, createFakeHn } from './server.mjs';
+import { buildJobs, buildStories, createFakeHn } from './server.mjs';
 
 const server = createFakeHn({ seed: 1, count: 45 });
 let base;
@@ -42,6 +42,36 @@ test('the top list has every story and the items resolve', async () => {
   for (const id of listed) {
     assert.equal((await item(id)).id, id);
   }
+});
+
+test('buildJobs is deterministic and builds six job items with a link', () => {
+  assert.deepEqual(buildJobs(2), buildJobs(2));
+  const jobs = buildJobs(1);
+  assert.equal(jobs.length, 6);
+  assert.ok(jobs.every((job) => job.type === 'job' && job.url !== undefined));
+});
+
+test('the new, best and job lists have their sizes and items that resolve', async () => {
+  const sizes = { newstories: 45, beststories: 20, jobstories: 6 };
+  for (const [list, size] of Object.entries(sizes)) {
+    const listed = await ids(list);
+    assert.equal(listed.length, size, list);
+    assert.equal(new Set(listed).size, size, list);
+    for (const id of listed) {
+      assert.equal((await item(id)).id, id, list);
+    }
+  }
+});
+
+test('the new list is ordered by time and the best list is a subset of the top list', async () => {
+  const fresh = await Promise.all((await ids('newstories')).map(item));
+  const times = fresh.map((story) => story.time);
+  assert.deepEqual(
+    times,
+    [...times].sort((a, b) => b - a),
+  );
+  const topIds = new Set(await ids('topstories'));
+  assert.ok((await ids('beststories')).every((id) => topIds.has(id)));
 });
 
 test('the top list is ordered by score', async () => {

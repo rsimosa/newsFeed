@@ -4,12 +4,36 @@ import { watchCsp } from './csp.js';
 const fakePort = Number(process.env.FAKE_HN_PORT ?? 4310);
 const fakeBase = `http://127.0.0.1:${fakePort}`;
 
-/** A client for the control endpoints of the fake Hacker News server. */
+/** One story of the fake server, shaped like the Hacker News API. */
+export interface FakeItem {
+  id: number;
+  type: string;
+  title: string;
+  url?: string;
+  by: string;
+  time: number;
+  score: number;
+}
+
+/** The upstream lists of the fake server. */
+export type FakeList = 'top' | 'new' | 'best' | 'job';
+
+/** A client for the control endpoints and the data of the fake Hacker News server. */
 export class FakeHn {
   /** Restores the seeded stories, clears the delay and the failure, and zeroes the counters. */
   async reset(): Promise<void> {
     const response = await fetch(`${fakeBase}/__control/reset`, { method: 'POST' });
     expect(response.ok, 'the fake server resets').toBe(true);
+  }
+
+  /** Reads the items of one upstream list, in list order. */
+  async stories(list: FakeList = 'top'): Promise<FakeItem[]> {
+    const ids = (await (await fetch(`${fakeBase}/v0/${list}stories.json`)).json()) as number[];
+    return Promise.all(
+      ids.map(
+        async (id) => (await (await fetch(`${fakeBase}/v0/item/${id}.json`)).json()) as FakeItem,
+      ),
+    );
   }
 
   /** Makes every answer wait the given number of milliseconds. Zero clears it. */
