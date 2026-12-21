@@ -1,0 +1,91 @@
+name: Deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+      AZURE_LOCATION: ${{ vars.AZURE_LOCATION }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: src/web/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Make the resource group
+        run: az group create --name "$AZURE_RESOURCE_GROUP" --location "$AZURE_LOCATION" --output none
+
+      - name: Deploy the infrastructure
+        id: infra
+        run: |
+          az bicep lint --file deploy/main.bicep
+          outputs="$(az deployment group create --resource-group "$AZURE_RESOURCE_GROUP" --parameters deploy/main.bicepparam --query properties.outputs --output json)"
+          echo "url=$(jq -r .url.value <<<"$outputs")" >> "$GITHUB_OUTPUT"
+          echo "site=$(jq -r .siteName.value <<<"$outputs")" >> "$GITHUB_OUTPUT"
+
+      - name: Build the web app
+        working-directory: src/web
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+
+      - name: Publish the API with the web app inside
+        run: |
+          dotnet publish src/backend/Api -c Release -o publish
+          mkdir -p publish/wwwroot
+          cp -R src/web/dist/*/browser/. publish/wwwroot/
+          (cd publish && zip -qr ../app.zip .)
+
+      - name: Deploy the app
+        env:
+          SITE: ${{ steps.infra.outputs.site }}
+        run: az webapp deploy --resource-group "$AZURE_RESOURCE_GROUP" --name "$SITE" --src-path app.zip --type zip
+
+      - name: Wait for the health check
+        env:
+          URL: ${{ steps.infra.outputs.url }}
+        run: |
+          for _ in 1 2 3 4 5 6 7 8; do
+            if curl -fsS "$URL/health" > /dev/null; then
+              echo "Healthy: $URL"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "Health check failed: $URL" >&2
+          exit 1
+
+      - name: Install the smoke test
+        working-directory: tests/e2e
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+
+      - name: Run the smoke test
+        working-directory: tests/e2e
+        env:
+          E2E_BASE_URL: ${{ steps.infra.outputs.url }}
+        run: pnpm exec playwright test --project=smoke
