@@ -55,6 +55,8 @@ function setup(status: StoriesStatus, result?: StoriesResponse) {
     isStale: signal(result?.isStale ?? false),
     paused: signal(false),
     setFeed: vi.fn(),
+    searchText: signal(''),
+    setSearch: vi.fn(),
   } satisfies Partial<StoriesStore>;
   TestBed.configureTestingModule({
     imports: [translocoTesting],
@@ -170,6 +172,17 @@ describe('Stories', () => {
     store.isEmpty.set(true);
     await fixture.whenStable();
     expect(element.querySelector('app-pager')).toBeNull();
+  });
+
+  it('shows the search text and sends a change to the store', async () => {
+    const { fixture, store, element } = setup('loaded', response);
+    store.searchText.set('rust');
+    await fixture.whenStable();
+    const input = element.querySelector<HTMLInputElement>('app-search-field input#search-input')!;
+    expect(input.value).toBe('rust');
+    input.value = 'go';
+    input.dispatchEvent(new Event('input'));
+    expect(store.setSearch).toHaveBeenCalledWith('go');
   });
 
   it('goes to the page on a page change', async () => {

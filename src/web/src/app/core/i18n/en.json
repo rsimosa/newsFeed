@@ -73,6 +73,11 @@
     "jobs": "Jobs",
     "saved": "Saved"
   },
+  "search": {
+    "label": "Search",
+    "placeholder": "Filter by title or domain...",
+    "clear": "Clear search"
+  },
   "error": {
     "title": "Could not load stories.",
     "unavailable": "Stories are not available right now.",

@@ -11,6 +11,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { phosphorWarningCircle } from '@ng-icons/phosphor-icons/regular';
 import { LoadingScreen } from '../../shared/loading-screen/loading-screen';
 import { Pager } from '../../shared/pager/pager';
+import { SearchField } from '../../shared/search-field/search-field';
 import { EmptyState } from './components/empty-state';
 import { ErrorState } from './components/error-state';
 import { FeedChips } from './components/feed-chips';
@@ -19,6 +20,7 @@ import { StoryTable } from './components/story-table';
 import { StoryTableSkeleton } from './components/story-table-skeleton';
 import { StoryListing } from './data/saved-list';
 import { SavedView } from './data/saved-view';
+import { SEARCH_MAX_LENGTH } from './data/stories-query';
 import { StoriesStore } from './data/stories.store';
 import { UpdatedTime } from './data/updated-time';
 
@@ -37,6 +39,7 @@ type View = 'Feed' | 'Saved';
     LoadingScreen,
     NgIcon,
     Pager,
+    SearchField,
     SortSelect,
     StoryTable,
     StoryTableSkeleton,
@@ -61,7 +64,19 @@ type View = 'Feed' | 'Saved';
     </p>
     <div class="toolbar">
       <app-feed-chips [showSaved]="isSaved()" (showSavedChange)="setSaved($event)" />
-      <app-sort-select class="sort" [busy]="store.refreshing()" />
+      <div class="tools">
+        <app-search-field
+          class="search"
+          inputId="search-input"
+          [value]="store.searchText()"
+          [label]="searchLabel()"
+          [placeholder]="searchPlaceholder()"
+          [clearLabel]="searchClear()"
+          [maxLength]="searchMaxLength"
+          (valueChange)="store.setSearch($event)"
+        />
+        <app-sort-select class="sort" [busy]="store.refreshing()" />
+      </div>
     </div>
     <div class="card">
       <div id="stories-list" tabindex="-1">
@@ -146,9 +161,19 @@ type View = 'Feed' | 'Saved';
       gap: var(--space-4);
     }
 
+    .tools {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin-inline-start: auto;
+    }
+
+    .search {
+      width: 288px;
+    }
+
     .sort {
       flex: none;
-      margin-inline-start: auto;
     }
 
     .card {
@@ -178,6 +203,10 @@ export class Stories {
   protected readonly isSaved = computed(() => this.view() === 'Saved');
   protected readonly pageTitle = translateSignal('page.title');
   protected readonly stale = translateSignal('header.stale', { time: this.updatedTime.time });
+  protected readonly searchMaxLength = SEARCH_MAX_LENGTH;
+  protected readonly searchLabel = translateSignal('search.label');
+  protected readonly searchPlaceholder = translateSignal('search.placeholder');
+  protected readonly searchClear = translateSignal('search.clear');
   private readonly hasLoaded = signal(false);
   private readonly watchFirstLoad = effect(() => {
     if (this.store.status() !== 'loading') {

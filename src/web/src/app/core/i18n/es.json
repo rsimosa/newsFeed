@@ -73,6 +73,11 @@
     "jobs": "Empleos",
     "saved": "Guardados"
   },
+  "search": {
+    "label": "Buscar",
+    "placeholder": "Filtrar por título o dominio...",
+    "clear": "Borrar búsqueda"
+  },
   "error": {
     "title": "No se pudieron cargar las historias.",
     "unavailable": "Las historias no están disponibles ahora.",
