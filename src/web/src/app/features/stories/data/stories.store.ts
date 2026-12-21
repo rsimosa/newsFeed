@@ -49,6 +49,12 @@ export class StoriesStore {
     },
   });
 
+  /** The time of the snapshot of the last page that loaded, or undefined before the first load. */
+  readonly updatedAt = computed<string | undefined>(() => this.result()?.updatedAt);
+
+  /** Whether the last page that loaded comes from the last good snapshot, because Hacker News did not answer. */
+  readonly isStale = computed<boolean>(() => this.result()?.isStale ?? false);
+
   /** Whether the request is loading (no page yet), loaded (a page exists), or failed. */
   readonly status = computed<StoriesStatus>(() => {
     if (this.resource.status() === 'error') {
