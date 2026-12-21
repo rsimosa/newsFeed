@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Net.Http.Headers;
 using NewsFeed.Api.Contracts;
 using NewsFeed.Managers;
 
@@ -15,6 +16,8 @@ namespace NewsFeed.Api.Controllers;
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable, "application/problem+json")]
 public sealed class StoriesController(IFeedManager stories) : ControllerBase
 {
+    private const string CacheControlValue = "private, max-age=30";
+
     /// <summary>
     /// Gets one page of the stories of a Hacker News feed.
     /// </summary>
@@ -23,15 +26,24 @@ public sealed class StoriesController(IFeedManager stories) : ControllerBase
     /// <returns>The page.</returns>
     [HttpGet("")]
     [ProducesResponseType<StoriesResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status304NotModified)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     public async Task<ActionResult<StoriesResponse>> GetStoriesAsync([FromQuery] StoriesRequest request, CancellationToken cancellationToken)
     {
-        var result = await stories.GetStoriesAsync(new GetStoriesCriteria
+        var page = (await stories.GetStoriesAsync(new GetStoriesCriteria
         {
             Query = StoriesMapper.ToQuery(request),
             Cancellation = cancellationToken,
-        });
-        return Ok(StoriesMapper.ToResponse(result.Page));
+        })).Page;
+        SetCacheHeaders();
+        var tag = EntityTags.ForPage(page, Request.QueryString.Value);
+        Response.Headers.ETag = tag.ToString();
+        if (EntityTags.Matches(Request.GetTypedHeaders().IfNoneMatch, tag))
+        {
+            return StatusCode(StatusCodes.Status304NotModified);
+        }
+
+        return Ok(StoriesMapper.ToResponse(page));
     }
 
     /// <summary>
@@ -50,6 +62,13 @@ public sealed class StoriesController(IFeedManager stories) : ControllerBase
             StoryId = id,
             Cancellation = cancellationToken,
         });
+        SetCacheHeaders();
         return Ok(StoriesMapper.ToCommentsResponse(result));
+    }
+
+    private void SetCacheHeaders()
+    {
+        Response.Headers.CacheControl = CacheControlValue;
+        Response.Headers.Vary = HeaderNames.AcceptEncoding;
     }
 }
