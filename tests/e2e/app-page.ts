@@ -38,6 +38,7 @@ export class AppPage {
   readonly goTo: Locator;
   readonly go: Locator;
   readonly language: Locator;
+  readonly chips: Locator;
   readonly retry: Locator;
   readonly skeletons: Locator;
   readonly theme: Locator;
@@ -55,6 +56,7 @@ export class AppPage {
     this.goTo = this.pager.getByRole('spinbutton', { name: 'Go to page' });
     this.go = this.pager.getByRole('button', { name: 'Go', exact: true });
     this.language = page.getByRole('combobox', { name: 'Language' });
+    this.chips = page.getByRole('radiogroup', { name: 'Filter stories' });
     this.retry = page.getByRole('button', { name: 'Retry' });
     this.theme = page.getByRole('button', { name: 'Dark theme' });
     this.skeletons = page.locator('app-story-table-skeleton');
@@ -63,6 +65,11 @@ export class AppPage {
   /** Finds the button of a numbered page. */
   pageButton(page: number): Locator {
     return this.pager.getByRole('button', { name: `Page ${page}`, exact: true });
+  }
+
+  /** Finds a feed chip by its visible name. */
+  chip(name: string): Locator {
+    return this.chips.getByRole('radio', { name, exact: true });
   }
 
   /** Opens a path and waits until the app shell shows. */

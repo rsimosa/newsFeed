@@ -7,6 +7,15 @@ const MIN_TEXT_RATIO = 4.5;
 
 const CHECKED = [
   { name: 'the language value', selector: 'app-language-switch .mat-mdc-select-min-line' },
+  {
+    name: 'a selected toggle',
+    selector: 'mat-button-toggle.mat-button-toggle-checked .mat-button-toggle-label-content',
+  },
+  {
+    name: 'a toggle that is not selected',
+    selector:
+      'mat-button-toggle:not(.mat-button-toggle-checked, .mat-button-toggle-disabled) .mat-button-toggle-label-content',
+  },
 ];
 
 /** Reads the text color and the background layers of an element, from the top layer to the root. */
