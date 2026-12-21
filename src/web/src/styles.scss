@@ -79,6 +79,9 @@ html {
 
 body {
   margin: 0;
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 20px;
   background: var(--color-bg);
   color: var(--color-text);
 }
