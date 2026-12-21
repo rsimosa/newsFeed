@@ -7,6 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 builder.Services.AddAccessors(builder.Configuration);
 builder.Services.AddScoped<IFeedManager, FeedManager>();
+builder.Services.AddApi();
 builder.Services.AddApiSecurityHeaders(builder.Configuration);
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {

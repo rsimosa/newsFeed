@@ -12,6 +12,7 @@ public static class WebApplicationExtensions
     /// <returns>The app.</returns>
     public static WebApplication MapApi(this WebApplication app)
     {
+        app.MapControllers();
         app.MapFallback("/api/{**path}", () => Results.NotFound());
         return app;
     }
