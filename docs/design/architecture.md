@@ -329,6 +329,15 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - The host has `role="status"` and the label from the key `list.loading`. The bars have `aria-hidden="true"`. With reduced motion, the shimmer stops.
 - `app-stories` shows the skeleton in the container `stories-list` while the store status is `loading`.
 
+### Error and empty states
+
+- `app-error-state` (`features/stories/components`) is a short, centered box with an icon, a title, a hint, and the button "Retry". The button is a native button that calls `StoriesStore.retry()`.
+- The title depends on the kind of `store.error()`: `unavailable` gives "Stories are not available right now.", `rateLimited` gives "Too many requests.", and `unknown` gives "Could not load stories." The text has no status code and no URL.
+- The hint is "Try again in a moment." With `retryAfterSeconds`, it is "Try again in 30 seconds" or "Try again in 1 second". The kind `unknown` has the hint "Something went wrong. Check your connection and try again."
+- `app-empty-state` shows "No stories yet." when `store.isEmpty()` is true. It has no button, because no filter exists.
+- Each component has a live region with `role="status"` that is always in the page, so the text is announced once when it appears.
+- `app-stories` shows the error state, then the empty state, in the container `stories-list`. The skeleton has priority while the store status is `loading`.
+
 ## Crosscutting rules
 
 - `ILog<T>` has `Information`, `Warning`, and `Failure` (the Error level). The template stays a template, so the values are named fields in the log. An exception goes as an exception, not as text in the message. `AddUtilities()` registers `ILog<>` as a singleton.
