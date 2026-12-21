@@ -74,6 +74,22 @@ public sealed class SecurityHeadersTests : IDisposable
     }
 
     /// <summary>
+    /// Checks that the policy allows the frame of the human check widget from the same host as the script, and limits the base URI.
+    /// </summary>
+    /// <returns>A task that completes when the check is done.</returns>
+    [Fact]
+    public async Task PolicyAllowsTheHumanCheckFrameAndLimitsTheBaseUri()
+    {
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync("/");
+        var policy = Single(response, "Content-Security-Policy");
+
+        Assert.Contains("frame-src https://challenges.cloudflare.com;", policy);
+        Assert.Contains("base-uri 'self'", policy);
+    }
+
+    /// <summary>
     /// Checks that the policy allows inline styles, which Angular adds for each component.
     /// </summary>
     /// <returns>A task that completes when the check is done.</returns>
