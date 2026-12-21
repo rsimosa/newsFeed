@@ -340,6 +340,29 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - Each component has a live region with `role="status"` that is always in the page, so the text is announced once when it appears.
 - `app-stories` shows the error state, then the empty state, in the container `stories-list`. The skeleton has priority while the store status is `loading`.
 
+### Story table
+
+- `app-story-table` (`features/stories/components`) is a `mat-table` on native table elements, with `OnPush`. Its inputs are `stories`, `firstRank`, and `caption`.
+- The columns are "#", "Story & domain", "Points", "Comments", and "Posted". Each header is plain text in a `<th scope="col">`. No column sorts the list. The table has no ARIA grid roles.
+- The `<caption>` is visually hidden and shows the key `table.caption`, for example "Showing 1-10 of 45 stories". `app-stories` shows the same text in a line above the list, with `aria-hidden="true"`.
+- The rank is `firstRank` plus the row index, with two digits. `app-stories` sets `firstRank` to `(page - 1) * pageSize + 1`.
+- The comments cell is a link to the Hacker News discussion in a new tab. Its label is the key `table.commentCount` or `table.commentCountOne`.
+- Below 900 px each row is a card with the title, the age, the points, and the comments. The header row, the rank cell, and the posted cell are hidden.
+- `app-stories` shows the table in the container `stories-list` when the store has a result and is not in the state loading, error, or empty.
+
+### Story title
+
+- `app-story-title` (`features/stories/components`) has the inputs `title`, `link`, `author`, `domain`, and `age`. It shows the title link, the domain, the author, and the age.
+- The table passes the `url` of the story as `link`. A story with no `url` gets its `discussionUrl` and the domain `news.ycombinator.com`. Any other domain is the host name without `www.`.
+- Each link has `target="_blank"` and `rel="noopener noreferrer"`. The title has a visually hidden text from the key `table.openLink`.
+- The domain is a link to the same page. It is not a tab stop and has `aria-hidden="true"`, so a screen reader reads one link for each story.
+
+### Relative time
+
+- `formatRelativeTime` (`shared/format-relative-time`) writes the distance between a time and now as short text in a language, for example "12 min. ago" or "hace 2 h". It uses `Intl.RelativeTimeFormat` with the style `short` and keeps one formatter for each language.
+- It picks seconds, minutes, hours, or days, and drops the remainder.
+- The table calls it with the active language. It writes the ages again when the stories or the language change.
+
 ## Crosscutting rules
 
 - `ILog<T>` has `Information`, `Warning`, and `Failure` (the Error level). The template stays a template, so the values are named fields in the log. An exception goes as an exception, not as text in the message. `AddUtilities()` registers `ILog<>` as a singleton.
