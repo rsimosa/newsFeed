@@ -136,6 +136,7 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 | -------------------------------------- | ------- | ------------------------------------------------- |
 | `@angular/core`                        | 22.3    | The framework. Standalone components and signals. |
 | `@angular/material` and `@angular/cdk` | 22.3    | The controls.                                     |
+| `@paper-design/shaders`                | 0.0.84  | The heatmap of the loading screen.                |
 
 ### Color
 
@@ -236,6 +237,21 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - `setTheme` saves the choice. It uses a view transition when the browser has one. It turns CSS transitions off for two frames with the class `theme-switching`.
 - `app-theme-toggle` (`shared/theme-toggle`) is a button with `aria-pressed`. Its label is the key `theme.dark`. The icon shows the theme that a press sets. With reduced motion the icon fades and does not rotate. The touch target is 44 px on a phone. The header holds it.
 - The mutation run of `theme.service.ts` also runs `theme-toggle.spec.ts`.
+
+### Stories page
+
+- `Stories` (`features/stories`) has the selector `app-stories` and `OnPush`. The route `**` is the only route, and it shows this page.
+- It injects `StoriesStore`. A container with the id `stories-list` and `tabindex="-1"` is the target of the skip link.
+- A visually hidden `<h1>` shows the key `page.title`. The page has no visible heading.
+- The loading screen shows until the first load ends, with a result or with an error. It leaves with the class `screen-leave`.
+
+### Loading screen
+
+- `app-loading-screen` (`shared/loading-screen`) covers the whole page and has `aria-hidden="true"`. Its text is the key `list.loadingFeed`. The text is not the only notice.
+- After the first render, the component loads `@paper-design/shaders` in its own chunk. It draws a heatmap of the logo in the four `--color-heat-*` colors. It reads the colors at run time, and has no color of its own.
+- The texture of the heatmap is a PNG that `pnpm logo-heat` makes (`scripts/generate-logo-heat.mjs`), so the browser does no image processing.
+- With no WebGL, or when the image fails, only the text shows. With reduced motion, the rings stay off.
+- The screen fades out over 600 ms when the first load ends.
 
 ## Crosscutting rules
 
