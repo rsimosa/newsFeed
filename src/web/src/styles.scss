@@ -195,6 +195,10 @@ body {
   }
 }
 
+mat-form-field {
+  --mat-form-field-container-text-size: 13px;
+}
+
 @media (max-width: 899px) {
   mat-form-field {
     --mat-form-field-container-height: 44px;
@@ -205,6 +209,8 @@ body {
 .select-field {
   --mat-form-field-container-height: 36px;
   --mat-form-field-container-vertical-padding: 6px;
+  --mat-select-trigger-text-size: 12px;
+  --mat-select-trigger-text-weight: 500;
   width: 9.5rem;
 }
 
@@ -213,6 +219,26 @@ body {
     --mat-form-field-container-height: 44px;
     --mat-form-field-container-vertical-padding: 10px;
   }
+}
+
+.select-panel {
+  --mat-select-panel-background-color: var(--color-surface-lowest);
+  --mat-option-label-text-size: 13px;
+}
+
+.select-panel .mat-mdc-option {
+  min-height: 36px;
+  gap: var(--space-2);
+}
+
+.select-panel .mat-mdc-option .mdc-list-item__primary-text {
+  flex: 0 1 auto;
+  order: 0;
+}
+
+.select-panel .mat-mdc-option .mat-pseudo-checkbox {
+  order: 1;
+  margin: 0;
 }
 
 app-pager .control .mdc-button__label {
