@@ -41,6 +41,8 @@ const STORY_TABLE: string[] = [
   ...component('features/stories/components', 'story-table'),
   ...component('features/stories/components', 'story-title'),
   ...component('features/stories/components', 'story-actions'),
+  ...component('features/stories/components', 'poll-results'),
+  `${APP}/features/stories/data/poll-shares.ts`,
   `${APP}/shared/format-relative-time.ts`,
 ];
 

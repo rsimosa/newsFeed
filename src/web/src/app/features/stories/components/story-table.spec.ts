@@ -242,5 +242,36 @@ describe('StoryTable', () => {
       expect(element.querySelector('tr.details.open')).toBeNull();
       expect(element.querySelector('button.expand')!.getAttribute('aria-expanded')).toBe('false');
     });
+
+    it('shows the poll results above the comments in the open row of a poll', async () => {
+      const poll = { optionCount: 1, options: [{ id: '9', text: 'Yes', votes: 3 }] };
+      const { fixture, element } = await render([
+        { ...withUrl, commentCount: 2, type: 'Poll', poll },
+      ]);
+      await openDetails(fixture, element);
+      const details = element.querySelector('tr.details.open')!;
+      const results = details.querySelector('app-poll-results')!;
+      expect(results.textContent).toContain('3 votes, 100%');
+      expect(results.nextElementSibling!.tagName).toBe('APP-STORY-COMMENTS');
+      expect(element.querySelector('.tag')!.textContent).toBe('Poll');
+    });
+
+    it('shows no comments block in the open row of a poll without comments', async () => {
+      const poll = { optionCount: 1, options: [{ id: '9', text: 'Yes', votes: 3 }] };
+      const { fixture, element } = await render([
+        { ...withUrl, commentCount: 0, type: 'Poll', poll },
+      ]);
+      await openDetails(fixture, element);
+      const details = element.querySelector('tr.details.open')!;
+      expect(details.querySelector('app-poll-results')).not.toBeNull();
+      expect(details.querySelector('app-story-comments')).toBeNull();
+    });
+
+    it('shows no poll results and no tag for a story', async () => {
+      const { fixture, element } = await render([withUrl]);
+      await openDetails(fixture, element);
+      expect(element.querySelector('app-poll-results')).toBeNull();
+      expect(element.querySelector('.tag')).toBeNull();
+    });
   });
 });

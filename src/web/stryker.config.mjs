@@ -9,6 +9,7 @@ export default {
     'src/app/features/authors/data/author-query.ts',
     'src/app/features/authors/data/author.store.ts',
     'src/app/features/authors/data/authors-api-client.ts',
+    'src/app/features/stories/data/poll-shares.ts',
   ],
   thresholds: { high: 90, low: 80, break: 60 },
   incremental: true,

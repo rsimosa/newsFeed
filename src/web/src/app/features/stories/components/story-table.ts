@@ -15,6 +15,7 @@ import { translateSignal, TranslocoPipe, TranslocoService } from '@jsverse/trans
 import { formatRelativeTime } from '../../../shared/format-relative-time';
 import { StoryItem } from '../data/stories.models';
 import { StoryActions } from './story-actions';
+import { PollResultsPanel } from './poll-results';
 import { StoryComments } from './story-comments';
 import { StoryTitle } from './story-title';
 
@@ -49,6 +50,7 @@ function domainOf(url: string | null): string {
     MatProgressBar,
     MatTableModule,
     NgIcon,
+    PollResultsPanel,
     StoryActions,
     StoryComments,
     StoryTitle,
@@ -89,6 +91,7 @@ function domainOf(url: string | null): string {
               [domain]="row.domain"
               [age]="row.age"
               [trending]="row.story.isTrending"
+              [poll]="!!row.story.poll"
             />
           </td>
         </ng-container>
@@ -155,10 +158,15 @@ function domainOf(url: string | null): string {
                 (transitionend)="finishCloseOnFade(row.story.id, $event)"
               >
                 <div class="clip">
-                  <app-story-comments
-                    [storyId]="row.story.id"
-                    [discussionUrl]="row.story.discussionUrl"
-                  />
+                  @if (row.story.poll; as poll) {
+                    <app-poll-results [poll]="poll" />
+                  }
+                  @if (row.story.commentCount > 0) {
+                    <app-story-comments
+                      [storyId]="row.story.id"
+                      [discussionUrl]="row.story.discussionUrl"
+                    />
+                  }
                 </div>
               </div>
             }

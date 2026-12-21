@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { phosphorBookmarkSimple, phosphorCaretDown } from '@ng-icons/phosphor-icons/regular';
@@ -9,7 +9,8 @@ import { StoryItem } from '../data/stories.models';
 import { Toast } from '../../../shared/toast/toast';
 
 /**
- * The buttons of a story row: save or unsave the story, and show or hide the comments.
+ * The buttons of a story row: save or unsave the story, and show or hide the comments or, for a
+ * poll, the results.
  * Below 900px the buttons take the grid areas of the card that the table defines.
  */
 @Component({
@@ -38,11 +39,11 @@ import { Toast } from '../../../shared/toast/toast';
     <button
       matIconButton
       type="button"
-      [disabled]="story().commentCount === 0"
+      [disabled]="story().commentCount === 0 && !hasPoll()"
       class="expand"
       [attr.aria-expanded]="open()"
       [attr.aria-controls]="detailsId()"
-      [attr.aria-label]="open() ? hideCommentsLabel() : showCommentsLabel()"
+      [attr.aria-label]="expandLabel()"
       (click)="toggled.emit()"
     >
       <ng-icon name="phosphorCaretDown" aria-hidden="true" />
@@ -120,6 +121,24 @@ export class StoryActions {
   protected readonly unsaveLabel = translateSignal('table.unsave');
   protected readonly showCommentsLabel = translateSignal('table.showComments');
   protected readonly hideCommentsLabel = translateSignal('table.hideComments');
+  protected readonly showPollLabel = translateSignal('table.showPoll');
+  protected readonly hidePollLabel = translateSignal('table.hidePoll');
+
+  /** A truthy test: a page that the browser cached before polls existed has no poll field. */
+  protected readonly hasPoll = computed(() => !!this.story().poll);
+
+  protected readonly expandLabel = computed(() => {
+    if (this.hasPoll()) {
+      if (this.open()) {
+        return this.hidePollLabel();
+      }
+      return this.showPollLabel();
+    }
+    if (this.open()) {
+      return this.hideCommentsLabel();
+    }
+    return this.showCommentsLabel();
+  });
 
   /** Saves or removes the story and tells the reader with a toast. */
   protected toggleSaved(): void {

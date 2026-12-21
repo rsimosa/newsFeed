@@ -100,6 +100,25 @@ describe('StoryActions', () => {
     expect(show).toHaveBeenCalledWith('toast.removed');
   });
 
+  it('names the arrow of a poll after the results and enables it with no comments', async () => {
+    const poll = { options: [], optionCount: 0 };
+    const { fixture, element } = await render({ ...story, commentCount: 0, type: 'Poll', poll });
+    const button = element.querySelector<HTMLButtonElement>('button.expand')!;
+    expect(button.disabled).toBe(false);
+    expect(button.getAttribute('aria-label')).toBe('Show poll results');
+    fixture.componentRef.setInput('open', true);
+    await fixture.whenStable();
+    expect(button.getAttribute('aria-label')).toBe('Hide poll results');
+  });
+
+  it('keeps the comments names for a story whose poll field is missing', async () => {
+    const old = { ...story, poll: undefined } as unknown as StoryItem;
+    const { element } = await render(old);
+    expect(element.querySelector('button.expand')!.getAttribute('aria-label')).toBe(
+      'Show comments',
+    );
+  });
+
   it.each([
     [0, true],
     [3, false],

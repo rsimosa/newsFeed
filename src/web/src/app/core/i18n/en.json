@@ -20,7 +20,10 @@
     "showComments": "Show comments",
     "hideComments": "Hide comments",
     "save": "Save link",
-    "unsave": "Remove bookmark"
+    "unsave": "Remove bookmark",
+    "poll": "Poll",
+    "showPoll": "Show poll results",
+    "hidePoll": "Hide poll results"
   },
   "comments": {
     "loading": "Loading comments",
@@ -112,5 +115,12 @@
     "removed": "Story removed",
     "region": "Notifications",
     "close": "Close"
+  },
+  "poll": {
+    "label": "Poll results",
+    "votes": "{{count}} votes, {{percent}}%",
+    "votesOne": "1 vote, {{percent}}%",
+    "empty": "This poll has no options to show.",
+    "partial": "Showing {{shown}} of {{count}} options"
   }
 }

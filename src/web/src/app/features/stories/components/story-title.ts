@@ -5,7 +5,7 @@ import { phosphorArrowSquareOut, phosphorFire } from '@ng-icons/phosphor-icons/r
 import { translateSignal } from '@jsverse/transloco';
 
 /**
- * The story cell: the title link, the hot flame, the domain, the author, and the age.
+ * The story cell: the title link, the poll tag, the hot flame, the domain, the author, and the age.
  * Below 900px the parts take the grid areas of the card that the table defines.
  */
 @Component({
@@ -39,6 +39,9 @@ import { translateSignal } from '@jsverse/transloco';
           [ngTemplateOutlet]="inlineFlame"
         /><span class="visually-hidden">{{ openLink() }}</span></a
       >
+      @if (poll()) {
+        <span class="tag">{{ pollLabel() }}</span>
+      }
       @if (trending()) {
         <ng-container [ngTemplateOutlet]="flame" />
       }
@@ -91,6 +94,16 @@ import { translateSignal } from '@jsverse/transloco';
 
     .title .hot-inline {
       display: none;
+    }
+
+    .tag {
+      flex: none;
+      padding: 0 var(--space-2);
+      border-radius: var(--radius);
+      background: var(--color-surface-high);
+      color: var(--color-on-surface-variant);
+      font-size: 12px;
+      line-height: 20px;
     }
 
     .hot {
@@ -203,7 +216,11 @@ export class StoryTitle {
   readonly age = input.required<string>();
   readonly trending = input.required<boolean>();
 
+  /** True for a poll: shows the tag "Poll". */
+  readonly poll = input(false);
+
   protected readonly openLink = translateSignal('table.openLink');
   protected readonly hotLabel = translateSignal('table.hot');
+  protected readonly pollLabel = translateSignal('table.poll');
   protected readonly by = translateSignal('table.by', { author: this.author });
 }

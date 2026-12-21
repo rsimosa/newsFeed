@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { translocoTesting } from '../../../testing/transloco-testing';
 import { StoryTitle } from './story-title';
 
-async function render(trending: boolean): Promise<HTMLElement> {
+async function render(trending: boolean, poll = false): Promise<HTMLElement> {
   TestBed.configureTestingModule({ imports: [translocoTesting] });
   const fixture = TestBed.createComponent(StoryTitle);
   const values = {
@@ -13,6 +13,7 @@ async function render(trending: boolean): Promise<HTMLElement> {
     domain: 'example.com',
     age: '12 min. ago',
     trending,
+    poll,
   };
   for (const [name, value] of Object.entries(values)) {
     fixture.componentRef.setInput(name, value);
@@ -48,6 +49,14 @@ describe('StoryTitle', () => {
     const element = await render(false);
     expect(element.querySelector('.by-line')!.textContent).toContain('by @pg');
     expect(element.querySelector('.age-line')!.textContent).toContain('12 min. ago');
+  });
+
+  it.each([
+    [true, 'Poll'],
+    [false, null],
+  ])('with poll %s the tag shows %s', async (poll, text) => {
+    const tag = (await render(false, poll)).querySelector('.tag');
+    expect(tag?.textContent ?? null).toBe(text);
   });
 
   it.each([

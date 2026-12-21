@@ -20,7 +20,10 @@
     "showComments": "Mostrar comentarios",
     "hideComments": "Ocultar comentarios",
     "save": "Guardar enlace",
-    "unsave": "Quitar marcador"
+    "unsave": "Quitar marcador",
+    "poll": "Encuesta",
+    "showPoll": "Mostrar resultados de la encuesta",
+    "hidePoll": "Ocultar resultados de la encuesta"
   },
   "comments": {
     "loading": "Cargando comentarios",
@@ -112,5 +115,12 @@
     "removed": "Historia quitada",
     "region": "Notificaciones",
     "close": "Cerrar"
+  },
+  "poll": {
+    "label": "Resultados de la encuesta",
+    "votes": "{{count}} votos, {{percent}} %",
+    "votesOne": "1 voto, {{percent}} %",
+    "empty": "Esta encuesta no tiene opciones para mostrar.",
+    "partial": "Se muestran {{shown}} de {{count}} opciones"
   }
 }

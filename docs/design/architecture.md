@@ -502,7 +502,8 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 
 ### Story title
 
-- `app-story-title` (`features/stories/components`) has the inputs `title`, `link`, `author`, `domain`, and `age`. It shows the title link, the domain, the author, and the age.
+- `app-story-title` (`features/stories/components`) has the inputs `title`, `link`, `author`, `domain`, `age`, and `poll` (default false). It shows the title link, the domain, the author, and the age.
+- When `poll` is true, a tag with the key `table.poll`, "Poll", shows after the title. The table passes `!!row.story.poll`. A truthy test is needed because a page that `sessionStorage` cached before polls existed has no `poll` field.
 - The table passes the `url` of the story as `link`. A story with no `url` gets its `discussionUrl` and the domain `news.ycombinator.com`. Any other domain is the host name without `www.`.
 - Each link has `target="_blank"` and `rel="noopener noreferrer"`. The title has a visually hidden text from the key `table.openLink`.
 - The domain is a link to the same page. It is not a tab stop and has `aria-hidden="true"`, so a screen reader reads one link for each story.
@@ -510,8 +511,18 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 ### Story actions
 
 - `app-story-actions` (`features/stories/components`) has the inputs `story`, `detailsId`, and `open`, and the output `toggled`. It shows the bookmark button and the comments arrow.
-- The arrow is a native button. It is disabled when `commentCount` is 0. It sets `aria-expanded` from `open`, `aria-controls` from `detailsId`, and its name is "Show comments" or "Hide comments" from the keys `table.showComments` and `table.hideComments`.
+- The arrow is a native button. It is disabled when `commentCount` is 0 and the story has no poll. It sets `aria-expanded` from `open`, `aria-controls` from `detailsId`, and its name is "Show comments" or "Hide comments" from the keys `table.showComments` and `table.hideComments`.
+- For a poll the name is "Show poll results" or "Hide poll results" from the keys `table.showPoll` and `table.hidePoll`. A `computed` picks the key with `if` and `else`. The poll test is truthy (`!!story().poll`), as in the story title.
 - `app-story-table` shows the component in the column "Actions". Below 900 px the bookmark and the arrow take grid areas of the card.
+
+### Poll results
+
+- `app-poll-results` (`features/stories/components`) has the required input `poll` (`PollResults`) and `OnPush`. `app-story-table` shows it in the details row above `app-story-comments`, with `@if (row.story.poll; as poll)`.
+- It shows an `<ol>` with the label of the key `poll.label`. Each `<li>` has the option text, the key `poll.votes` ("{{count}} votes, {{percent}}%") or `poll.votesOne`, and a bar. The option text uses interpolation and never `innerHTML`.
+- The bar has `aria-hidden="true"`, so the number is also in the text. Its width is the share of the option. The options keep the order of the API.
+- `pollShares` (`features/stories/data/poll-shares.ts`) gives the rounded percent of each option. The base is the sum of the votes of the options that show. A sum of 0 gives 0 for each option. The shares can add up to 99 or 101.
+- A poll with no options shows the key `poll.empty` and no list. When `optionCount` is more than the number of options, the key `poll.partial` shows, for example "Showing 30 of 40 options".
+- The bar uses the tokens `--color-primary` and `--color-surface-high`. With motion allowed, the bar grows with `scaleX` in 240 ms. With reduced motion it shows at its final width.
 
 ### Story comments
 
@@ -649,7 +660,7 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 
 ### Mutation tests
 
-- Stryker JS mutates the files in `mutate` in `src/web/stryker.config.mjs`. A new logic file joins the list in its own task.
+- Stryker JS mutates the files in `mutate` in `src/web/stryker.config.mjs`. A new logic file joins the list in its own task. The list holds `features/stories/data/poll-shares.ts`.
 - Run `pnpm mutation` in `src/web`. `scripts/mutation.sh` runs Stryker for each listed file with the spec of that file. It skips a file with no spec or not in the list. It keeps one cache and one HTML report for each file.
 - Thresholds: break below 60%, warn below 80%, good above 90%.
 - A surviving mutant means a weak test. We fix the test, not the threshold.
