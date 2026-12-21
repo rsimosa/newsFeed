@@ -1,0 +1,109 @@
+import { test, before, after, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { buildStories, createFakeHn } from './server.mjs';
+
+const server = createFakeHn({ seed: 1, count: 45 });
+let base;
+
+before(async () => {
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  base = `http://127.0.0.1:${server.address().port}`;
+});
+after(() => server.close());
+beforeEach(() => post('/__control/reset'));
+
+function post(path, body) {
+  return fetch(base + path, { method: 'POST', body: JSON.stringify(body ?? {}) });
+}
+
+async function ids(list) {
+  return (await fetch(`${base}/v0/${list}.json`)).json();
+}
+
+async function item(id) {
+  return (await fetch(`${base}/v0/item/${id}.json`)).json();
+}
+
+test('buildStories is deterministic and has stories with no url', () => {
+  assert.deepEqual(buildStories(3, 45), buildStories(3, 45));
+  assert.notDeepEqual(buildStories(3, 45), buildStories(4, 45));
+  const stories = buildStories(1, 45);
+  assert.equal(stories.length, 45);
+  assert.ok(stories.some((story) => story.url === undefined));
+  assert.ok(stories.some((story) => story.text !== undefined));
+  assert.ok(stories.filter((story) => story.title.includes('Rust')).length > 20);
+  assert.equal(new Set(stories.map((story) => story.id)).size, 45);
+});
+
+test('the top list has every story and the items resolve', async () => {
+  const listed = await ids('topstories');
+  assert.equal(listed.length, 45);
+  assert.equal(new Set(listed).size, 45);
+  for (const id of listed) {
+    assert.equal((await item(id)).id, id);
+  }
+});
+
+test('the top list is ordered by score', async () => {
+  const top = await Promise.all((await ids('topstories')).map(item));
+  const scores = top.map((story) => story.score);
+  assert.deepEqual(
+    scores,
+    [...scores].sort((a, b) => b - a),
+  );
+});
+
+test('an item has the real shape', async () => {
+  const [id] = await ids('topstories');
+  const story = await item(id);
+  assert.equal(story.id, id);
+  assert.equal(story.type, 'story');
+  assert.equal(typeof story.title, 'string');
+  assert.equal(typeof story.by, 'string');
+  assert.equal(typeof story.time, 'number');
+});
+
+test('an unknown item is null', async () => {
+  const response = await fetch(`${base}/v0/item/1.json`);
+  assert.equal(response.status, 200);
+  assert.equal(await response.json(), null);
+});
+
+test('delay slows the answers', async () => {
+  await post('/__control/delay', { ms: 150 });
+  const started = Date.now();
+  await fetch(`${base}/v0/topstories.json`);
+  assert.ok(Date.now() - started >= 140);
+});
+
+test('fail answers with the status until it is cleared', async () => {
+  await post('/__control/fail', { status: 503 });
+  assert.equal((await fetch(`${base}/v0/topstories.json`)).status, 503);
+  await post('/__control/fail', { status: null });
+  assert.equal((await fetch(`${base}/v0/topstories.json`)).status, 200);
+});
+
+test('stories replaces the stories', async () => {
+  await post('/__control/stories', [{ id: 5, title: 'Only', score: 1 }]);
+  assert.deepEqual(await ids('topstories'), [5]);
+  assert.equal((await item(5)).title, 'Only');
+});
+
+test('requests counts each path and reset clears the state', async () => {
+  await fetch(`${base}/v0/topstories.json`);
+  await fetch(`${base}/v0/topstories.json`);
+  await fetch(`${base}/v0/item/1.json`);
+  const counts = await (await fetch(`${base}/__control/requests`)).json();
+  assert.deepEqual(counts, { '/v0/topstories.json': 2, '/v0/item/1.json': 1 });
+  await post('/__control/stories', []);
+  await post('/__control/fail', { status: 500 });
+  await post('/__control/reset');
+  assert.deepEqual(await (await fetch(`${base}/__control/requests`)).json(), {});
+  assert.equal((await ids('topstories')).length, 45);
+});
+
+test('an unknown path is 404 and a bad control body is 400', async () => {
+  assert.equal((await fetch(`${base}/nope`)).status, 404);
+  const bad = await fetch(`${base}/__control/delay`, { method: 'POST', body: '{' });
+  assert.equal(bad.status, 400);
+});
