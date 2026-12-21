@@ -8,6 +8,7 @@
   <ItemGroup>
     <PackageReference Include="coverlet.collector" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" />
   </ItemGroup>
@@ -15,6 +16,7 @@
   <ItemGroup>
     <Using Include="Xunit" />
     <Using Include="NewsFeed.Testing" />
+    <Using Include="NewsFeed.Utilities" />
   </ItemGroup>
 
   <ItemGroup>
