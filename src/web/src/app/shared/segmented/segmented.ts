@@ -149,7 +149,7 @@ export interface SegmentedPick {
       font-size: 0.75rem;
     }
 
-    /* One on at a time: a highlight slides under the picked part, fast first and then slowing like a spring. */
+    /* One on at a time: a highlight slides under the picked part. */
     .app-segmented.single {
       position: relative;
       border: 1px solid var(--color-outline-variant);
@@ -177,8 +177,8 @@ export interface SegmentedPick {
 
     .app-segmented.single.slide-ready::before {
       transition:
-        transform 520ms cubic-bezier(0.34, 1.35, 0.5, 1),
-        width 520ms cubic-bezier(0.34, 1.35, 0.5, 1),
+        transform 280ms var(--ease-out),
+        width 280ms var(--ease-out),
         opacity 150ms linear;
     }
 
