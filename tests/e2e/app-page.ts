@@ -7,8 +7,22 @@ const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 /** The localStorage key of the theme. */
 export const THEME_KEY = 'newsfeed.theme';
 
+/** The number of rows on a full page. The app asks the API for this page size. */
+export const PAGE_SIZE = 10;
+
+/** The number of stories of the fake server. */
+export const STORY_COUNT = 45;
+
+/** The number of pages of the fake story set. */
+export const PAGE_COUNT = Math.ceil(STORY_COUNT / PAGE_SIZE);
+
 /** The glob of the stories endpoint of the API. */
 export const STORIES_API = '**/api/v1/stories{,?*}';
+
+/** Writes the caption text of the table in English, for example "Showing 1-10 of 45 stories". */
+export function captionText(from: number, to: number, total: number): string {
+  return `Showing ${from}-${to} of ${total} stories`;
+}
 
 /** The locators and actions of the app page. */
 export class AppPage {
@@ -16,6 +30,13 @@ export class AppPage {
   readonly table: Locator;
   readonly caption: Locator;
   readonly rows: Locator;
+  readonly pager: Locator;
+  readonly first: Locator;
+  readonly previous: Locator;
+  readonly next: Locator;
+  readonly last: Locator;
+  readonly goTo: Locator;
+  readonly go: Locator;
   readonly language: Locator;
   readonly retry: Locator;
   readonly skeletons: Locator;
@@ -26,10 +47,22 @@ export class AppPage {
     this.table = page.getByRole('table');
     this.caption = page.locator('#story-table-caption');
     this.rows = this.table.locator('tbody tr.row');
+    this.pager = page.getByRole('navigation', { name: 'Pages' });
+    this.first = this.pager.getByRole('button', { name: 'First', exact: true });
+    this.previous = this.pager.getByRole('button', { name: 'Previous', exact: true });
+    this.next = this.pager.getByRole('button', { name: 'Next', exact: true });
+    this.last = this.pager.getByRole('button', { name: 'Last', exact: true });
+    this.goTo = this.pager.getByRole('spinbutton', { name: 'Go to page' });
+    this.go = this.pager.getByRole('button', { name: 'Go', exact: true });
     this.language = page.getByRole('combobox', { name: 'Language' });
     this.retry = page.getByRole('button', { name: 'Retry' });
     this.theme = page.getByRole('button', { name: 'Dark theme' });
     this.skeletons = page.locator('app-story-table-skeleton');
+  }
+
+  /** Finds the button of a numbered page. */
+  pageButton(page: number): Locator {
+    return this.pager.getByRole('button', { name: `Page ${page}`, exact: true });
   }
 
   /** Opens a path and waits until the app shell shows. */

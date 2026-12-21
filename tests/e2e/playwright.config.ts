@@ -59,6 +59,8 @@ const localConfig = defineConfig({
         ASPNETCORE_WEBROOT: webRoot,
         HackerNews__BaseUrl: `http://127.0.0.1:${fakePort}/v0/`,
         Logging__LogLevel__Default: 'Warning',
+        RateLimit__PermitPerMinute: '100000',
+        RateLimit__StaticPermitPerMinute: '100000',
       } as Record<string, string>,
       reuseExistingServer: false,
       stdout: 'pipe',
