@@ -39,3 +39,4 @@ Sections follow the arc42 template (https://docs.arc42.org/home/), reduced to wh
 - The front end uses `pnpm test:coverage` (`@vitest/coverage-v8`).
 - The back end uses `coverage.runsettings` (coverlet). Test projects, `NewsFeed.Testing` and generated files are not counted. The script merges the files of the test projects and takes the most hits for each line.
 - The report does not block a PR. The goal is 80% lines and 80% branches in every file.
+- The API serves the built SPA from `wwwroot`.
