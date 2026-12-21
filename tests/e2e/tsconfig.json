@@ -9,5 +9,5 @@
     "types": ["node"],
     "allowJs": false
   },
-  "include": ["*.ts", "smoke/**/*.ts", "specs/**/*.ts"]
+  "include": ["*.ts", "specs/**/*.ts"]
 }
