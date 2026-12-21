@@ -25,4 +25,10 @@ public sealed class StoriesRequest
     /// </summary>
     [FromQuery(Name = "feed")]
     public FeedKind Feed { get; init; } = FeedKind.Top;
+
+    /// <summary>
+    /// True to keep only the trending stories.
+    /// </summary>
+    [FromQuery(Name = "trending")]
+    public bool Trending { get; init; }
 }

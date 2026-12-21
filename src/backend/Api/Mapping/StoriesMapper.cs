@@ -19,7 +19,7 @@ public static class StoriesMapper
         return new StoriesQuery
         {
             Feed = request.Feed,
-            Trending = false,
+            Trending = request.Trending,
             Page = request.Page,
             PageSize = request.PageSize,
             Sort = StoriesSort.Rank,
