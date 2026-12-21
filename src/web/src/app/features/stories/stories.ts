@@ -12,6 +12,7 @@ import { Pager } from '../../shared/pager/pager';
 import { EmptyState } from './components/empty-state';
 import { ErrorState } from './components/error-state';
 import { FeedChips } from './components/feed-chips';
+import { SortSelect } from './components/sort-select';
 import { StoryTable } from './components/story-table';
 import { StoryTableSkeleton } from './components/story-table-skeleton';
 import { StoriesStore } from './data/stories.store';
@@ -27,6 +28,7 @@ const SLOW_AFTER_MS = 150;
     FeedChips,
     LoadingScreen,
     Pager,
+    SortSelect,
     StoryTable,
     StoryTableSkeleton,
   ],
@@ -43,6 +45,7 @@ const SLOW_AFTER_MS = 150;
     </p>
     <div class="toolbar">
       <app-feed-chips />
+      <app-sort-select class="sort" [busy]="store.refreshing()" />
     </div>
     <div class="card">
       <div id="stories-list" tabindex="-1">
@@ -106,6 +109,11 @@ const SLOW_AFTER_MS = 150;
       display: flex;
       align-items: center;
       gap: var(--space-4);
+    }
+
+    .sort {
+      flex: none;
+      margin-inline-start: auto;
     }
 
     .card {
