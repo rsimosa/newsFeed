@@ -205,6 +205,11 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 
 - A stories or comments request with no valid session cookie gets `403` problem details with no `ETag`. The body holds no detail about the cookie. The answer of `GET /api/v1/session` has `Cache-Control: no-store`.
 
+### HTTP headers
+
+- The stories endpoint and the comments endpoint send `Cache-Control: private, max-age=30` and `Vary: Accept-Encoding`.
+- The stories endpoint sends a weak `ETag` (`W/"..."`). The tag is a hash of the snapshot time, the stale flag, and the query string. An `If-None-Match` header that holds the same tag, or `*`, gets `304` with the same `ETag`, `Cache-Control`, and `Vary`. The comparison is weak. The comments endpoint sends no `ETag`.
+
 ## Front end
 
 ### Libraries (checked 2026-12-16)
