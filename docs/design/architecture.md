@@ -200,3 +200,14 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - The CI job `mutation-web` runs on a web change and always uploads the HTML reports.
 - The pre-push hook runs `scripts/mutation.sh` on the changed `.ts` files in `src/web/src/app`. A changed spec maps to its source file.
 - `.stryker-cache`, `reports`, and the Stryker temp folder stay out of Git.
+
+### Mutation tests for .NET
+
+- Stryker.NET mutates the service projects that have tests. The tool `dotnet-stryker` is pinned in `.config/dotnet-tools.json`.
+- `stryker-config.json` mutates `**/*.cs`. It leaves out `**/Extensions/**`, `**/*Options.cs`, `**/*Exception.cs`, `**/Tests/**`, `**/obj/**`, and `**/bin/**`.
+- Thresholds: break below 60%, warn below 80%, good above 90%. The reporters are `html`, `json`, and `progress`.
+- `scripts/mutation-dotnet.sh` restores the tool. It runs Stryker once for each row of its list, in `src/backend/<folder>/Tests`. A row names a test folder and a service project. It passes its arguments to Stryker. It writes the reports to `StrykerOutput/<project>`. It runs every row and exits with 1 if one row failed.
+- A project with tests gets a row in the list. A project with no tests gets no row.
+- A surviving mutant means a weak test. We fix the test, not the threshold.
+- The CI job `mutation` runs on a back-end change and always uploads the HTML reports as `mutation-reports`.
+- The pre-push hook runs `scripts/mutation-dotnet.sh "--since:<base commit>"` when a pushed file ends in `.cs`.
