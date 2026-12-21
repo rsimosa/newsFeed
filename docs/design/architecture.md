@@ -35,6 +35,9 @@ Sections follow the arc42 template (https://docs.arc42.org/home/), reduced to wh
 
 ## Crosscutting rules
 
+- CI (`ci.yml`) runs on each PR, each push to `main`, and each Monday at 06:00 UTC. `dotnet`: format check, strict build, tests, and package audit. `web`: lint, format check, tests, build, and package audit. `coverage`: a coverage report in a PR comment and on the `badges` branch. It does not block a PR.
+- The package audit fails the run only on the weekly run. On a PR it does not block. Warnings as errors run in CI only, so a local build on a new SDK does not fail.
+- Dependabot opens weekly update PRs for NuGet, npm, and GitHub Actions.
 - Pre-commit: format and lint on staged files. Pre-push: build and tests.
 - The report shows totals and each file under 80% lines or 80% branches.
 - The front end uses `pnpm test:coverage` (`@vitest/coverage-v8`).
