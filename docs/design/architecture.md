@@ -8,21 +8,27 @@ Sections follow the arc42 template (https://docs.arc42.org/home/), reduced to wh
 
 ### Projects
 
-| Project                | Holds                                                                          | Calls       |
-| ---------------------- | ------------------------------------------------------------------------------ | ----------- |
-| `Api`                  | `Program.cs`, the composition root, and the route `GET /health`                | Nothing     |
-| `Api.Tests`            | The tests of the API over HTTP, with a fake stories accessor                   | `Api`       |
-| `Api.IntegrationTests` | The tests that start the real app, with `WebApplicationFactory`                | `Api`       |
-| `Managers`             | `FeedManager`                                                                  | `Accessors` |
-| `Accessors`            | `StoriesAccessor`                                                              | Nothing     |
-| `Common`               | Enums, constants, DTOs, `CriteriaBase` and the exceptions shared by all layers | Nothing     |
+| Project                | Holds                                                                                | Calls                                |
+| ---------------------- | ------------------------------------------------------------------------------------ | ------------------------------------ |
+| `Api`                  | `Program.cs`, the composition root, and the route `GET /health`                      | `Managers`, `Accessors`, `Utilities` |
+| `Api.Tests`            | The tests of the API over HTTP, with a fake stories accessor                         | `Api`                                |
+| `Api.IntegrationTests` | The tests that start the real app, with `WebApplicationFactory`                      | `Api`                                |
+| `Managers`             | `FeedManager`                                                                        | `Accessors`                          |
+| `Accessors`            | `Stories` (`StoriesAccessor`), `HackerNewsClient`, and `Extensions` (`AddAccessors`) | `Utilities`                          |
+| `Utilities`            | `Log`, `Cache`, `HttpClient`, and `Extensions` (`AddUtilities`, `AddJsonHttpClient`) | Nothing                              |
+| `Testing`              | The test helpers and fakes that the test projects share                              | `Common`                             |
+| `Common`               | Enums, constants, DTOs, `CriteriaBase` and the exceptions shared by all layers       | Nothing                              |
 
 ### Interfaces
 
-| Interface          | Project   | Implemented by    |
-| ------------------ | --------- | ----------------- |
-| `IFeedManager`     | Managers  | `FeedManager`     |
-| `IStoriesAccessor` | Accessors | `StoriesAccessor` |
+| Interface          | Project   | Implemented by      |
+| ------------------ | --------- | ------------------- |
+| `IFeedManager`     | Managers  | `FeedManager`       |
+| `IStoriesAccessor` | Accessors | `StoriesAccessor`   |
+| `IHttpClient`      | Utilities | `JsonHttpClient`    |
+| `ICacheUtility`    | Utilities | `CacheUtility`      |
+| `ILog<T>`          | Utilities | `Log<T>`            |
+| `IHumanVerifier`   | Api       | `TurnstileVerifier` |
 
 ### Controllers
 
@@ -35,9 +41,6 @@ Sections follow the arc42 template (https://docs.arc42.org/home/), reduced to wh
 
 Each route passes the request cancellation token in the criteria. The exception handlers turn an error from the manager into a problem details answer.
 
-### Response types
-
-`StoryResponse` has `Type` (a `StoryType`, sent as its name) and `Poll`. `Poll` is a `PollResponse` with `Options` and `OptionCount`, or null when the item is not a poll. Each `PollOptionResponse` has `Id`, `Text`, and `Votes`. `StoriesMapper` does not send `Poll.OptionIds`.
 `AuthorsController` in `Api` has the route `api/v1/authors` and takes `IFeedManager`. It maps and calls. It holds no rule, it never calls an accessor, and it adds no check: only `FeedManager` validates.
 
 | Route                              | Calls                                                                      | Answer                                                                               |
@@ -48,6 +51,10 @@ Each route passes the request cancellation token in the criteria. The exception 
 - A null profile or a null page gives `Problem(statusCode: 404, title: "The author is not known.")`. It is a mapping of a null result, not a rule. The 404 answer has no `ETag` and no cache headers.
 - `AuthorStoriesRequest` takes `page`, `pageSize` and `search` only. `AuthorsMapper.ToQuery` sets `Feed` `Top`, `Sort` `Rank`, `Trending` false and `OnlyWithLink` false. The accessor ignores these four values.
 - Each route lists `ProducesResponseType` for 200, 304, 400 (`ValidationProblemDetails`), 404, 403, 500 and 503 (`ProblemDetails`, `application/problem+json`).
+
+### Response types
+
+`StoryResponse` has `Type` (a `StoryType`, sent as its name) and `Poll`. `Poll` is a `PollResponse` with `Options` and `OptionCount`, or null when the item is not a poll. Each `PollOptionResponse` has `Id`, `Text`, and `Votes`. `StoriesMapper` does not send `Poll.OptionIds`.
 
 ### Component layout
 
@@ -73,7 +80,7 @@ Each manager, accessor, and utility is one folder named for the component, for e
 The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `MapOpenApi` serves it at `GET /openapi/v1.json`. No hand-written copy exists, so the document follows the controller.
 
 - `StoriesController` joins the group `v1` with `ApiExplorerSettings(GroupName = "v1")`.
-- Each route declares its answers with `ProducesResponseType`: 200 with the response type, 400 as `ValidationProblemDetails`, and 500 and 503 as `ProblemDetails`. The errors use the content type `application/problem+json`.
+- Each route declares its answers with `ProducesResponseType`: 200 with the response type, 400 as `ValidationProblemDetails`, and 403, 500 and 503 as `ProblemDetails`. `GET /api/v1/stories` also declares 304. The errors use the content type `application/problem+json`.
 - An unknown path under `/openapi` answers 404. The fallback of the web app never answers it.
 
 ### HTTP client
@@ -114,7 +121,7 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 
 - The cookie `nf_session` holds the issue time, the expiry time, and an HMAC-SHA256 of both. The key is `Session:SigningKey`. The cookie is `HttpOnly` and `SameSite=Strict`, has `Path=/api`, and has `Secure` on HTTPS. `Max-Age` is the time that is left.
 - `IsValid` is true when `Required` is false, or when the cookie has a correct signature and has not expired. A broken cookie gives false and never throws.
-- `Renew` sets a new cookie when `Required` is true, the cookie is valid, and less than half of `Lifetime` is left. The new expiry is the earlier of now plus `Lifetime` and the issue time plus `AbsoluteLifetime`.
+- `Renew` sets a new cookie when `Required` is true, the cookie is valid, and less than half of `Lifetime` is left. When the new expiry is not later than the current expiry, `Renew` sets no cookie. The new expiry is the earlier of now plus `Lifetime` and the issue time plus `AbsoluteLifetime`.
 - The section `Session` has `Required` (false by default), `Lifetime` (24 hours by default), `AbsoluteLifetime` (7 days by default), and `SigningKey`.
 - `Lifetime` must be above zero. `AbsoluteLifetime` must be above `Lifetime`. `SigningKey` must have at least 32 characters when `Required` is true. The app does not start when a setting is not valid.
 - When `Required` is false and `SigningKey` is empty, the app makes a random key at start.
@@ -126,7 +133,7 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 
 - `VerifyHumanCriteria` derives from `CriteriaBase` and has `ChallengeToken` and `RemoteIp`. `TurnstileRequest` and `TurnstileResponse` are the body of `siteverify` and its answer.
 - `TurnstileVerifier` posts the request with the keyed `IHttpClient` named `Turnstile`. It does not retry the POST. It sends `remoteip` only when the address is known.
-- A token that is empty or longer than 2048 characters gives `false` with no call to the service. A token that the service refuses gives `false`.
+- A token that is null, empty, only white space, or longer than 2048 characters gives `false` with no call to the service. A token that the service refuses gives `false`.
 - A service that does not answer, or answers with an empty body, gives a `NewsFeedException`. It never counts as a pass. A cancel by the caller stays a cancel.
 - The section `HumanVerification` has `SiteKey`, `SecretKey`, `VerifyUrl`, and `ScriptUrl`. `VerifyUrl` is an absolute https address that ends with a slash. Plain http is allowed for a loopback host only. `ScriptUrl` is an absolute https address.
 - `SiteKey` and `SecretKey` are required only when `Session:Required` is true. The repository holds no key. The app does not start when a setting is not valid.
@@ -156,7 +163,7 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 
 - `FeedManager` rejects a number that `StoriesSort` does not define. The error names the field `sort`.
 - `StoriesQueryRules.Order` is a private static method of `Accessors/Stories`. `Rank` keeps the feed order. `Newest` and `Oldest` order by the story time. `Points` and `Comments` order from the largest number. A tie keeps the feed order, so the sort is stable and the rank of a story does not change.
-- `GetPage` runs the type filter, then the trending filter, then the link filter, then the sort, then the paging. When `query.OnlyWithLink` is true, the link filter keeps the stories that have a url.
+- `GetPage` runs the type filter, then the trending filter, then the link filter, then the search, then the sort, then the paging. When `query.OnlyWithLink` is true, the link filter keeps the stories that have a url.
 
 ### Type filter
 
@@ -193,11 +200,11 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 
 ### The top feed snapshot
 
-| Key            | Fresh for                  | Content                                           |
-| -------------- | -------------------------- | ------------------------------------------------- |
-| `feed:{feed}`  | `Stories:FreshFor` (5 min) | The ranked stories of one feed                    |
-| `item:{id}`    | 15 min                     | One story, or no story for a skipped item         |
-| `pollopt:{id}` | 15 min                     | One poll option, or no option for a skipped item  |
+| Key            | Fresh for                  | Content                                          |
+| -------------- | -------------------------- | ------------------------------------------------ |
+| `feed:{feed}`  | `Stories:FreshFor` (5 min) | The ranked stories of one feed                   |
+| `item:{id}`    | 15 min                     | One story, or no story for a skipped item        |
+| `pollopt:{id}` | 15 min                     | One poll option, or no option for a skipped item |
 
 - `StoriesAccessor.GetStoriesAsync` reads the snapshot of the feed of the query and returns the page of the query. The page holds the stories of that page, the totals, and `UpdatedAt`. `UpdatedAt` is the time of the load.
 - When the snapshot is not fresh, the accessor loads it again. Callers that arrive during the load share it.
@@ -208,7 +215,7 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 ### The load of the top feed
 
 1. Get the list of ids from `topstories.json`.
-2. Fetch the items that are not in the cache, at most `Stories:MaxConcurrency` (8) requests at the same time. An item that fails is logged and left out. A load where every item fails throws.
+2. Fetch the items that are not in the cache, at most `Stories:MaxConcurrency` (8) requests at the same time. An item that fails is logged and left out. A load where no story loads throws.
 3. Fetch the options of each poll through `pollopt:{id}`, at most `Stories:MaxConcurrency` at the same time. A failed option is logged and left out.
 4. Keep the first `Stories:MaxStories` (500) stories. Rank them from 1 in feed order. Set `FetchedAt` to the time of the load.
 5. Log the miss with the stories, the item requests, and the duration.
@@ -260,7 +267,7 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 - `StoriesAccessor.GetCommentsAsync` reads the story, then the first `limit` `kids` of the story. It keeps the order of the `kids`. It sends at most `Stories:MaxConcurrency` (8) item requests at the same time.
 - A story that is missing, deleted, dead, or without `kids` gives an empty list.
 - The comments do not use the item cache. They have their own key.
-- A comment that fails is logged and left out. A load where every comment fails throws `NewsFeedException`, so the cache never keeps an empty list.
+- A comment that fails is logged and left out. A load where every comment request fails throws `NewsFeedException`, so the cache does not keep that empty list.
 - When the story fails to load, the accessor logs a warning and throws `NewsFeedException` with the message "The comments are not available." and the cause as inner exception.
 - The accessor trusts `Limit`. The caller sets it.
 
@@ -277,12 +284,12 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 - `UseResponseCompression` runs before the exception handler. Compression is on for HTTPS. The providers are Brotli (level `Fastest`), then gzip. The MIME types are the defaults plus `application/problem+json`. Static files keep their `Vary: Accept-Encoding` header.
 - `StaticAssetCache.Apply` sets `Cache-Control` on static files by file name:
 
-| File                                                                                                                  | `Cache-Control`                       |
-| --------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| `index.html`                                                                                                          | `no-cache`                            |
-| `favicon.svg`                                                                                                         | `public, max-age=300`                 |
-| A build file: a hash of 8 or more characters before the extension `js`, `css`, `woff`, `woff2`, `png`, `svg` or `ico` | `public, max-age=31536000, immutable` |
-| Any other file                                                                                                        | No header                             |
+| File                                                                                                                                 | `Cache-Control`                       |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- |
+| `index.html`                                                                                                                         | `no-cache`                            |
+| `favicon.svg`                                                                                                                        | `public, max-age=300`                 |
+| A build file: `-` and a hash of 8 or more letters or digits before the extension `js`, `css`, `woff`, `woff2`, `png`, `svg` or `ico` | `public, max-age=31536000, immutable` |
+| Any other file                                                                                                                       | No header                             |
 
 - `UseStaticFiles` and `MapFallbackToFile` both use `StaticAssetCache.Apply`.
 
@@ -328,7 +335,7 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 ### Fonts
 
 - The app loads no font from another host.
-- After `ng build`, a preload link for the two body fonts is added to the built `index.html`.
+- After `ng build`, a preload link for the body font (Rubik 400) and the display font (Plus Jakarta Sans) is added to the built `index.html`.
 
 ### Dev server
 
@@ -366,7 +373,7 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 - `features/stories/data/stories.models.ts` holds the types of the API responses: `StoryItem`, `StoryType`, `PollOption`, `PollResults`, `Comment`, `CommentsResponse`, and `StoriesResponse`.
 - `StoryItem` has `type` (`StoryType`: `Story`, `Job`, or `Poll`) and `poll` (`PollResults` with `options` and `optionCount`, or `null` for a story that is not a poll).
 - Each field has the name of the field in the JSON. A nullable C# field is `T | null`. The ids and the times are strings.
-- The file holds data only. It has no logic. `StoriesQuery` holds the `page` and the `pageSize`, and `DEFAULT_QUERY` holds the first page of `PAGE_SIZE` stories.
+- The file holds data only. It has no logic. `StoriesQuery` holds `page`, `pageSize`, `search`, `sort`, `hasLink`, `feed`, `trending`, and `type`, and `DEFAULT_QUERY` holds the first page of `PAGE_SIZE` stories with no filter.
 
 ### API client
 
@@ -379,10 +386,10 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 
 - **Wrapped Material:** a shared component wraps a Material part that the app reuses. A feature passes data in and gets events out. Each wrapper keeps its Material overrides in one place, with no `::ng-deep`.
 
-| Shared component | Wraps                     | Inputs and outputs                                                                                         |
-| ---------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `app-segmented`  | `mat-button-toggle-group` | `options` (id, label, shortLabel, icon, selected, count, disabled, showLabel), `label`, `multiple`; `pick` |
-| `app-pager`      | `matButton`, `matInput`   | `page`, `pageCount`, `summary`, `busy`; `pageChange`                                                       |
+| Shared component | Wraps                     | Inputs and outputs                                                                                                |
+| ---------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `app-segmented`  | `mat-button-toggle-group` | `options` (id, label, shortLabel, icon, selected, count, disabled, title, showLabel), `label`, `multiple`; `pick` |
+| `app-pager`      | `matButton`, `matInput`   | `page`, `pageCount`, `summary`, `busy`; `pageChange`                                                              |
 
 - **Segmented look:** `app-segmented` reads five CSS custom properties, and each has a default: `--segmented-padding`, `--segmented-text-size`, `--segmented-icon-display`, `--segmented-label-display`, and `--segmented-short-display`. A parent sets them on the element.
 
@@ -435,7 +442,7 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 - `StoriesStore.searchText` follows the URL. `setSearch` shows the text at once. After 300 ms without typing, the store navigates with the text and page 1, and replaces the history entry.
 - `queryFromParams` reads `search` and cuts it to `SEARCH_MAX_LENGTH` (100), the API limit. `queryToParams` writes `search` only when it is not empty. `StoriesApiClient` sends it only when it is not empty.
 - With a search text, `app-empty-state` says `No stories match "<text>"` and offers "Clear search". The button empties the search and moves the focus to `search-input`.
-- With the Polls filter on and no search text, `app-empty-state` says "No polls in this feed." (`empty.polls`) and offers "Show all types" (`empty.showAllTypes`). The button calls `StoriesStore.setType(null)`.
+- With the Polls filter on, no search text and no link filter, `app-empty-state` says "No polls in this feed." (`empty.polls`) and offers "Show all types" (`empty.showAllTypes`). The button calls `StoriesStore.setType(null)`.
 - With the Trending filter on and no search text, no link filter and no Polls filter, `app-empty-state` says "No trending stories in this feed." (`empty.trending`) and offers "Turn off Trending" (`empty.trendingOff`). The button calls `StoriesStore.setTrending(false)`.
 
 ### Pager
@@ -457,7 +464,7 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 - `savedPageCount` is at least 1. `savedPage` cuts one page of `PAGE_SIZE` stories.
 - `SavedView` (`saved-view.ts`) is provided in root. It reads the query of `StoriesStore` (search, sort, Trending, hasLink, type) and gives the `page` and the `listing` (one page of the saved stories). It makes no API call. `goToPage` sets the page. A new query goes back to page 1.
 - The bookmark button of `app-story-actions` calls `SavedStore.toggle`. It is a native button with `aria-pressed` from `isSaved`. Its name is "Save link" or "Remove bookmark" from the keys `table.save` and `table.unsave`.
-- "Saved" is the fifth chip of `app-feed-chips`, with the count of `SavedStore`. It is off while nothing is saved. The model `showSaved` holds the choice. A click on a feed chip leaves the Saved view.
+- "Saved" is the seventh chip of `app-feed-chips`, with the count of `SavedStore`. It is off while nothing is saved. The model `showSaved` holds the choice. A click on a feed chip leaves the Saved view.
 - `app-stories` shows the Saved view with the `SavedView` listing. The view stops `StoriesStore` from loading while it shows (`paused`). The page sets this in the click handler. The URL does not hold the Saved view.
 - `paused` also stops the store while the author page shows (see "Author page"). The shell creates the store before the lazy author page loads, so `paused` starts true when the first path begins with `/authors/` (`Location.path()`). Without this, a direct visit to an author page sends one request to `/api/v1/stories`.
 - `app-empty-state` says "Nothing saved yet. Use the bookmark on a story." when nothing is saved, and "No saved stories match these filters." when the filters hide every saved story. With a search text, it shows the search message and "Clear search" in place of these two messages.
@@ -506,7 +513,7 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 
 - `AuthorPage` (`features/authors/author-page.ts`) has the selector `app-author-page` and `OnPush`. It provides `AuthorStore` and does not use the stories store for data.
 - When the page is created, it sets `StoriesStore.paused` to true. In `DestroyRef.onDestroy` it sets it to false. The shell loads the top list on every page, so the flag stops that load while the page shows. The shell does not change.
-- The page shows, in order: a link "Back to stories" (`routerLink="/"`, key `author.back`); an `<h1>` with the author id; the karma, the account age (`formatRelativeTime` of `created`), and the count of posts; the `about` text; the stale note when `isStale` is true; `app-search-field` with `inputId="search-input"`; the note `author.capNote`; and a card.
+- The page shows, in order: a link "Back to stories" (`routerLink="/"`, key `author.back`); an `<h1>` with the author id; the `about` text; the join month (`author.joined`); the karma, the count of posts, and the account age in whole years or days (`Intl.NumberFormat`); the stale note when `isStale` is true; `app-search-field` with `inputId="search-input"`; the note `author.capNote`; and a card.
 - The `about` text goes through `linkify`. Only `http` and `https` addresses become links, with `rel="noopener noreferrer nofollow ugc"`. The page never uses `innerHTML`.
 - The card holds the list container `<div id="stories-list" tabindex="-1">`, the target of the skip link, and `app-pager` when the total is above 0. The container shows `app-story-table-skeleton` while the stories load, the error text with a Retry button when `AuthorStore.error` has a value, the empty text (or the no-match text with Clear search) when the total is 0, and `app-story-table` otherwise.
 - A 404 (`error.kind` is `notFound`) shows the text `author.notFound` and the back link, and nothing else. Another error shows `author.error` and a Retry button that calls `AuthorStore.retry()`.
@@ -538,7 +545,7 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 
 ### Story table
 
-- `app-story-table` (`features/stories/components`) is a `mat-table` on native table elements, with `OnPush`. Its inputs are `stories`, `firstRank`, `caption`, and `linkAuthor` (default true, passed to `app-story-title`; the author page sets it to false).
+- `app-story-table` (`features/stories/components`) is a `mat-table` on native table elements, with `OnPush`. Its inputs are `stories`, `firstRank`, `caption`, `linkAuthor` (default true, passed to `app-story-title`; the author page sets it to false), and `busy` (default false: a progress bar shows and the table has `aria-busy`).
 - The columns are "#", "Story & domain", "Points", "Comments", "Posted", and "Actions". Each header is plain text in a `<th scope="col">`. No column sorts the list. The table has no ARIA grid roles.
 - The `<caption>` is visually hidden and shows the key `table.caption`, for example "Showing 1-10 of 45 stories". `app-stories` shows the same text in a line above the list, with `aria-hidden="true"`.
 - The rank is `firstRank` plus the row index, with two digits. `app-stories` sets `firstRank` to `(page - 1) * pageSize + 1`.
@@ -548,9 +555,8 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 
 ### Story title
 
-- `app-story-title` (`features/stories/components`) has the inputs `title`, `link`, `author`, `domain`, `age`, and `poll` (default false). It shows the title link, the domain, the author, and the age.
+- `app-story-title` (`features/stories/components`) has the inputs `title`, `link`, `author`, `rank`, `domain`, `age`, `trending`, `poll` (default false), and `linkAuthor` (default true). It shows the title link, the domain, the author, the age, and a flame when `trending` is true.
 - When `poll` is true, a tag with the key `table.poll`, "Poll", shows after the title. The table passes `!!row.story.poll`. A truthy test is needed because a page that `sessionStorage` cached before polls existed has no `poll` field.
-- `app-story-title` (`features/stories/components`) has the inputs `title`, `link`, `author`, `domain`, `age`, and `linkAuthor` (default true). It shows the title link, the domain, the author, and the age.
 - The table passes the `url` of the story as `link`. A story with no `url` gets its `discussionUrl` and the domain `news.ycombinator.com`. Any other domain is the host name without `www.`.
 - Each link has `target="_blank"` and `rel="noopener noreferrer"`. The title has a visually hidden text from the key `table.openLink`.
 - The author is a native link to `/authors/{author}` with the visible text "@author" and the accessible name from the key `table.authorLink` ("Stories by {{author}}"). Only one of the two lines (`by-line`, `age-line`) is visible at each width, so a screen reader reads one link. An empty author and `linkAuthor` false (the author page) show plain text. Below 900 px the link has a 44 px touch target.
@@ -558,7 +564,7 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 
 ### Story actions
 
-- `app-story-actions` (`features/stories/components`) has the inputs `story`, `detailsId`, and `open`, and the output `toggled`. It shows the bookmark button and the comments arrow.
+- `app-story-actions` (`features/stories/components`) has the inputs `story`, `detailsId`, `link`, and `open`, and the output `toggled`. It shows the bookmark button and the comments arrow. Below 900 px it also shows a link that opens `link` in a new tab.
 - The arrow is a native button. It is disabled when `commentCount` is 0 and the story has no poll. It sets `aria-expanded` from `open`, `aria-controls` from `detailsId`, and its name is "Show comments" or "Hide comments" from the keys `table.showComments` and `table.hideComments`.
 - For a poll the name is "Show poll results" or "Hide poll results" from the keys `table.showPoll` and `table.hidePoll`. A `computed` picks the key with `if` and `else`. The poll test is truthy (`!!story().poll`), as in the story title.
 - `app-story-table` shows the component in the column "Actions". Below 900 px the bookmark and the arrow take grid areas of the card.
@@ -575,9 +581,9 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 ### Story comments
 
 - `app-story-comments` (`features/stories/components`) has the inputs `storyId` and `discussionUrl`. It loads the comments with `StoriesApiClient.comments(storyId)`.
-- While the comments load, it shows 3 skeleton lines. Then it shows each comment as "@author, age" and the text. The author is a link to `/authors/{author}` with the name from the key `table.authorLink`. An empty author stays text. The text uses interpolation and never `innerHTML`.
+- While the comments load, it shows 3 skeleton lines. Then it shows each comment as "@author · age" and the text. The author is a link to `/authors/{author}` with the name from the key `table.authorLink`. An empty author stays text. The text uses interpolation and never `innerHTML`.
 - A story with no comments shows the key `comments.empty`. A failed load shows the key `comments.error`, "Could not load the comments.", and the button "Retry", which loads the comments again.
-- The link "Read the full discussion" always shows. It opens `discussionUrl` in a new tab with `rel="noopener noreferrer"`. It is full width below 600 px.
+- The link "Read full discussion" (`comments.readAll`) always shows, and it is disabled while the comments load. It opens `discussionUrl` in a new tab with `rel="noopener noreferrer"`. Below 900 px it sits at the end of the heading line.
 - `StoriesApiClient.comments` makes no retry, because the API already retries the web service. It keeps a list for 5 minutes, up to 40 stories, and does not keep a failure.
 - `app-story-table` has one details row for each story, with the id `details-{id}`. The row is hidden when the comments are closed. The comments fade in. With reduced motion the row does not change size.
 
@@ -622,12 +628,12 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 
 ## Crosscutting rules
 
-- `ILog<T>` has `Information`, `Warning`, and `Failure` (the Error level). The template stays a template, so the values are named fields in the log. An exception goes as an exception, not as text in the message. `AddUtilities()` registers `ILog<>` as a singleton.
+- `ILog<T>` has `Information`, `Warning`, and `Failure` (the Error level). The template stays a template, so the values are named fields in the log. An exception goes as an exception, not as text in the message. `AddUtilities(services, configuration)` registers `ILog<>` as a singleton.
 - Each class logs through `ILog<T>` with a constant message template. The values are named fields. A string with `$` breaks the named fields.
 - A log field never holds a client address.
 - A catch block never swallows an exception: it logs it, handles it, or lets it go up.
 - CI (`ci.yml`) is meant to run the unit tests and the end-to-end tests on each PR and each push to `main`. `dotnet`: format check, strict build, tests, and package audit. `web`: lint, format check, tests, build, and package audit. `coverage`: a coverage report in a PR comment and on the `badges` branch. It does not block a PR. At this time the triggers are off, so the owner starts a run by hand.
-- The package audit fails the run only on the weekly run. On a PR it does not block. Warnings as errors run in CI only, so a local build on a new SDK does not fail.
+- The package audit fails the run only on a `schedule` run. `ci.yml` has no schedule now, so the audit never fails a run. Warnings as errors run in CI only, so a local build on a new SDK does not fail.
 - Dependabot opens weekly update PRs for NuGet, npm, and GitHub Actions.
 - Pre-commit: format and lint on staged files. Pre-push: build and tests.
 - The report shows totals and each file under 80% lines or 80% branches.
@@ -650,16 +656,16 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 - Styles allow `unsafe-inline`, because Angular adds the styles of each component to the page as inline elements.
 - `webapp/tests/e2e` is a private pnpm project with Playwright. The project `smoke` has `testDir` `./smoke` and `baseURL` from `E2E_BASE_URL`. It uses one worker and no retry.
 - `watchCsp(page)` collects the console messages that name `Content-Security-Policy` and the `securitypolicyviolation` events, and returns the list.
-- The checks tagged `@smoke` check that `GET /health` answers 200, that `/` loads and shows `app-root`, and that `/` loads with an empty list from `watchCsp`. The checks assume no story data and no fixed host.
+- The checks tagged `@smoke` wait for a cold start, check that `GET /health` answers 200, that `/` shows `app-root` with an empty list from `watchCsp`, that the list shows at least one story, that a search and the next button change the list, and that axe finds no violation. They need live story data and assume no fixed host.
 - The run needs the API with the built web app.
 - The project `chromium` runs when `E2E_BASE_URL` is not set. It has `testDir` `./specs`, one worker, and no retry. Its `webServer` starts `dotnet run --project ../../../backend/src/Api --no-launch-profile` on port 4311, or on `E2E_API_PORT`.
 - The server runs with `ASPNETCORE_ENVIRONMENT` set to `Production` and `ASPNETCORE_WEBROOT` set to `webapp/dist/web/browser`. It is ready when `GET /health` answers 200.
 - `webapp/tests/fake-hn` is a private Node project with no packages. `pnpm start` runs `server.mjs` on port 4310, or on `FAKE_HN_PORT`. The server uses only Node built-in modules.
-- The fake server answers `GET /v0/topstories.json`, `GET /v0/newstories.json`, `GET /v0/beststories.json`, `GET /v0/jobstories.json`, and `GET /v0/item/<id>.json`. An unknown item gives `null`. An unknown path gives 404. The top list holds the 45 stories and the 2 polls, in descending order of score. The polls are in no other list. A test that replaces the stories with `/__control/stories` gets a top list with only those stories, until `/__control/reset`. The new list is in descending order of time. The best list holds the 20 stories with the most comments. The job list holds 6 job posts.
+- The fake server answers `GET /v0/topstories.json`, `GET /v0/newstories.json`, `GET /v0/beststories.json`, `GET /v0/askstories.json`, `GET /v0/showstories.json`, `GET /v0/jobstories.json`, `GET /v0/updates.json`, and `GET /v0/item/<id>.json`. An unknown item gives `null`. An unknown path gives 404. The top list holds the 45 stories and the 2 polls, in descending order of score. The polls are in no other list. A test that replaces the stories with `/__control/stories` gets a top list with only those stories, until `/__control/reset`. The new list is in descending order of time. The best list holds the 20 stories with the most comments. The job list holds 6 job posts. The ask and show lists hold 12 items each.
 - `buildStories(seed, count)` builds the stories, 45 by default. With the 2 polls, the top list has 47 items. The same seed gives the same stories. Every second story has the title word "Rust", every seventh story has no `url`, and every fifth story has `text`.
 - `buildPolls(seed)` builds two poll items and their `pollopt` items. The first poll has three options with votes. The second poll has three options with 0 votes. Only the top list names the two polls, and no list names a poll option. The fixture exports `FAKE_POLL_IDS` for the two ids.
 - The fake server answers `GET /v0/user/<id>.json` for every author in the data, with `id`, `created`, `karma`, and `submitted`. `buildUsers(items)` builds the users. `submitted` holds the ids of the items of the user, newest first. An unknown user, such as `nobody`, gives `null`. The `fakeHn` fixture has `user(id)` and `poll(id)` to read them.
-- The control paths under `/__control/` are `reset`, `delay`, `fail`, `stories`, and `requests`. A bad control body gives 400.
+- The control paths under `/__control/` are `reset`, `delay`, `fail`, `fail-items`, `updates`, `stories`, and `requests`. A bad control body gives 400.
 - The `webServer` of the project `chromium` starts the fake server before the API. The API gets `HackerNews__BaseUrl` set to the address of the fake server. The `fakeHn` fixture in `fixtures.ts` resets the fake server before each test.
 - `pnpm test` in `webapp/tests/e2e` first runs `scripts/build-web-if-stale.mjs`. The script builds `webapp` when the build is missing or older than a source file.
 - `AppPage` opens the page and runs an axe scan with the WCAG 2.0 to 2.2 rules at levels A and AA. The test from `fixtures.ts` fails on a content policy violation, through `watchCsp`.
@@ -691,7 +697,7 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 - The step "Keep the session signing key that Azure has" runs before the deploy of the Bicep file. It reads `Session__SigningKey` from the web app. When the key has fewer than 32 characters, it makes a new one with `openssl rand -hex 32`. It masks the key in the log and gives it to the deploy as `SESSION_SIGNING_KEY`. The key stays the same between deploys.
 - The session cookie `nf_session` is `HttpOnly` and `SameSite=Strict`, and is limited to `/api`. A script cannot read it.
 - `webapp/tests/snapshots` is a private pnpm project with Node and TypeScript. It makes pictures of the pages for a reviewer. `pnpm snapshots` takes one of the options `--check`, `--stale`, `--diff`, or `--all`.
-- `pages.ts` lists the pages `list`, `paging-busy`, `loading`, and `error`. The page `list` has the route `/` and is ready when the tenth row shows. A capture is one page at the widths 360 px and 1100 px in the themes light and dark.
+- `pages.ts` lists the pages `list`, `paging-busy`, `loading`, `empty`, `error`, `story-without-link`, `comments-expanded`, and `author`. The page `list` has the route `/` and is ready when the tenth row shows. A capture is one page at the widths 360 px and 1100 px in the themes light and dark.
 - `capture.ts` starts the fake Hacker News server on port 4320 and the API on port 4321, or on `FAKE_HN_PORT` and `E2E_API_PORT`. The ports differ from the ports of `webapp/tests/e2e`. It opens Chromium with English, UTC, a fixed clock, and reduced motion, and writes PNG files to `docs/screens`. The web build must exist.
 - `sources.ts` lists the source files of each page, and the app files that draw no page, with a reason. `sources.test.ts` fails when an app file is in no list. Update the lists when a file moves.
 - `hash.ts` hashes the source files of a page. A line ending does not change the hash. `docs/screens/manifest.json` holds the hash of each picture. A page is stale when its hash changed or its picture is missing.
@@ -702,14 +708,14 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 
 - `AddJsonHttpClient` adds the standard resilience handler (`Microsoft.Extensions.Http.Resilience`) to each client. The values are set in one place, in `HttpClientServiceCollectionExtensions`. A test can change them through the optional `tuneResilience` callback.
 - Time-out of one attempt: 3 seconds. Time-out of the whole request: 10 seconds.
-- Retry: 3 attempts with exponential back-off and jitter. The first delay is 500 ms.
+- Retry: at most 3 retries (4 attempts) with exponential back-off and jitter. The first delay is 500 ms.
 - Circuit breaker: it opens at a failure ratio of 0.5 in a sampling time of 30 seconds with at least 10 calls. It stays open for 30 seconds. While it is open, the handler gets no call.
 - The parameter `retryUnsafeMethods` is false for a service where a retry does harm. The client then does not retry a POST.
 - `JsonHttpClient` reads a body for at most the time-out of the whole request. A body that stalls gives a `NewsFeedException` and one warning. A stalled body does not block a later call.
 
 ### Mutation tests
 
-- Stryker JS mutates the files in `mutate` in `webapp/stryker.config.mjs`. A new logic file joins the list in its own task. The list holds `features/stories/data/poll-shares.ts`.
+- Stryker JS mutates the files in `mutate` in `webapp/stryker.config.mjs`. A new logic file joins the list in its own task. The list holds `src/app/core/i18n/language.service.ts`, `src/app/core/theme.service.ts`, `src/app/core/stored-value.ts`, `src/app/features/authors/data/author-query.ts`, `src/app/features/authors/data/author.store.ts`, `src/app/features/authors/data/authors-api-client.ts`, and `src/app/features/stories/data/poll-shares.ts`.
 - Run `pnpm mutation` in `webapp`. `webapp/scripts/mutation.mjs` runs Stryker for each listed file with the spec of that file. It skips a file with no spec or not in the list. It keeps one cache and one HTML report for each file.
 - Thresholds: break below 60%, warn below 80%, good above 90%.
 - A surviving mutant means a weak test. We fix the test, not the threshold.
@@ -718,14 +724,14 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 
 ### Mutation tests for .NET
 
-- Stryker.NET mutates the service projects that have tests. The tool `dotnet-stryker` is pinned in `.config/dotnet-tools.json`.
+- Stryker.NET mutates the service projects in the list of `mutation-dotnet.mjs`: `NewsFeed.Managers.Feed.Service` and `NewsFeed.Accessors.Stories.Service`. The tool `dotnet-stryker` is pinned in `backend/.config/dotnet-tools.json`.
 - `backend/stryker-config.json` mutates `**/*.cs`. It leaves out `**/Extensions/**`, `**/*Options.cs`, `**/*Exception.cs`, `**/Tests/**`, `**/obj/**`, and `**/bin/**`.
 - Thresholds: break below 60%, warn below 80%, good above 90%. The reporters are `html`, `json`, and `progress`.
 - `backend/scripts/mutation-dotnet.mjs` restores the tool. It runs Stryker once for each row of its list, in `backend/src/<folder>/Tests`. A row names a test folder and a service project. It passes its arguments to Stryker. It writes the reports to `StrykerOutput/<project>`. It runs every row and exits with 1 if one row failed.
-- A project with tests gets a row in the list. A project with no tests gets no row.
+- Only `Managers/Feed` and `Accessors/Stories` have a row. The Cache, Log and HackerNewsClient projects have tests but no row.
 - A surviving mutant means a weak test. We fix the test, not the threshold.
 - The CI job `mutation` runs only when the owner starts `ci.yml` by hand with the input `mutation` set. It uploads the HTML reports as `mutation-reports`. A PR never runs it.
-- When `Session:Required` is true, `HumanSessionMiddleware` answers `403` to each request under `/api/v1/stories` that has no valid session cookie, and does not call the next step. A valid cookie is renewed when less than half of its lifetime is left. The session endpoint and the static files need no session. When `Session:Required` is false, the middleware passes every request on and sets no cookie.
+- When `Session:Required` is true, `HumanSessionMiddleware` answers `403` to each request under `/api/v1/stories` or `/api/v1/authors` that has no valid session cookie, and does not call the next step. A valid cookie is renewed when less than half of its lifetime is left. The session endpoint and the static files need no session. When `Session:Required` is false, the middleware passes every request on, except `/api/v1/session`, which it answers itself. It sets no cookie.
 
 ## Runtime view
 
