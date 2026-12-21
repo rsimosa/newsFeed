@@ -5,7 +5,7 @@ Web app that shows the newest Hacker News stories, with search and paging. Angul
 ## Read first
 - `docs/design/PROJECT.md`: the last locked ADR, the topic in ideation, and what comes next.
 - `docs/design/architecture.md`: the projects, folders, data types, rules, and call-chain diagrams. It binds every code change.
-- `docs/adr/`: the decisions and the reasons for them.
+- `docs/adr/`: the trade-off decisions and the reasons for them.
 
 ## Conventions
 - Trunk-based: short branches off `main`, merged by PR. `main` is always ready to release.
@@ -27,4 +27,4 @@ Web app that shows the newest Hacker News stories, with search and paging. Angul
 - Never log a client address. Never put a secret in the repository: real keys come from the release pipeline.
 - The front end uses pnpm. Where a skill says `npm` or `npx`, use `pnpm` or `pnpm dlx`.
 - Skills for Angular work: `angular-new-app` (create the app) and `angular-developer` (build in it).
-- Skills for the project process: `write-adr` (a decision: its own PR, approved by a reviewer, merged before any code it governs), `write-design` (`architecture.md` and the sequence diagrams), `write-ticket` (an issue), and `write-pr` (a pull request). Use them. Do not write these documents by hand.
+- Skills for the project process: `write-adr` (a trade-off decision that the owner states), `write-design` (`architecture.md` and the sequence diagrams), `write-ticket` (an issue), and `write-pr` (a pull request). Use them. Do not write these documents by hand.

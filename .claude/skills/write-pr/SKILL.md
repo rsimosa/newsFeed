@@ -19,5 +19,4 @@ One PR covers one issue. Use short sentences and active voice.
 
 ## Rules
 - The commits tell the story of the change: small, atomic, in dependency order.
-- An ADR PR holds the ADR and its diagram, and nothing else. A reviewer must approve it. It merges before the code that it governs.
 - A UI PR has screenshots at 360 px and 1100 px, and a link to the end-to-end recording.
