@@ -55,22 +55,12 @@ describe('StoryComments', () => {
 
   afterEach(() => http.verify());
 
-  it('shows the heading with the shown and the total number of comments', async () => {
+  it('shows the heading Top comments', async () => {
     const { fixture, element } = await render();
-    fixture.componentRef.setInput('commentCount', 94);
-    fixture.detectChanges();
     expect(element.querySelector('.heading')!.textContent).toBe('Top comments');
     http.expectOne(URL_PATH).flush(TWO);
     await fixture.whenStable();
-    expect(element.querySelector('.heading')!.textContent).toBe('Top comments (2 of 94)');
-  });
-
-  it('shows only the number of comments when all of them show', async () => {
-    const { fixture, element } = await render();
-    fixture.componentRef.setInput('commentCount', 2);
-    http.expectOne(URL_PATH).flush(TWO);
-    await fixture.whenStable();
-    expect(element.querySelector('.heading')!.textContent).toBe('Top comments (2)');
+    expect(element.querySelector('.heading')!.textContent).toBe('Top comments');
   });
 
   it('shows three skeleton lines and is busy while loading', async () => {

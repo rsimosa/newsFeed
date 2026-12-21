@@ -125,5 +125,6 @@ test('A phone shows cards @e2e', async ({ page }) => {
   await expect(row.locator('a.title')).toBeVisible();
   await expect(row.locator('.age-line')).toBeVisible();
   await expect(row.locator('td.c-points')).toBeVisible();
-  await expect(row.locator('a.comments')).toBeVisible();
+  await expect(row.locator('button.expand .expand-text')).toBeVisible();
+  await expect(row.locator('a.comments')).toBeHidden();
 });

@@ -120,9 +120,10 @@ describe('StoryTable', () => {
     expect(rows[1].querySelector('.hot')).toBeNull();
   });
 
-  it('has no separate open-link icon button', async () => {
+  it('gives the open-link button of the actions the address of the story', async () => {
     const { element } = await render([withUrl]);
-    expect(element.querySelector('td.c-actions ng-icon[name="phosphorArrowSquareOut"]')).toBeNull();
+    const link = element.querySelector<HTMLAnchorElement>('td.c-actions a.open-link')!;
+    expect(link.getAttribute('href')).toBe(withUrl.url);
   });
 
   it('measures the age again when the stories change', async () => {
@@ -257,15 +258,12 @@ describe('StoryTable', () => {
       expect(element.querySelector('.tag')!.textContent).toBe('Poll');
     });
 
-    it('closes the open row from the button Hide and puts the focus on the row button', async () => {
+    it('labels the expand button Hide while the row is open', async () => {
       const { fixture, element } = await render([withUrl]);
       await openDetails(fixture, element);
-      const hide = element.querySelector<HTMLButtonElement>('tr.details.open button.hide')!;
-      expect(hide.textContent).toContain('Hide');
-      hide.click();
-      fixture.detectChanges();
-      expect(element.querySelector('button.expand')!.getAttribute('aria-expanded')).toBe('false');
-      expect(document.activeElement).toBe(element.querySelector('button.expand'));
+      const text = element.querySelector('button.expand .expand-text')!;
+      expect(text.textContent).toBe('Hide');
+      expect(element.querySelector('tr.details.open button.hide')).toBeNull();
     });
 
     it('scrolls the details into view on a phone when a story opens below the fold', async () => {

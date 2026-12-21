@@ -2,7 +2,7 @@ import { MatButton } from '@angular/material/button';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { phosphorArrowRight, phosphorChats } from '@ng-icons/phosphor-icons/regular';
+import { phosphorChats } from '@ng-icons/phosphor-icons/regular';
 import { RouterLink } from '@angular/router';
 import { translateSignal, TranslocoService } from '@jsverse/transloco';
 import { formatRelativeTime } from '../../../shared/format-relative-time';
@@ -17,11 +17,11 @@ import { StoriesApiClient } from '../data/stories-api-client';
 @Component({
   selector: 'app-story-comments',
   imports: [MatButton, NgIcon, RouterLink],
-  providers: [provideIcons({ phosphorArrowRight, phosphorChats })],
+  providers: [provideIcons({ phosphorChats })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="comments" [attr.aria-busy]="state() === 'loading' || null">
-      <p class="heading">{{ heading() }}</p>
+      <p class="heading">{{ titleLabel() }}</p>
       <div class="body">
         @switch (state()) {
           @case ('loading') {
@@ -89,9 +89,9 @@ import { StoriesApiClient } from '../data/stories-api-client';
           target="_blank"
           rel="noopener noreferrer"
           ><span class="content"
-            ><ng-icon name="phosphorChats" aria-hidden="true" />{{ readAll()
-            }}<ng-icon name="phosphorArrowRight" aria-hidden="true" /></span
-        ></a>
+            ><ng-icon name="phosphorChats" aria-hidden="true" />{{ readAll() }}</span
+          ></a
+        >
       </div>
     </div>
   `,
@@ -254,11 +254,12 @@ import { StoriesApiClient } from '../data/stories-api-client';
     }
 
     .all {
+      --mat-button-filled-container-shape: var(--radius);
       white-space: nowrap;
     }
 
     .content {
-      display: inline-flex;
+      display: flex;
       align-items: center;
       gap: var(--space-2);
     }
@@ -332,9 +333,6 @@ export class StoryComments {
   /** The link to the full discussion. */
   readonly discussionUrl = input.required<string>();
 
-  /** The number of comments of the story. */
-  readonly commentCount = input(0);
-
   protected readonly titleLabel = translateSignal('comments.title');
   protected readonly loadingLabel = translateSignal('comments.loading');
   protected readonly errorLabel = translateSignal('comments.error');
@@ -352,24 +350,6 @@ export class StoryComments {
       return 'empty';
     }
     return 'loaded';
-  });
-
-  protected readonly heading = computed(() => {
-    const shown = this.shown();
-    if (this.state() === 'loading' || shown === 0) {
-      return this.titleLabel();
-    }
-    if (this.commentCount() > shown) {
-      return this.transloco.translate('comments.top', { shown, total: this.commentCount() });
-    }
-    return this.transloco.translate('comments.topAll', { count: shown });
-  });
-
-  private readonly shown = computed(() => {
-    if (!this.resource.hasValue()) {
-      return 0;
-    }
-    return this.resource.value().items.length;
   });
 
   protected readonly comments = computed(() => {

@@ -87,7 +87,7 @@ describe('StoryTitle', () => {
   });
 
   it.each([
-    ['shows the hot flame with a name for a trending story', true, 2, 'Hot'],
+    ['shows the hot flame with a name for a trending story', true, 3, 'Hot'],
     ['shows no flame for a story that does not trend', false, 0, null],
   ])('%s', async (_name, trending, count, label) => {
     const flames = (await render(trending)).querySelectorAll('.hot');

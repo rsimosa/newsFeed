@@ -23,6 +23,8 @@
     "save": "Save link",
     "unsave": "Remove bookmark",
     "poll": "Poll",
+    "pollToggle": "Poll results",
+    "commentsToggle": "Comments ({{count}})",
     "showPoll": "Show poll results",
     "hidePoll": "Hide poll results"
   },
@@ -33,8 +35,6 @@
     "empty": "No comments to show yet.",
     "readAll": "Read full discussion",
     "title": "Top comments",
-    "top": "Top comments ({{shown}} of {{total}})",
-    "topAll": "Top comments ({{count}})",
     "hide": "Hide"
   },
   "filter": {

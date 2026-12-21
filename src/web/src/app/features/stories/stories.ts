@@ -126,7 +126,7 @@ type View = 'Feed' | 'Saved';
     @media (max-width: 899px) {
       :host {
         gap: 16px;
-        --row-height: 150px;
+        --row-height: 120px;
         --head-height: 0px;
         --list-min-height: 15rem;
         padding-block-end: calc(4.5rem + env(safe-area-inset-bottom));

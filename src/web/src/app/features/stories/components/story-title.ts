@@ -58,6 +58,7 @@ import { translateSignal } from '@jsverse/transloco';
       }
     </div>
     <div class="meta by-line">
+      <span class="rank-top">{{ rank() }}</span>
       <a
         class="domain"
         [href]="link()"
@@ -68,7 +69,12 @@ import { translateSignal } from '@jsverse/transloco';
         >{{ domain() }}</a><span><ng-container [ngTemplateOutlet]="byAuthor" /></span>
     </div>
     <div class="meta age-line">
-      <span><ng-container [ngTemplateOutlet]="byAuthor" /></span><span>{{ age() }}</span>
+      <span>{{ age() }}</span><span class="author-part"
+        ><ng-container [ngTemplateOutlet]="byAuthor"
+      /></span>
+      @if (trending()) {
+        <ng-container [ngTemplateOutlet]="flame" />
+      }
     </div>
   `,
   styles: `
@@ -78,6 +84,7 @@ import { translateSignal } from '@jsverse/transloco';
 
     .age-line,
     .rank-inline,
+    .rank-top,
     .external {
       display: none;
     }
@@ -188,20 +195,9 @@ import { translateSignal } from '@jsverse/transloco';
         display: none;
       }
 
-      .title .hot-inline {
-        display: inline-flex;
-        margin-inline-start: var(--space-1);
-        vertical-align: middle;
-        translate: 0 -1px;
-      }
-
-      .external {
-        display: inline-flex;
-        margin-inline-start: var(--space-1);
-        vertical-align: middle;
-        translate: 0 -1px;
-        color: var(--color-on-surface-variant);
-        font-size: 14px;
+      /* On a phone the flame sits at the end of the meta line, and the link icon is in the actions. */
+      .age-line .hot {
+        margin-inline-start: auto;
       }
 
       .title-line {
@@ -210,23 +206,36 @@ import { translateSignal } from '@jsverse/transloco';
       }
 
       .by-line {
+        grid-area: top;
+        align-items: center;
+        gap: 0;
+        margin: 0;
+      }
+
+      .by-line > span:not(.rank-top) {
         display: none;
       }
 
-      .rank-inline {
-        display: block;
-        flex: none;
-        color: var(--color-on-surface-variant);
-        font-family: var(--font-mono);
-        font-size: 12px;
-        line-height: 22px;
-        font-variant-numeric: tabular-nums;
+      .rank-top {
+        display: inline;
       }
 
+      .by-line .domain:not(:empty)::before {
+        content: '·';
+        margin-inline: var(--space-2);
+      }
+
+      .rank-inline {
+        display: none;
+      }
+
+      /* 24 px high lines keep the title link a large enough touch target. */
       .title {
         -webkit-line-clamp: 3;
+        line-height: 24px;
       }
 
+      /* Three rows, all left aligned: the rank and the domain, the title, the age and the author. */
       .age-line {
         display: flex;
         align-items: center;
@@ -234,6 +243,15 @@ import { translateSignal } from '@jsverse/transloco';
         grid-area: meta;
         margin: 0;
         overflow: visible;
+      }
+
+      .age-line .author-part::before {
+        content: '•';
+        margin-inline-end: var(--space-2);
+      }
+
+      .tag {
+        display: none;
       }
 
       .age-line .author {

@@ -12,11 +12,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import {
-  phosphorArrowFatUp,
-  phosphorCaretUp,
-  phosphorChatCircle,
-} from '@ng-icons/phosphor-icons/regular';
+import { phosphorArrowFatUp, phosphorChatCircle } from '@ng-icons/phosphor-icons/regular';
 import { translateSignal, TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { formatRelativeTime } from '../../../shared/format-relative-time';
 import { StoryItem } from '../data/stories.models';
@@ -26,7 +22,7 @@ import { StoryComments } from './story-comments';
 import { StoryTitle } from './story-title';
 
 const HN_DOMAIN = 'news.ycombinator.com';
-const CLOSE_FALLBACK_MS = 400;
+const CLOSE_FALLBACK_MS = 500;
 
 interface StoryRow {
   story: StoryItem;
@@ -62,7 +58,7 @@ function domainOf(url: string | null): string {
     StoryTitle,
     TranslocoPipe,
   ],
-  providers: [provideIcons({ phosphorArrowFatUp, phosphorCaretUp, phosphorChatCircle })],
+  providers: [provideIcons({ phosphorArrowFatUp, phosphorChatCircle })],
   template: `
     <div class="wrap">
       @if (busy()) {
@@ -150,6 +146,7 @@ function domainOf(url: string | null): string {
             <app-story-actions
               [story]="row.story"
               [detailsId]="row.detailsId"
+              [link]="row.link"
               [open]="expanded().has(row.story.id)"
               (toggled)="toggle(row.story.id)"
             />
@@ -172,13 +169,8 @@ function domainOf(url: string | null): string {
                     <app-story-comments
                       [storyId]="row.story.id"
                       [discussionUrl]="row.story.discussionUrl"
-                      [commentCount]="row.story.commentCount"
                     />
                   }
-                  <button type="button" class="hide" (click)="hide(row.story.id, row.detailsId)">
-                    {{ hideLabel() }}
-                    <ng-icon name="phosphorCaretUp" aria-hidden="true" />
-                  </button>
                 </div>
               </div>
             }
@@ -356,10 +348,6 @@ function domainOf(url: string | null): string {
       overflow: hidden;
     }
 
-    .hide {
-      display: none;
-    }
-
     @keyframes details-fade {
       from {
         opacity: 0;
@@ -370,13 +358,13 @@ function domainOf(url: string | null): string {
       .reveal {
         animation: none;
         transition:
-          grid-template-rows 320ms var(--ease-out),
-          opacity 320ms var(--ease-out);
+          grid-template-rows 420ms var(--ease-in-out),
+          opacity 420ms var(--ease-in-out);
       }
 
       .reveal.closing {
         grid-template-rows: 0fr;
-        transition-duration: 220ms;
+        transition-duration: 360ms;
       }
 
       @starting-style {
@@ -432,6 +420,7 @@ function domainOf(url: string | null): string {
       td {
         padding: 0;
         overflow: visible;
+        background: transparent;
       }
 
       .details {
@@ -439,11 +428,17 @@ function domainOf(url: string | null): string {
       }
 
       .details-cell {
-        padding-inline: var(--space-4);
+        padding: 0 var(--space-2) var(--space-2);
+      }
+
+      .clip {
+        padding: var(--space-4);
+        border-radius: var(--radius-md);
+        background: var(--color-surface-low);
       }
 
       .row {
-        margin: var(--space-3) var(--space-3) 0;
+        margin: var(--space-3) 0 0;
         border: 1px solid var(--color-outline-variant);
         border-radius: var(--radius-lg);
         background: var(--color-surface-lowest);
@@ -455,48 +450,41 @@ function domainOf(url: string | null): string {
         border-bottom-color: transparent;
       }
 
+      /* The panel sits inside the card, with its own rounded surface. */
       .details.open {
+        background: var(--color-surface-lowest);
         overflow: hidden;
-        margin-inline: var(--space-3);
+        margin-inline: 0;
         border: 1px solid var(--color-outline-variant);
         border-top: 0;
         border-end-start-radius: var(--radius-lg);
         border-end-end-radius: var(--radius-lg);
       }
 
-      .hide {
-        display: inline-flex;
-        align-items: center;
-        gap: var(--space-1);
-        justify-self: end;
-        min-height: 44px;
-        padding: 0;
-        border: 0;
-        background: none;
-        color: var(--color-primary);
-        font: inherit;
-        font-size: 14px;
-        font-weight: 600;
-        cursor: pointer;
-      }
-
-      .hide:focus-visible {
-        outline: 2px solid var(--color-focus);
-        outline-offset: 2px;
-      }
-
       .row {
         display: grid;
-        grid-template-columns: auto auto 1fr auto auto;
+        grid-template-columns: 1fr auto auto;
         grid-template-areas:
-          'title title title title title'
-          'meta meta meta meta meta'
-          'points comments . bookmark expand';
+          'top top points'
+          'title title points'
+          'meta meta meta'
+          'expand bookmark link';
+        grid-template-rows: auto auto auto 32px;
         align-items: center;
-        gap: var(--space-2);
+        gap: var(--space-1) var(--space-2);
         height: auto;
         min-height: var(--row-height);
-        padding: var(--space-3) var(--space-4);
+        padding: var(--space-3) var(--space-4) 0;
+      }
+
+      /* A line between the story (title, author) and its actions (votes, comments, save, expand). */
+      .row::before {
+        content: '';
+        grid-area: 4 / 1 / 5 / -1;
+        align-self: stretch;
+        margin: 0 calc(var(--space-4) * -1);
+        border-top: 1px solid var(--color-outline-variant);
+        pointer-events: none;
       }
 
       .c-rank,
@@ -509,17 +497,24 @@ function domainOf(url: string | null): string {
         display: contents;
       }
 
+      /* The comment count moves into the label of the expand button. */
+      .c-comments {
+        display: none;
+      }
+
+      /* The votes show as plain text at the top right: a pill would look like a button. */
       .c-points {
         grid-area: points;
-        justify-self: start;
+        align-self: start;
+        justify-self: end;
         width: auto;
       }
 
-      .c-comments {
-        grid-area: comments;
-        justify-self: start;
-        width: auto;
-        text-align: start;
+      .points {
+        min-height: 0;
+        padding: 0;
+        color: var(--color-on-surface-variant);
+        font-weight: 600;
       }
     }
   `,
@@ -555,7 +550,6 @@ export class StoryTable {
   protected readonly commentsLabel = translateSignal('table.comments');
   protected readonly postedLabel = translateSignal('table.posted');
   protected readonly actionsLabel = translateSignal('table.actions');
-  protected readonly hideLabel = translateSignal('comments.hide');
 
   protected readonly expanded = linkedSignal<StoryItem[], ReadonlySet<string>>({
     source: this.stories,
@@ -606,12 +600,6 @@ export class StoryTable {
     }
     this.expanded.set(open);
     this.closing.set(closing);
-  }
-
-  /** Closes the details from the button at the end of the card, and puts the focus on the row button. */
-  protected hide(id: string, detailsId: string): void {
-    this.toggle(id);
-    document.querySelector<HTMLElement>(`button[aria-controls="${detailsId}"]`)?.focus();
   }
 
   /**

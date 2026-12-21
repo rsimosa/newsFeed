@@ -31,6 +31,7 @@ async function render(item: StoryItem, open = false) {
   const fixture = TestBed.createComponent(StoryActions);
   fixture.componentRef.setInput('story', item);
   fixture.componentRef.setInput('detailsId', 'details-1');
+  fixture.componentRef.setInput('link', 'https://example.com/story');
   fixture.componentRef.setInput('open', open);
   await fixture.whenStable();
   return { fixture, element: fixture.nativeElement as HTMLElement };
@@ -109,6 +110,29 @@ describe('StoryActions', () => {
     fixture.componentRef.setInput('open', true);
     await fixture.whenStable();
     expect(button.getAttribute('aria-label')).toBe('Hide poll results');
+  });
+
+  it('shows the comment count in the label of the comments button, and Hide when open', async () => {
+    const { fixture, element } = await render({ ...story, commentCount: 3 });
+    const text = element.querySelector('button.expand .expand-text')!;
+    expect(text.textContent).toBe('Comments (3)');
+    fixture.componentRef.setInput('open', true);
+    await fixture.whenStable();
+    expect(text.textContent).toBe('Hide');
+  });
+
+  it('shows Poll results in the label for a poll with no comments', async () => {
+    const poll = { options: [], optionCount: 0 };
+    const { element } = await render({ ...story, commentCount: 0, type: 'Poll', poll });
+    expect(element.querySelector('button.expand .expand-text')!.textContent).toBe('Poll results');
+  });
+
+  it('links the open-link button to the story in a new tab', async () => {
+    const { element } = await render(story);
+    const link = element.querySelector<HTMLAnchorElement>('a.open-link')!;
+    expect(link.getAttribute('href')).toBe('https://example.com/story');
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toContain('noopener');
   });
 
   it('keeps the comments names for a story whose poll field is missing', async () => {

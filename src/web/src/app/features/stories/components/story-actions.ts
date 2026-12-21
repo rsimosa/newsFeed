@@ -1,7 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { phosphorBookmarkSimple, phosphorCaretDown } from '@ng-icons/phosphor-icons/regular';
+import {
+  phosphorArrowSquareOut,
+  phosphorBookmarkSimple,
+  phosphorCaretDown,
+} from '@ng-icons/phosphor-icons/regular';
 import { phosphorBookmarkSimpleFill } from '@ng-icons/phosphor-icons/fill';
 import { translateSignal } from '@jsverse/transloco';
 import { SavedStore } from '../data/saved.store';
@@ -17,7 +21,12 @@ import { Toast } from '../../../shared/toast/toast';
   selector: 'app-story-actions',
   imports: [MatIconButton, NgIcon],
   providers: [
-    provideIcons({ phosphorBookmarkSimple, phosphorBookmarkSimpleFill, phosphorCaretDown }),
+    provideIcons({
+      phosphorArrowSquareOut,
+      phosphorBookmarkSimple,
+      phosphorBookmarkSimpleFill,
+      phosphorCaretDown,
+    }),
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -36,6 +45,16 @@ import { Toast } from '../../../shared/toast/toast';
         aria-hidden="true"
       />
     </button>
+    <a
+      matIconButton
+      class="open-link"
+      [href]="link()"
+      target="_blank"
+      rel="noopener noreferrer"
+      [attr.aria-label]="openLabel()"
+    >
+      <ng-icon name="phosphorArrowSquareOut" aria-hidden="true" />
+    </a>
     <button
       matIconButton
       type="button"
@@ -46,6 +65,7 @@ import { Toast } from '../../../shared/toast/toast';
       [attr.aria-label]="expandLabel()"
       (click)="toggled.emit()"
     >
+      <span class="expand-text" aria-hidden="true">{{ toggleText() }}</span>
       <ng-icon name="phosphorCaretDown" aria-hidden="true" />
     </button>
   `,
@@ -59,6 +79,11 @@ import { Toast } from '../../../shared/toast/toast';
 
     .expand ng-icon {
       display: inline-flex;
+    }
+
+    .expand-text,
+    .open-link {
+      display: none;
     }
 
     .expand[aria-expanded='true'] ng-icon {
@@ -99,10 +124,36 @@ import { Toast } from '../../../shared/toast/toast';
 
       .bookmark {
         grid-area: bookmark;
+        margin-block: -6px;
+      }
+
+      .open-link {
+        display: inline-flex;
+        grid-area: link;
+        margin-block: -6px;
       }
 
       .expand {
         grid-area: expand;
+        justify-self: start;
+        margin-block: -6px;
+      }
+
+      /* On a phone the button shows its label, so the reader sees that it opens the comments. */
+      .expand-text {
+        display: inline;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--color-primary);
+      }
+
+      .expand {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-1);
+        width: auto;
+        padding-inline: 0 var(--space-2);
+        --mat-icon-button-icon-color: var(--color-primary);
       }
     }
   `,
@@ -113,10 +164,19 @@ export class StoryActions {
 
   readonly story = input.required<StoryItem>();
   readonly detailsId = input.required<string>();
+
+  /** The address of the story, for the open-link button on a phone. */
+  readonly link = input.required<string>();
   readonly open = input.required<boolean>();
 
   readonly toggled = output();
 
+  protected readonly openLabel = translateSignal('table.openLink');
+  protected readonly hideText = translateSignal('comments.hide');
+  protected readonly pollToggle = translateSignal('table.pollToggle');
+  protected readonly commentsToggle = translateSignal('table.commentsToggle', {
+    count: computed(() => this.story().commentCount),
+  });
   protected readonly saveLabel = translateSignal('table.save');
   protected readonly unsaveLabel = translateSignal('table.unsave');
   protected readonly showCommentsLabel = translateSignal('table.showComments');
@@ -126,6 +186,16 @@ export class StoryActions {
 
   /** A truthy test: a page that the browser cached before polls existed has no poll field. */
   protected readonly hasPoll = computed(() => !!this.story().poll);
+
+  protected readonly toggleText = computed(() => {
+    if (this.open()) {
+      return this.hideText();
+    }
+    if (this.hasPoll() && this.story().commentCount === 0) {
+      return this.pollToggle();
+    }
+    return this.commentsToggle();
+  });
 
   protected readonly expandLabel = computed(() => {
     if (this.hasPoll()) {

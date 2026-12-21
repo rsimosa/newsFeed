@@ -23,6 +23,8 @@
     "save": "Guardar enlace",
     "unsave": "Quitar marcador",
     "poll": "Encuesta",
+    "pollToggle": "Resultados",
+    "commentsToggle": "Comentarios ({{count}})",
     "showPoll": "Mostrar resultados de la encuesta",
     "hidePoll": "Ocultar resultados de la encuesta"
   },
@@ -33,8 +35,6 @@
     "empty": "Aún no hay comentarios que mostrar.",
     "readAll": "Leer la discusión completa",
     "title": "Principales comentarios",
-    "top": "Principales comentarios ({{shown}} de {{total}})",
-    "topAll": "Principales comentarios ({{count}})",
     "hide": "Ocultar"
   },
   "filter": {
