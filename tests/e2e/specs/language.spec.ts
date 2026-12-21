@@ -9,6 +9,7 @@ test.describe('The browser language is Spanish', () => {
     await app.open();
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+    await expect(app.heading).toHaveText('Feed de enlaces seleccionados');
     await expect(page.getByRole('combobox', { name: 'Idioma' })).toHaveText('Español');
   });
 });
@@ -21,6 +22,7 @@ test.describe('The browser language has no file', () => {
     await app.open();
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(app.heading).toHaveText('Curated Link Feed');
     await expect(app.language).toHaveText('English');
   });
 });
@@ -33,7 +35,9 @@ test('The reader changes the language @e2e', async ({ page }) => {
   await page.getByRole('option', { name: 'Español' }).click();
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+  await expect(app.heading).toHaveText('Feed de enlaces seleccionados');
   await expect(page.getByRole('combobox', { name: 'Idioma' })).toHaveText('Español');
   await page.reload();
+  await expect(app.heading).toHaveText('Feed de enlaces seleccionados');
   await expect(page.getByRole('combobox', { name: 'Idioma' })).toHaveText('Español');
 });
