@@ -18,6 +18,8 @@ jobs:
     env:
       AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
       AZURE_LOCATION: ${{ vars.AZURE_LOCATION }}
+      TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+      TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
@@ -37,6 +39,19 @@ jobs:
 
       - name: Make the resource group
         run: az group create --name "$AZURE_RESOURCE_GROUP" --location "$AZURE_LOCATION" --output none
+
+      - name: Keep the session signing key that Azure has
+        run: |
+          key=""
+          site="$(az webapp list --resource-group "$AZURE_RESOURCE_GROUP" --query "[0].name" --output tsv)"
+          if [[ -n "$site" ]]; then
+            key="$(az webapp config appsettings list --resource-group "$AZURE_RESOURCE_GROUP" --name "$site" --query "[?name=='Session__SigningKey'].value | [0]" --output tsv)"
+          fi
+          if [[ ${#key} -lt 32 ]]; then
+            key="$(openssl rand -hex 32)"
+          fi
+          echo "::add-mask::$key"
+          echo "SESSION_SIGNING_KEY=$key" >> "$GITHUB_ENV"
 
       - name: Deploy the infrastructure
         id: infra
