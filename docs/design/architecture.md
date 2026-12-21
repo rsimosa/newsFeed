@@ -634,6 +634,7 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 - The front end uses `pnpm test:coverage` (`@vitest/coverage-v8`).
 - The back end uses `coverage.runsettings` (coverlet). Test projects, `NewsFeed.Testing` and generated files are not counted. The script merges the files of the test projects and takes the most hits for each line.
 - The report does not block a PR. The goal is 80% lines and 80% branches in every file.
+- `Api.IntegrationTests` can replace the primary handler of `HackerNewsHttpClient.ClientName` with `FakeHttpMessageHandler`, through `WithWebHostBuilder` and `ConfigureServices`. The test then runs the real mapper, accessor, manager and controller with no network call. `PollsTests` does this for polls.
 - The API serves the built SPA from `wwwroot`.
 - The API sends a strict set of security headers.
 
