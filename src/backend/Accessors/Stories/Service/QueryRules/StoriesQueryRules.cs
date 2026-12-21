@@ -3,7 +3,7 @@ using NewsFeed.Common;
 namespace NewsFeed.Accessors;
 
 /// <summary>
-/// Filters and pages the stories of one snapshot. The accessor owns these rules so only one page leaves it.
+/// Filters, sorts, and pages the stories of one snapshot. The accessor owns these rules so only one page leaves it.
 /// </summary>
 internal static partial class StoriesQueryRules
 {
@@ -12,7 +12,7 @@ internal static partial class StoriesQueryRules
     private const double MinimumHours = 1;
 
     /// <summary>
-    /// Takes the page of the query from a snapshot. The trending filter runs before the paging. The page skips the stories of the earlier pages.
+    /// Takes the page of the query from a snapshot. The filters run in this order: trending, link. The sort and the paging come after them. The page skips the stories of the earlier pages.
     /// Each story of the page has the trending flag of the whole snapshot.
     /// </summary>
     /// <param name="snapshot">The snapshot.</param>
@@ -27,7 +27,12 @@ internal static partial class StoriesQueryRules
             stories = stories.Where(story => trendingIds.Contains(story.Id));
         }
 
-        var result = stories.ToList();
+        if (query.OnlyWithLink)
+        {
+            stories = stories.Where(story => story.Url != null);
+        }
+
+        var result = Order(stories, query.Sort).ToList();
         var total = result.Count;
         var pageCount = (total + query.PageSize - 1) / query.PageSize;
         var page = result
