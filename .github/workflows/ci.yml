@@ -1,0 +1,163 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 6 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.scope.outputs.backend }}
+      web: ${{ steps.scope.outputs.web }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+            echo "web=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          files=$(git diff --name-only "$BASE" HEAD)
+          shared='^(\.github/workflows/ci\.yml|global\.json)$'
+          backend='^(src/backend/|tests/backend/|coverage\.runsettings|Directory\.|.*\.sln)'
+          web='^(src/web/)'
+          for scope in backend web; do
+            pattern="${!scope}"
+            if echo "$files" | grep -Eq "$shared|$pattern"; then
+              echo "$scope=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "$scope=false" >> "$GITHUB_OUTPUT"
+            fi
+          done
+  dotnet:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - run: dotnet restore
+      - run: dotnet format --verify-no-changes --no-restore
+      - run: dotnet build --no-restore -warnaserror -p:ContinuousIntegrationBuild=true
+      - run: dotnet test --no-build -v q
+      - name: Audit packages
+        continue-on-error: ${{ github.event_name != 'schedule' }}
+        run: |
+          dotnet list package --vulnerable --include-transitive 2>&1 | tee audit.txt
+          if grep -q "High\|Critical" audit.txt; then exit 1; fi
+
+  web:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: src/web/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: src/web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm test
+      - run: pnpm build
+      - name: Audit packages
+        continue-on-error: ${{ github.event_name != 'schedule' }}
+        run: pnpm audit --prod --audit-level high
+
+  coverage:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true' || needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: src/web/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: src/web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+        working-directory: src/web
+      - run: pnpm test:coverage
+        working-directory: src/web
+      - run: dotnet test NewsFeed.sln --settings coverage.runsettings --collect:"XPlat Code Coverage" --results-directory coverage-back -v q
+      - run: node scripts/coverage-report.mjs src/web/coverage/web/coverage-summary.json coverage-back coverage-report.md coverage.json
+      - run: cat coverage-report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Comment on the PR
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+            --jq '.[] | select(.body | contains("<!-- coverage-report -->")) | .id' | head -n 1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@coverage-report.md
+          else
+            gh pr comment "$PR" --body-file coverage-report.md
+          fi
+      - name: Publish the badges
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git fetch origin badges || true
+          if git rev-parse --verify origin/badges; then
+            git worktree add badges origin/badges
+          else
+            git worktree add --orphan -b badges badges
+          fi
+          cd badges
+          badge() {
+            color=red
+            if [ "$(echo "$2 >= 80" | bc)" = 1 ]; then color=brightgreen; elif [ "$(echo "$2 >= 60" | bc)" = 1 ]; then color=yellow; fi
+            printf '{"schemaVersion":1,"label":"%s","message":"%s%%","color":"%s"}\n' "$1" "$2" "$color" > "$3"
+          }
+          badge "front end coverage" "$(jq .front.lines ../coverage.json)" coverage-front.json
+          badge "back end coverage" "$(jq .back.lines ../coverage.json)" coverage-back.json
+          printf '%s,%s,%s\n' "$(date -u +%F)" "$GITHUB_SHA" "$(jq -r '[.front.lines,.front.branches,.back.lines,.back.branches]|@csv' ../coverage.json)" >> history.csv
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add .
+          git commit -m "coverage $GITHUB_SHA"
+          git push origin HEAD:badges
