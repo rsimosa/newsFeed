@@ -1,5 +1,5 @@
 import { ParamMap } from '@angular/router';
-import { DEFAULT_QUERY, StoriesQuery } from './stories.models';
+import { DEFAULT_FEED, DEFAULT_QUERY, FEEDS, Feed, StoriesQuery } from './stories.models';
 
 const POSITIVE_INTEGER = /^[1-9]\d*$/;
 
@@ -10,14 +10,20 @@ function pageFrom(value: string | null): number {
   return DEFAULT_QUERY.page;
 }
 
+function feedFrom(value: string | null): Feed {
+  const found = FEEDS.find((feed) => feed.toLowerCase() === value);
+  return found ?? DEFAULT_FEED;
+}
+
 /**
  * Reads a stories query from URL query parameters.
- * A missing or invalid page falls back to page 1. The page size is always the default.
+ * A missing or invalid value falls back to the default. The page size is always the default.
  */
 export function queryFromParams(params: Pick<ParamMap, 'get'>): StoriesQuery {
   return {
     page: pageFrom(params.get('page')),
     pageSize: DEFAULT_QUERY.pageSize,
+    feed: feedFrom(params.get('feed')),
   };
 }
 
@@ -32,9 +38,11 @@ function unlessDefault<T>(value: T, defaultValue: T): string | undefined {
 /**
  * Writes a stories query as URL query parameters.
  * A value that equals the default is undefined, so the default URL has no query string.
+ * The feed is lowercase in the URL.
  */
 export function queryToParams(query: StoriesQuery): Record<string, string | undefined> {
   return {
     page: unlessDefault(query.page, DEFAULT_QUERY.page),
+    feed: unlessDefault(query.feed, DEFAULT_FEED)?.toLowerCase(),
   };
 }

@@ -150,8 +150,8 @@ describe('StoriesStore', () => {
 
   it('reads the page from the URL and sends it to the API', async () => {
     const store = await start('/?page=3');
-    expect(store.query()).toEqual({ page: 3, pageSize: 10 });
-    const req = http.expectOne('/api/v1/stories?page=3&pageSize=10');
+    expect(store.query()).toEqual({ page: 3, pageSize: 10, feed: 'Top' });
+    const req = http.expectOne('/api/v1/stories?page=3&pageSize=10&feed=Top');
     req.flush(page('x', 3));
     await settle();
     expect(store.result()?.page).toBe(3);

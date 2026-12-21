@@ -9,9 +9,12 @@ import { StoriesQuery, StoriesResponse } from './stories.models';
 export class StoriesApiClient {
   private readonly api = inject(ApiClient);
 
-  /** Gets one page of stories from the API. */
+  /** Gets one page of stories of a feed from the API. */
   stories(query: StoriesQuery): Observable<StoriesResponse> {
-    const params = new HttpParams().set('page', query.page).set('pageSize', query.pageSize);
+    const params = new HttpParams()
+      .set('page', query.page)
+      .set('pageSize', query.pageSize)
+      .set('feed', query.feed);
     return this.api.get<StoriesResponse>(`/stories?${params.toString()}`);
   }
 }

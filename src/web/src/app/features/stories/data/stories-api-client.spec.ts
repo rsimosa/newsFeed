@@ -37,7 +37,7 @@ describe('StoriesApiClient', () => {
     let result: StoriesResponse | undefined;
     api.stories(DEFAULT_QUERY).subscribe((value) => (result = value));
 
-    const req = http.expectOne('/api/v1/stories?page=1&pageSize=10');
+    const req = http.expectOne('/api/v1/stories?page=1&pageSize=10&feed=Top');
     expect(req.request.method).toBe('GET');
     req.flush(RESPONSE);
 
@@ -45,8 +45,14 @@ describe('StoriesApiClient', () => {
   });
 
   it('sends the page of the query', () => {
-    api.stories({ page: 3, pageSize: 10 }).subscribe();
+    api.stories({ ...DEFAULT_QUERY, page: 3 }).subscribe();
 
-    http.expectOne('/api/v1/stories?page=3&pageSize=10').flush(RESPONSE);
+    http.expectOne('/api/v1/stories?page=3&pageSize=10&feed=Top').flush(RESPONSE);
+  });
+
+  it('sends the feed of the query', () => {
+    api.stories({ ...DEFAULT_QUERY, feed: 'Job' }).subscribe();
+
+    http.expectOne('/api/v1/stories?page=1&pageSize=10&feed=Job').flush(RESPONSE);
   });
 });
