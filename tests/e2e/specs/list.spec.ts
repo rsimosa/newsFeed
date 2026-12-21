@@ -20,6 +20,7 @@ test('The reader opens the list @e2e', async ({ page }) => {
     'Points',
     'Comments',
     'Posted',
+    'Actions',
   ]);
   await expect(app.table.locator('thead button')).toHaveCount(0);
 });
