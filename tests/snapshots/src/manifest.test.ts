@@ -47,6 +47,7 @@ test('A change of a table file lists only the pages that show the table', () => 
     'paging-busy',
     'story-without-link',
     'comments-expanded',
+    'author',
   ]);
 });
 
@@ -58,13 +59,14 @@ test('A change of the pager file lists the same pages as the table', () => {
     'paging-busy',
     'story-without-link',
     'comments-expanded',
+    'author',
   ]);
 });
 
 test('A change of the skeleton file lists only the loading page', () => {
   const { root, screens } = currentFixture();
   appendFileSync(join(root, SKELETON_FILE), 'changed');
-  assert.deepEqual(stalePages(root, screens), ['loading']);
+  assert.deepEqual(stalePages(root, screens), ['loading', 'author']);
 });
 
 test('A change of the empty state file lists only the empty page', () => {
@@ -82,13 +84,13 @@ test('A change of the error state file lists only the error page', () => {
 test('A change of a shared file lists every page', () => {
   const { root, screens } = currentFixture();
   appendFileSync(join(root, 'src/web/src/styles.scss'), 'changed');
-  assert.equal(stalePages(root, screens).length, 7);
+  assert.equal(stalePages(root, screens).length, 8);
 });
 
 test('A missing manifest lists every page', () => {
   const { root, screens } = currentFixture();
   rmSync(join(screens, 'manifest.json'));
-  assert.equal(stalePages(root, screens).length, 7);
+  assert.equal(stalePages(root, screens).length, 8);
 });
 
 test('A missing picture lists its page', () => {
@@ -100,7 +102,7 @@ test('A missing picture lists its page', () => {
 test('The manifest round trip keeps the entries, sorted by id', () => {
   const { root, screens } = currentFixture();
   const manifest = readManifest(screens);
-  assert.equal(manifest.captures.length, 28);
+  assert.equal(manifest.captures.length, 32);
   assert.deepEqual(
     manifest.captures.map((entry) => entry.id),
     manifest.captures.map((entry) => entry.id).sort(),

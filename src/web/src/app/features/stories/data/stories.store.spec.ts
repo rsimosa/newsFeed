@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { HttpHeaders, provideHttpClient } from '@angular/common/http';
 import {
   HttpTestingController,
@@ -352,6 +353,19 @@ describe('StoriesStore', () => {
     http.expectOne(() => true).flush(page('new', 2));
     await settle();
     expect(store.result()?.items[0].title).toBe('new');
+  });
+
+  it('starts paused on an author path, and loads nothing', async () => {
+    TestBed.inject(Location).go('/authors/ada');
+    const store = TestBed.inject(StoriesStore);
+    TestBed.tick();
+    expect(store.paused()).toBe(true);
+    http.expectNone(() => true);
+  });
+
+  it('does not start paused on another path', () => {
+    TestBed.inject(Location).go('/authorsx');
+    expect(TestBed.inject(StoriesStore).paused()).toBe(false);
   });
 
   it('is empty when a loaded page has no stories', async () => {

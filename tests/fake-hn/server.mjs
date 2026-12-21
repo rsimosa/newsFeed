@@ -238,6 +238,7 @@ export function buildUsers(items) {
           id: name,
           created: USER_FIRST_CREATED + index * USER_CREATED_STEP_SECONDS,
           karma: (index + 1) * USER_KARMA_STEP,
+          about: `About ${name}. Home page: https://example.com/${name}`,
           submitted,
         },
       ];

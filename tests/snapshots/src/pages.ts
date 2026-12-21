@@ -26,7 +26,8 @@ export type PageName =
   | 'empty'
   | 'error'
   | 'story-without-link'
-  | 'comments-expanded';
+  | 'comments-expanded'
+  | 'author';
 
 /** One page state: where to go, what to set up before, and what to wait for. */
 export interface PageDef {
@@ -50,7 +51,7 @@ export const PAGES: readonly PageDef[] = [
     route: '/',
     ready: async (page) => {
       await page
-        .locator('app-story-table tbody tr')
+        .locator('app-story-table tbody tr.row')
         .nth(STORIES_PER_PAGE - 1)
         .waitFor();
     },
@@ -68,7 +69,7 @@ export const PAGES: readonly PageDef[] = [
     },
     ready: async (page) => {
       await page
-        .locator('app-story-table tbody tr')
+        .locator('app-story-table tbody tr.row')
         .nth(STORIES_PER_PAGE - 1)
         .waitFor();
       await page
@@ -123,6 +124,13 @@ export const PAGES: readonly PageDef[] = [
     ready: async (page) => {
       await page.locator('app-story-table button.expand').first().click();
       await page.locator('app-story-comments .item').first().waitFor();
+    },
+  },
+  {
+    name: 'author',
+    route: '/authors/ada',
+    ready: async (page) => {
+      await page.locator('app-author-page app-story-table tbody tr').first().waitFor();
     },
   },
 ];

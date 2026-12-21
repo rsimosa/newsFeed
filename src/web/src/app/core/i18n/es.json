@@ -128,5 +128,18 @@
     "votesOne": "1 voto, {{percent}} %",
     "empty": "Esta encuesta no tiene opciones para mostrar.",
     "partial": "Se muestran {{shown}} de {{count}} opciones"
+  },
+  "author": {
+    "back": "Volver a las historias",
+    "notFound": "No hay ningún autor con este nombre.",
+    "capNote": "Historias de las publicaciones más recientes de este autor.",
+    "empty": "Este autor aún no tiene historias.",
+    "error": "No se pudo cargar este autor. Inténtalo de nuevo en un momento.",
+    "karma": "{{count}} de karma",
+    "age": "Cuenta creada {{age}}",
+    "posts": "{{count}} publicaciones",
+    "stale": "Hacker News no responde. Se muestra el perfil guardado de {{time}}.",
+    "loading": "Cargando autor",
+    "pageTitle": "{{id}} · NewsFeed"
   }
 }

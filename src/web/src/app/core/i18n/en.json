@@ -128,5 +128,18 @@
     "votesOne": "1 vote, {{percent}}%",
     "empty": "This poll has no options to show.",
     "partial": "Showing {{shown}} of {{count}} options"
+  },
+  "author": {
+    "back": "Back to stories",
+    "notFound": "No author with this name.",
+    "capNote": "Stories from the newest posts of this author.",
+    "empty": "This author has no stories yet.",
+    "error": "Could not load this author. Try again in a moment.",
+    "karma": "{{count}} karma",
+    "age": "Account created {{age}}",
+    "posts": "{{count}} posts",
+    "stale": "Hacker News is not answering. Showing the saved profile from {{time}}.",
+    "loading": "Loading author",
+    "pageTitle": "{{id}} · NewsFeed"
   }
 }

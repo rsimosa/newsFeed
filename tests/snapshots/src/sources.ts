@@ -67,12 +67,19 @@ export const PAGE_SOURCES: Record<PageName, readonly string[]> = {
     `${APP}/shared/linkify.ts`,
   ],
   'story-without-link': [...SHELL, ...STORY_TABLE],
+  author: [
+    ...SHELL,
+    ...STORY_TABLE,
+    ...component('features/authors', 'author-page'),
+    ...component('features/stories/components', 'story-table-skeleton'),
+    `${APP}/shared/linkify.ts`,
+  ],
 };
 
 /** The files under src/web/src/app that draw no page, with the reason. */
 export const UNRENDERED: Record<string, string> = {
   [`${APP}/app.config.ts`]: 'Providers only.',
-  [`${APP}/app.routes.ts`]: 'One catch-all route.',
+  [`${APP}/app.routes.ts`]: 'Routes only.',
   [`${APP}/core/human-check/human-check.interceptor.ts`]: 'Guards the API calls. No markup.',
   [`${APP}/core/human-check/human-check.ts`]: 'Opens the session. No markup.',
   [`${APP}/core/i18n/transloco-bundled-loader.ts`]: 'Gives the bundled text files.',
@@ -84,6 +91,10 @@ export const UNRENDERED: Record<string, string> = {
   [`${APP}/shared/toast/toast.ts`]: 'Holds the toast messages. The captures do not show a toast.',
   [`${APP}/shared/toast/toast-stack.ts`]:
     'Shows the toast messages. The captures do not show a toast.',
+  [`${APP}/features/authors/data/author-query.ts`]: 'Reads and writes the URL query.',
+  [`${APP}/features/authors/data/author.models.ts`]: 'Types.',
+  [`${APP}/features/authors/data/author.store.ts`]: 'State, no markup.',
+  [`${APP}/features/authors/data/authors-api-client.ts`]: 'HTTP client.',
   [`${APP}/features/stories/data/stories-api-client.ts`]: 'HTTP client.',
   [`${APP}/features/stories/data/stories-query.ts`]: 'Reads and writes the URL query.',
   [`${APP}/features/stories/data/stories.models.ts`]: 'Types.',

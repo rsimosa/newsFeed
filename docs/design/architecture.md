@@ -40,10 +40,10 @@ Each route passes the request cancellation token in the criteria. The exception 
 `StoryResponse` has `Type` (a `StoryType`, sent as its name) and `Poll`. `Poll` is a `PollResponse` with `Options` and `OptionCount`, or null when the item is not a poll. Each `PollOptionResponse` has `Id`, `Text`, and `Votes`. `StoriesMapper` does not send `Poll.OptionIds`.
 `AuthorsController` in `Api` has the route `api/v1/authors` and takes `IFeedManager`. It maps and calls. It holds no rule, it never calls an accessor, and it adds no check: only `FeedManager` validates.
 
-| Route                                | Calls                                                                  | Answer                                                         |
-| ------------------------------------ | ---------------------------------------------------------------------- | -------------------------------------------------------------- |
-| `GET /api/v1/authors/{id}`           | `GetAuthorAsync` with the `string` id                                  | 200 with `AuthorsMapper.ToResponse` (`AuthorResponse`), 404 when the profile is null |
-| `GET /api/v1/authors/{id}/stories`   | `AuthorsMapper.ToQuery`, then `GetAuthorStoriesAsync` with the `string` id | 200 with `StoriesMapper.ToResponse` (`StoriesResponse`), 404 when the page is null    |
+| Route                              | Calls                                                                      | Answer                                                                               |
+| ---------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `GET /api/v1/authors/{id}`         | `GetAuthorAsync` with the `string` id                                      | 200 with `AuthorsMapper.ToResponse` (`AuthorResponse`), 404 when the profile is null |
+| `GET /api/v1/authors/{id}/stories` | `AuthorsMapper.ToQuery`, then `GetAuthorStoriesAsync` with the `string` id | 200 with `StoriesMapper.ToResponse` (`StoriesResponse`), 404 when the page is null   |
 
 - A null profile or a null page gives `Problem(statusCode: 404, title: "The author is not known.")`. It is a mapping of a null result, not a rule. The 404 answer has no `ETag` and no cache headers.
 - `AuthorStoriesRequest` takes `page`, `pageSize` and `search` only. `AuthorsMapper.ToQuery` sets `Feed` `Top`, `Sort` `Rank`, `Trending` false and `OnlyWithLink` false. The accessor ignores these four values.
@@ -65,7 +65,7 @@ Each manager, accessor, and utility is one folder named for the component, for e
 
 | Role     | Criteria                                                                                                         | Result                                                                                                   |
 | -------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Manager  | `GetStoriesCriteria`, `GetCommentsCriteria`, `GetAuthorCriteria`, `GetAuthorStoriesCriteria`                       | `GetStoriesResult`, `GetCommentsResult`, `GetAuthorResult`, `GetAuthorStoriesResult`                       |
+| Manager  | `GetStoriesCriteria`, `GetCommentsCriteria`, `GetAuthorCriteria`, `GetAuthorStoriesCriteria`                     | `GetStoriesResult`, `GetCommentsResult`, `GetAuthorResult`, `GetAuthorStoriesResult`                     |
 | Accessor | `GetFeedStoriesCriteria`, `GetStoryCommentsCriteria`, `GetAuthorProfileCriteria`, `GetAuthorStoriesPageCriteria` | `GetFeedStoriesResult`, `GetStoryCommentsResult`, `GetAuthorProfileResult`, `GetAuthorStoriesPageResult` |
 
 ### OpenAPI document
@@ -338,14 +338,15 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 
 ### Folder structure
 
-| Folder                                     | Content                                                              |
-| ------------------------------------------ | -------------------------------------------------------------------- |
-| `core/http/`                               | `api-client`, `api-config`, `api-error`                              |
+| Folder                                     | Content                                                               |
+| ------------------------------------------ | --------------------------------------------------------------------- |
+| `core/http/`                               | `api-client`, `api-config`, `api-error`                               |
+| `features/authors/`                        | `author-page`                                                         |
 | `features/authors/data/`                   | `author.models`, `author-query`, `authors-api-client`, `author.store` |
-| `core/i18n/`                               | `language.service`, `transloco-bundled-loader`, `en.json`, `es.json` |
-| `core/human-check/`                        | `human-check`, `human-check.interceptor`                             |
-| `app.ts`, `app.config.ts`, `app.routes.ts` | The shell (the router outlet), the providers, and the routes         |
-| `features/stories/data/`                   | `updated-time`: the age of the data as text                          |
+| `core/i18n/`                               | `language.service`, `transloco-bundled-loader`, `en.json`, `es.json`  |
+| `core/human-check/`                        | `human-check`, `human-check.interceptor`                              |
+| `app.ts`, `app.config.ts`, `app.routes.ts` | The shell (the router outlet), the providers, and the routes          |
+| `features/stories/data/`                   | `updated-time`: the age of the data as text                           |
 
 ### App shell
 
@@ -458,6 +459,7 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 - The bookmark button of `app-story-actions` calls `SavedStore.toggle`. It is a native button with `aria-pressed` from `isSaved`. Its name is "Save link" or "Remove bookmark" from the keys `table.save` and `table.unsave`.
 - "Saved" is the fifth chip of `app-feed-chips`, with the count of `SavedStore`. It is off while nothing is saved. The model `showSaved` holds the choice. A click on a feed chip leaves the Saved view.
 - `app-stories` shows the Saved view with the `SavedView` listing. The view stops `StoriesStore` from loading while it shows (`paused`). The page sets this in the click handler. The URL does not hold the Saved view.
+- `paused` also stops the store while the author page shows (see "Author page"). The shell creates the store before the lazy author page loads, so `paused` starts true when the first path begins with `/authors/` (`Location.path()`). Without this, a direct visit to an author page sends one request to `/api/v1/stories`.
 - `app-empty-state` says "Nothing saved yet. Use the bookmark on a story." when nothing is saved, and "No saved stories match these filters." when the filters hide every saved story. With a search text, it shows the search message and "Clear search" in place of these two messages.
 
 ### Human check
@@ -491,10 +493,25 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 
 ### Stories page
 
-- `Stories` (`features/stories`) has the selector `app-stories` and `OnPush`. The route `**` is the only route, and it shows this page.
+- `Stories` (`features/stories`) has the selector `app-stories` and `OnPush`. The route `**` shows this page.
 - It injects `StoriesStore`. A container with the id `stories-list` and `tabindex="-1"` is the target of the skip link.
 - A visually hidden `<h1>` shows the key `page.title`. The page has no visible heading.
 - The loading screen shows until the first load ends, with a result or with an error. It leaves with the class `screen-leave`.
+
+### App routes
+
+- `app.routes.ts` has two routes. `authors/:id` loads `AuthorPage` lazily. The route `**` shows `Stories` and comes last, so it takes every other path.
+
+### Author page
+
+- `AuthorPage` (`features/authors/author-page.ts`) has the selector `app-author-page` and `OnPush`. It provides `AuthorStore` and does not use the stories store for data.
+- When the page is created, it sets `StoriesStore.paused` to true. In `DestroyRef.onDestroy` it sets it to false. The shell loads the top list on every page, so the flag stops that load while the page shows. The shell does not change.
+- The page shows, in order: a link "Back to stories" (`routerLink="/"`, key `author.back`); an `<h1>` with the author id; the karma, the account age (`formatRelativeTime` of `created`), and the count of posts; the `about` text; the stale note when `isStale` is true; `app-search-field` with `inputId="search-input"`; the note `author.capNote`; and a card.
+- The `about` text goes through `linkify`. Only `http` and `https` addresses become links, with `rel="noopener noreferrer nofollow ugc"`. The page never uses `innerHTML`.
+- The card holds the list container `<div id="stories-list" tabindex="-1">`, the target of the skip link, and `app-pager` when the total is above 0. The container shows `app-story-table-skeleton` while the stories load, the error text with a Retry button when `AuthorStore.error` has a value, the empty text (or the no-match text with Clear search) when the total is 0, and `app-story-table` otherwise.
+- A 404 (`error.kind` is `notFound`) shows the text `author.notFound` and the back link, and nothing else. Another error shows `author.error` and a Retry button that calls `AuthorStore.retry()`.
+- The list has no sort. It is always newest first, and the page shows only the stories among the newest posts of the author (key `author.capNote`).
+- The texts use the keys `author.*` in `en.json` and `es.json`.
 
 ### Loading screen
 
@@ -713,11 +730,11 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 
 Each flow has one sequence diagram. Open the file in Excalidraw.
 
-| Flow                         | Diagram                                                                |
-| ---------------------------- | ---------------------------------------------------------------------- |
-| Load a page of stories       | [01-load-stories.excalidraw](sequences/01-load-stories.excalidraw)     |
-| Open a session (human check) | [04-open-a-session.excalidraw](sequences/04-open-a-session.excalidraw) |
-| Load the comments of a story | [02-load-comments.excalidraw](sequences/02-load-comments.excalidraw)   |
-| Warm up the cache at start   | [03-warm-up.excalidraw](sequences/03-warm-up.excalidraw)               |
-| Load an author profile       | [05-load-author.excalidraw](sequences/05-load-author.excalidraw)       |
+| Flow                          | Diagram                                                                          |
+| ----------------------------- | -------------------------------------------------------------------------------- |
+| Load a page of stories        | [01-load-stories.excalidraw](sequences/01-load-stories.excalidraw)               |
+| Open a session (human check)  | [04-open-a-session.excalidraw](sequences/04-open-a-session.excalidraw)           |
+| Load the comments of a story  | [02-load-comments.excalidraw](sequences/02-load-comments.excalidraw)             |
+| Warm up the cache at start    | [03-warm-up.excalidraw](sequences/03-warm-up.excalidraw)                         |
+| Load an author profile        | [05-load-author.excalidraw](sequences/05-load-author.excalidraw)                 |
 | Load a page of author stories | [06-load-author-stories.excalidraw](sequences/06-load-author-stories.excalidraw) |

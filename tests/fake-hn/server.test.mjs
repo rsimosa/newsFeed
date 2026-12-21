@@ -283,6 +283,7 @@ test('a user exists for every author with id, created, karma and submitted', asy
     assert.equal(user.id, name);
     assert.equal(typeof user.created, 'number');
     assert.ok(user.karma > 0);
+    assert.equal(user.about, `About ${name}. Home page: https://example.com/${name}`);
     assert.ok(user.submitted.length > 0);
     const times = (await Promise.all(user.submitted.map(item))).map((entry) => entry.time);
     assert.deepEqual(

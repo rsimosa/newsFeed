@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import {
   computed,
   effect,
@@ -16,6 +17,7 @@ import { queryFromParams, queryToParams } from './stories-query';
 import { Feed, SortOrder, StoriesQuery, StoriesResponse, StoriesStatus } from './stories.models';
 
 const SEARCH_DEBOUNCE_MS = 300;
+const AUTHOR_PATH_PREFIX = '/authors/';
 
 /**
  * Holds the stories list state. The URL query is the source of truth: each change goes
@@ -41,8 +43,11 @@ export class StoriesStore {
     stream: ({ params }) => this.api.stories(params),
   });
 
-  /** When true, the store does not load. The last page stays. The Saved view sets it. */
-  readonly paused = signal(false);
+  /**
+   * When true, the store does not load. The last page stays. The Saved view and the author page
+   * set it. It starts true on an author path, because the author page loads after the store.
+   */
+  readonly paused = signal(inject(Location).path().startsWith(AUTHOR_PATH_PREFIX));
 
   /** The current query, read from the URL. */
   readonly query = computed<StoriesQuery>(() => queryFromParams(this.params()));
