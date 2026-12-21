@@ -154,6 +154,26 @@ describe('EmptyState', () => {
     await TestBed.inject(ApplicationRef).whenStable();
   });
 
+  it('offers Turn off Trending when only the Trending filter is on and turns it off', async () => {
+    await open(NO_STORIES, '/?feed=job&trending=true');
+    expect(element.querySelector('.state')?.textContent).toContain(
+      'No trending stories in this feed.',
+    );
+    const button = element.querySelector('button')!;
+    expect(button.textContent!.trim()).toBe('Turn off Trending');
+    button.click();
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).not.toContain('trending'));
+    TestBed.tick();
+    http.expectOne(() => true).flush(NO_STORIES);
+    await TestBed.inject(ApplicationRef).whenStable();
+  });
+
+  it('names the search before the Trending filter', async () => {
+    await open(NO_STORIES, '/?trending=true&search=zzzzqq');
+    expect(element.querySelector('.state')?.textContent).toContain('No stories match "zzzzqq"');
+    expect(element.querySelector('.state')?.textContent).not.toContain('Turn off Trending');
+  });
+
   it('names the search before the Polls filter', async () => {
     await open(NO_STORIES, '/?type=poll&search=zzzzqq');
     expect(element.querySelector('.state')?.textContent).toContain('No stories match "zzzzqq"');

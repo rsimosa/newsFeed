@@ -12,7 +12,9 @@ const SEARCH_INPUT_ID = 'search-input';
 /**
  * Tells the reader that a loaded page has no stories. With search text, it names the text and
  * offers Clear search. With only the link filter on, it offers Show all stories. With only the
- * Polls filter on, it says that the feed has no polls and offers Show all types. The live
+ * Polls filter on, it says that the feed has no polls and offers Show all types. With only the
+ * Trending filter on, it says that the feed has no trending stories and offers Turn off
+ * Trending. The live
  * region is always in the page, so the text is announced once when it appears. With the saved
  * stories as the list, it says that nothing is saved, or that no saved story matches the
  * filters.
@@ -47,6 +49,11 @@ const SEARCH_INPUT_ID = 'search-input';
             <button matButton="outlined" type="button" (click)="onShowAllTypes()">
               {{ showAllTypes() }}
             </button>
+          } @else if (trending()) {
+            <p class="state-message">{{ noTrendingMessage() }}</p>
+            <button matButton="outlined" type="button" (click)="onTurnOffTrending()">
+              {{ turnOffTrending() }}
+            </button>
           } @else {
             <p class="state-message">{{ noneMessage() }}</p>
           }
@@ -67,12 +74,15 @@ export class EmptyState {
   protected readonly search = computed(() => this.store.query().search);
   protected readonly hasLink = computed(() => this.store.query().hasLink);
   protected readonly pollsOnly = computed(() => this.store.query().type === 'Poll');
+  protected readonly trending = computed(() => this.store.query().trending);
   protected readonly searchMessage = translateSignal('empty.search', { search: this.search });
   protected readonly clearSearch = translateSignal('empty.clearSearch');
   protected readonly noLinkMessage = translateSignal('empty.noLink');
   protected readonly showAll = translateSignal('empty.showAll');
   protected readonly noPollsMessage = translateSignal('empty.polls');
   protected readonly showAllTypes = translateSignal('empty.showAllTypes');
+  protected readonly noTrendingMessage = translateSignal('empty.trending');
+  protected readonly turnOffTrending = translateSignal('empty.trendingOff');
   private readonly nothingSavedMessage = translateSignal('empty.saved');
   private readonly savedFilteredMessage = translateSignal('empty.savedFiltered');
   protected readonly savedMessage = computed(() => {
@@ -92,6 +102,11 @@ export class EmptyState {
   /** Turns the Polls filter off. */
   protected onShowAllTypes(): void {
     this.store.setType(null);
+  }
+
+  /** Turns the Trending filter off. */
+  protected onTurnOffTrending(): void {
+    this.store.setTrending(false);
   }
 
   /** Turns the link filter off. */

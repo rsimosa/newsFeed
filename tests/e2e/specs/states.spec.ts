@@ -39,6 +39,18 @@ test('The API fails @e2e', async ({ page }) => {
   await expect(app.retry).toBeVisible();
 });
 
+test('An empty Trending list offers Turn off Trending @e2e', async ({ page }) => {
+  const app = new AppPage(page);
+  await app.open('/?feed=job&trending=true');
+  await expect(app.rows).toHaveCount(0);
+  await expect(page.getByText('No trending stories in this feed.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Turn off Trending' }).click();
+
+  await expect(page).not.toHaveURL(/trending/);
+  await expect(app.rows.first()).toBeVisible();
+});
+
 test('Retry after an error @e2e', async ({ page }) => {
   let failing = true;
   await page.route(STORIES_API, (route) => {

@@ -423,6 +423,7 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 - `queryFromParams` reads `search` and cuts it to `SEARCH_MAX_LENGTH` (100), the API limit. `queryToParams` writes `search` only when it is not empty. `StoriesApiClient` sends it only when it is not empty.
 - With a search text, `app-empty-state` says `No stories match "<text>"` and offers "Clear search". The button empties the search and moves the focus to `search-input`.
 - With the Polls filter on and no search text, `app-empty-state` says "No polls in this feed." (`empty.polls`) and offers "Show all types" (`empty.showAllTypes`). The button calls `StoriesStore.setType(null)`.
+- With the Trending filter on and no search text, no link filter and no Polls filter, `app-empty-state` says "No trending stories in this feed." (`empty.trending`) and offers "Turn off Trending" (`empty.trendingOff`). The button calls `StoriesStore.setTrending(false)`.
 
 ### Pager
 
@@ -502,7 +503,7 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 - `app-error-state` (`features/stories/components`) is a short, centered box with an icon, a title, a hint, and the button "Retry". The button is a native button that calls `StoriesStore.retry()`.
 - The title depends on the kind of `store.error()`: `unavailable` gives "Stories are not available right now.", `rateLimited` gives "Too many requests.", and `unknown` gives "Could not load stories." The text has no status code and no URL.
 - The hint is "Try again in a moment." With `retryAfterSeconds`, it is "Try again in 30 seconds" or "Try again in 1 second". The kind `unknown` has the hint "Something went wrong. Check your connection and try again."
-- `app-empty-state` shows "No stories yet." when `store.isEmpty()` is true. With `hasLink` on, it shows "No stories with a link." and the button "Show all stories". The button calls `StoriesStore.setHasLink(false)`. With the Polls filter on, it shows "No polls in this feed." and the button "Show all types".
+- `app-empty-state` shows "No stories yet." when `store.isEmpty()` is true. With `hasLink` on, it shows "No stories with a link." and the button "Show all stories". The button calls `StoriesStore.setHasLink(false)`. With the Polls filter on, it shows "No polls in this feed." and the button "Show all types". With the Trending filter on, it shows "No trending stories in this feed." and the button "Turn off Trending", which calls `StoriesStore.setTrending(false)`.
 - Each component has a live region with `role="status"` that is always in the page, so the text is announced once when it appears.
 - `app-stories` shows the error state, then the empty state, in the container `stories-list`. The skeleton has priority while the store status is `loading`.
 

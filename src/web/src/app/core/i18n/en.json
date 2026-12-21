@@ -106,6 +106,8 @@
     "showAll": "Show all stories",
     "polls": "No polls in this feed.",
     "showAllTypes": "Show all types",
+    "trending": "No trending stories in this feed.",
+    "trendingOff": "Turn off Trending",
     "none": "No stories yet.",
     "saved": "Nothing saved yet. Use the bookmark on a story.",
     "savedFiltered": "No saved stories match these filters."
