@@ -152,8 +152,15 @@ describe('StoriesStore', () => {
 
   it('reads the page from the URL and sends it to the API', async () => {
     const store = await start('/?page=3');
-    expect(store.query()).toEqual({ page: 3, pageSize: 10, feed: 'Top', trending: false });
-    const req = http.expectOne('/api/v1/stories?page=3&pageSize=10&feed=Top');
+    expect(store.query()).toEqual({
+      page: 3,
+      pageSize: 10,
+      sort: 'rank',
+      hasLink: false,
+      feed: 'Top',
+      trending: false,
+    });
+    const req = http.expectOne('/api/v1/stories?page=3&pageSize=10&sort=Rank&feed=Top');
     req.flush(page('x', 3));
     await settle();
     expect(store.result()?.page).toBe(3);
@@ -204,10 +211,12 @@ describe('StoriesStore', () => {
     expect(store.query()).toEqual({
       page: 1,
       pageSize: 10,
+      sort: 'rank',
+      hasLink: false,
       feed: 'Job',
       trending: false,
     });
-    http.expectOne('/api/v1/stories?page=1&pageSize=10&feed=Job').flush(page('y'));
+    http.expectOne('/api/v1/stories?page=1&pageSize=10&sort=Rank&feed=Job').flush(page('y'));
     await settle();
   });
 
@@ -218,17 +227,21 @@ describe('StoriesStore', () => {
     store.setTrending(true);
     await vi.waitFor(() => expect(router.url).toBe('/?trending=true'));
     TestBed.tick();
-    http.expectOne('/api/v1/stories?page=1&pageSize=10&feed=Top&trending=true').flush(page('y'));
+    http
+      .expectOne('/api/v1/stories?page=1&pageSize=10&sort=Rank&feed=Top&trending=true')
+      .flush(page('y'));
     await settle();
     store.setFeed('Job');
     await vi.waitFor(() => expect(router.url).toBe('/?feed=job&trending=true'));
     TestBed.tick();
-    http.expectOne('/api/v1/stories?page=1&pageSize=10&feed=Job&trending=true').flush(page('z'));
+    http
+      .expectOne('/api/v1/stories?page=1&pageSize=10&sort=Rank&feed=Job&trending=true')
+      .flush(page('z'));
     await settle();
     store.setTrending(false);
     await vi.waitFor(() => expect(router.url).toBe('/?feed=job'));
     TestBed.tick();
-    http.expectOne('/api/v1/stories?page=1&pageSize=10&feed=Job').flush(page('w'));
+    http.expectOne('/api/v1/stories?page=1&pageSize=10&sort=Rank&feed=Job').flush(page('w'));
     await settle();
   });
 

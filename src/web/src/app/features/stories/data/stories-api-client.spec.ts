@@ -87,7 +87,7 @@ describe('StoriesApiClient', () => {
     let result: StoriesResponse | undefined;
     api.stories(DEFAULT_QUERY).subscribe((value) => (result = value));
 
-    const req = http.expectOne('/api/v1/stories?page=1&pageSize=10&feed=Top');
+    const req = http.expectOne('/api/v1/stories?page=1&pageSize=10&sort=Rank&feed=Top');
     expect(req.request.method).toBe('GET');
     req.flush(RESPONSE);
 
@@ -97,13 +97,13 @@ describe('StoriesApiClient', () => {
   it('sends the page of the query', () => {
     api.stories({ ...DEFAULT_QUERY, page: 3 }).subscribe();
 
-    http.expectOne('/api/v1/stories?page=3&pageSize=10&feed=Top').flush(RESPONSE);
+    http.expectOne('/api/v1/stories?page=3&pageSize=10&sort=Rank&feed=Top').flush(RESPONSE);
   });
 
   it('sends the feed of the query', () => {
     api.stories({ ...DEFAULT_QUERY, feed: 'Job' }).subscribe();
 
-    http.expectOne('/api/v1/stories?page=1&pageSize=10&feed=Job').flush(RESPONSE);
+    http.expectOne('/api/v1/stories?page=1&pageSize=10&sort=Rank&feed=Job').flush(RESPONSE);
   });
 
   it('serves the same query from the cache without a request', () => {
@@ -252,10 +252,31 @@ describe('StoriesApiClient', () => {
     expect(JSON.parse(storage.getItem(PAGES_KEY)!)).toHaveLength(40);
   });
 
+  it.each([
+    ['rank', 'Rank'],
+    ['newest', 'Newest'],
+    ['points', 'Points'],
+    ['comments', 'Comments'],
+  ] as const)('sends the sort %s as %s', (sort, expected) => {
+    api.stories({ ...DEFAULT_QUERY, sort }).subscribe();
+
+    http.expectOne(`/api/v1/stories?page=1&pageSize=10&sort=${expected}&feed=Top`).flush(RESPONSE);
+  });
+
+  it('sends hasLink only when it is on', () => {
+    api.stories({ ...DEFAULT_QUERY, hasLink: true }).subscribe();
+
+    http
+      .expectOne('/api/v1/stories?page=1&pageSize=10&sort=Rank&feed=Top&hasLink=true')
+      .flush(RESPONSE);
+  });
+
   it('sends trending only when it is on', () => {
     api.stories({ ...DEFAULT_QUERY, trending: true }).subscribe();
 
-    http.expectOne('/api/v1/stories?page=1&pageSize=10&feed=Top&trending=true').flush(RESPONSE);
+    http
+      .expectOne('/api/v1/stories?page=1&pageSize=10&sort=Rank&feed=Top&trending=true')
+      .flush(RESPONSE);
   });
 
   describe('comments', () => {

@@ -2,7 +2,14 @@ import { HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable, of, tap } from 'rxjs';
 import { ApiClient } from '../../../core/http/api-client';
-import { CommentsResponse, StoriesQuery, StoriesResponse } from './stories.models';
+import { CommentsResponse, SortOrder, StoriesQuery, StoriesResponse } from './stories.models';
+
+const API_SORT: Record<SortOrder, string> = {
+  rank: 'Rank',
+  newest: 'Newest',
+  points: 'Points',
+  comments: 'Comments',
+};
 
 const FRESH_FOR_MS = 300_000;
 const MIN_KEEP_MS = 5_000;
@@ -39,14 +46,18 @@ export class StoriesApiClient {
   private readonly pages = loadPages();
   private readonly commentsByStory = new Map<string, CachedComments>();
 
-  /** Gets one page of stories of a feed. A page that the cache holds comes without a request. The parameter trending is sent only when it filters. */
+  /** Gets one page of stories of a feed. A page that the cache holds comes without a request. The parameters trending and hasLink are sent only when they filter. */
   stories(query: StoriesQuery): Observable<StoriesResponse> {
     let params = new HttpParams()
       .set('page', query.page)
       .set('pageSize', query.pageSize)
+      .set('sort', API_SORT[query.sort])
       .set('feed', query.feed);
     if (query.trending) {
       params = params.set('trending', true);
+    }
+    if (query.hasLink) {
+      params = params.set('hasLink', true);
     }
     const key = params.toString();
     const cached = this.pages.get(key);
