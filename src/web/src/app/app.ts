@@ -4,6 +4,8 @@ import { RouterOutlet } from '@angular/router';
 import { translateSignal } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { phosphorLinkSimple } from '@ng-icons/phosphor-icons/regular';
+import { StoriesStore } from './features/stories/data/stories.store';
+import { UpdatedTime } from './features/stories/data/updated-time';
 import { LanguageSwitch } from './shared/language-switch/language-switch';
 import { ThemeToggle } from './shared/theme-toggle/theme-toggle';
 
@@ -22,6 +24,9 @@ import { ThemeToggle } from './shared/theme-toggle/theme-toggle';
           <span class="brand-name">{{ brand() }}</span>
         </div>
         <div class="header-controls">
+          @if (store.updatedAt()) {
+            <span class="updated">{{ updated() }}</span>
+          }
           <app-language-switch />
           <app-theme-toggle />
         </div>
@@ -101,6 +106,13 @@ import { ThemeToggle } from './shared/theme-toggle/theme-toggle';
       font-weight: 600;
     }
 
+    .updated {
+      margin-inline-end: var(--space-2);
+      color: var(--color-on-surface-variant);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
     .header-controls {
       margin-inline-start: auto;
       display: flex;
@@ -123,14 +135,21 @@ import { ThemeToggle } from './shared/theme-toggle/theme-toggle';
       .brand-name {
         font-size: 16px;
       }
+
+      .updated {
+        display: none;
+      }
     }
   `,
 })
 export class App {
   private readonly document = inject(DOCUMENT);
+  private readonly updatedTime = inject(UpdatedTime);
+  protected readonly store = inject(StoriesStore);
 
   protected readonly brand = translateSignal('app.brand');
   protected readonly skip = translateSignal('list.skip');
+  protected readonly updated = translateSignal('header.updated', { time: this.updatedTime.time });
 
   /** Moves the focus to the list. A plain fragment link would leave the page, because of the base href. */
   protected skipToList(event: Event): void {

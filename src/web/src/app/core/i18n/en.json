@@ -84,5 +84,9 @@
     "noLink": "No stories with a link.",
     "showAll": "Show all stories",
     "none": "No stories yet."
+  },
+  "header": {
+    "updated": "Updated {{time}}",
+    "stale": "Hacker News is not answering. Showing the saved list from {{time}}."
   }
 }
