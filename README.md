@@ -4,12 +4,12 @@ NewsFeed shows the newest Hacker News stories, with search, sort, and paging. Th
 
 ## Requirements
 
-| Tool                                              | Version                                                                     | Used for                                        |
-| ------------------------------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------- |
+| Tool                                              | Version                                                                             | Used for                                        |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------- |
 | [.NET SDK](https://dotnet.microsoft.com/download) | 10.0 or newer (`backend/global.json` pins 10.0.100 and allows a newer feature band) | The API and its tests                           |
-| [Node.js](https://nodejs.org)                     | 26 (LTS) or newer                                                                 | The Angular app and the test tools              |
-| [pnpm](https://pnpm.io/installation)              | 12.30.1 (`packageManager` in `webapp/package.json`)                        | All JavaScript commands. Never use npm or yarn. |
-| Git                                               | Any recent version                                                          | The git hooks                                   |
+| [Node.js](https://nodejs.org)                     | 26 (LTS) or newer                                                                   | The Angular app and the test tools              |
+| [pnpm](https://pnpm.io/installation)              | 12.30.1 (`packageManager` in `webapp/package.json`)                                 | All JavaScript commands. Never use npm or yarn. |
+| Git                                               | Any recent version                                                                  | The git hooks                                   |
 
 The end-to-end tests also need Chromium for Playwright (install step 5). No database and no Azure account is needed to run the app on your machine.
 
@@ -46,16 +46,16 @@ The human check is off by default. To turn it on, set `Session__Required=true` b
 
 ## Scripts
 
-| Task | In `backend` | In `webapp` |
-|---|---|---|
-| Start | `pnpm start` | `pnpm start` |
-| Build | `pnpm build` | `pnpm build` |
-| Unit tests | `pnpm test:unit` | `pnpm test:unit` |
-| Integration tests | `pnpm test:integration` | none |
-| End-to-end tests | none | `pnpm test:e2e` |
-| Coverage | `pnpm test:coverage` | `pnpm test:coverage` |
-| Mutation | `pnpm mutation` | `pnpm mutation` |
-| Format check | `pnpm format:check` | `pnpm format:check` |
+| Task              | In `backend`            | In `webapp`          |
+| ----------------- | ----------------------- | -------------------- |
+| Start             | `pnpm start`            | `pnpm start`         |
+| Build             | `pnpm build`            | `pnpm build`         |
+| Unit tests        | `pnpm test:unit`        | `pnpm test:unit`     |
+| Integration tests | `pnpm test:integration` | none                 |
+| End-to-end tests  | none                    | `pnpm test:e2e`      |
+| Coverage          | `pnpm test:coverage`    | `pnpm test:coverage` |
+| Mutation          | `pnpm mutation`         | `pnpm mutation`      |
+| Format check      | `pnpm format:check`     | `pnpm format:check`  |
 
 Other tests:
 
