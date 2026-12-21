@@ -4,11 +4,12 @@ import { RouterOutlet } from '@angular/router';
 import { translateSignal } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { phosphorLinkSimple } from '@ng-icons/phosphor-icons/regular';
+import { LanguageSwitch } from './shared/language-switch/language-switch';
 
 /** The app shell: a skip link, the header, and the outlet of the page. */
 @Component({
   selector: 'app-root',
-  imports: [NgIcon, RouterOutlet],
+  imports: [LanguageSwitch, NgIcon, RouterOutlet],
   providers: [provideIcons({ phosphorLinkSimple })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -18,6 +19,9 @@ import { phosphorLinkSimple } from '@ng-icons/phosphor-icons/regular';
         <div class="brand">
           <span class="logo"><ng-icon name="phosphorLinkSimple" aria-hidden="true" /></span>
           <span class="brand-name">{{ brand() }}</span>
+        </div>
+        <div class="header-controls">
+          <app-language-switch />
         </div>
       </div>
     </header>
@@ -93,6 +97,13 @@ import { phosphorLinkSimple } from '@ng-icons/phosphor-icons/regular';
       font-family: var(--font-display);
       font-size: 18px;
       font-weight: 600;
+    }
+
+    .header-controls {
+      margin-inline-start: auto;
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
     }
 
     @media (max-width: 899px) {

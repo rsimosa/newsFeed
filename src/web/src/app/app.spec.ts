@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { App } from './app';
+import { fakeStorage } from './testing/fake-storage';
 import { translocoTesting } from './testing/transloco-testing';
 
 function setup() {
@@ -13,10 +14,19 @@ function setup() {
 }
 
 describe('App', () => {
-  it('has the brand in the header', async () => {
+  beforeEach(() => vi.stubGlobal('localStorage', fakeStorage()));
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    document.documentElement.lang = 'en';
+  });
+
+  it('has the brand and the language switch in the header', async () => {
     const { fixture, element } = setup();
     await fixture.whenStable();
-    expect(element.querySelector('header .brand-name')!.textContent).toBe('NewsFeed');
+    const header = element.querySelector('header')!;
+    expect(header.querySelector('.brand-name')!.textContent).toBe('NewsFeed');
+    expect(header.querySelector('app-language-switch mat-select')).not.toBeNull();
   });
 
   it('moves the focus to the list from the skip link', async () => {
