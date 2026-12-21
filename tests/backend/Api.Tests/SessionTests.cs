@@ -4,19 +4,21 @@ using System.Text.Json;
 using NewsFeed.Api.HumanVerification;
 using NewsFeed.Common;
 using NewsFeed.Managers;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 
 namespace NewsFeed.Api.Tests;
 
 /// <summary>
-/// Tests for the session endpoint.
+/// Tests for the human check, the session endpoint, and the middleware in front of the stories endpoints.
 /// </summary>
 public sealed class SessionTests : IDisposable
 {
     private const string StoriesUrl = "/api/v1/stories";
     private const string SessionUrl = "/api/v1/session";
     private readonly TestApiFactory factory = new();
+    private readonly MutableTime time = new();
     private StubHandler cloudflare = StubHandler.Verdict(true);
 
     /// <summary>
@@ -60,6 +62,27 @@ public sealed class SessionTests : IDisposable
         Assert.True(session.GetProperty("active").GetBoolean());
         Assert.Equal(string.Empty, session.GetProperty("siteKey").GetString());
         Assert.Equal(string.Empty, session.GetProperty("scriptUrl").GetString());
+    }
+
+    /// <summary>
+    /// With the check on, stories and comments answer 403 without a session.
+    /// </summary>
+    /// <param name="url">The URL of the endpoint.</param>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Theory]
+    [InlineData(StoriesUrl)]
+    [InlineData("/api/v1/stories/1/comments")]
+    public async Task CheckOnAnswers403WithoutASession(string url)
+    {
+        using var client = CreateClient();
+
+        using var response = await client.GetAsync(url);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        Assert.False(response.Headers.Contains("ETag"));
+        await factory.Manager.DidNotReceiveWithAnyArgs().GetStoriesAsync(default!);
+        await factory.Manager.DidNotReceiveWithAnyArgs().GetCommentsAsync(default!);
     }
 
     /// <summary>
@@ -122,6 +145,23 @@ public sealed class SessionTests : IDisposable
     }
 
     /// <summary>
+    /// A passed check sets a cookie, and the cookie opens the stories.
+    /// </summary>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Fact]
+    public async Task PassedCheckOpensTheStories()
+    {
+        SeedStories();
+        using var client = CreateClient();
+
+        using var started = await client.PostAsJsonAsync(SessionUrl, new { challengeToken = "good" });
+        using var stories = await client.GetAsync(StoriesUrl);
+
+        Assert.Equal(HttpStatusCode.NoContent, started.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, stories.StatusCode);
+    }
+
+    /// <summary>
     /// A token that fails the check gives 403 and no cookie. A body without a token gives 403 and no request to the service.
     /// </summary>
     /// <param name="body">The JSON body of the request.</param>
@@ -159,6 +199,42 @@ public sealed class SessionTests : IDisposable
         Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
         Assert.Equal(TimeSpan.FromSeconds(5), response.Headers.RetryAfter?.Delta);
         Assert.False(response.Headers.Contains("Set-Cookie"));
+    }
+
+    /// <summary>
+    /// A cookie that the app did not sign gives 403.
+    /// </summary>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Fact]
+    public async Task ForgedCookieAnswers403()
+    {
+        using var client = CreateClient(handleCookies: false);
+
+        using var response = await Get(client, "nf_session=99999999999.AAAA");
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    /// <summary>
+    /// A stories request near the end of the session gets a new cookie, and a request early in the session gets none.
+    /// </summary>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Fact]
+    public async Task StoriesRequestRenewsTheCookieNearTheEndOfTheSession()
+    {
+        SeedStories();
+        using var client = CreateClient(handleCookies: false);
+        using var started = await client.PostAsJsonAsync(SessionUrl, new { challengeToken = "good" });
+        var cookie = Assert.Single(started.Headers.GetValues("Set-Cookie")).Split(';')[0];
+
+        using var early = await Get(client, cookie);
+        time.Now = time.Now.AddMinutes(20);
+        using var late = await Get(client, cookie);
+
+        Assert.Equal(HttpStatusCode.OK, early.StatusCode);
+        Assert.False(early.Headers.Contains("Set-Cookie"));
+        Assert.Equal(HttpStatusCode.OK, late.StatusCode);
+        Assert.StartsWith("nf_session=", Assert.Single(late.Headers.GetValues("Set-Cookie")), StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -221,7 +297,47 @@ public sealed class SessionTests : IDisposable
         Assert.Empty(cloudflare.Requests);
     }
 
-    private HttpClient CreateClient(bool required = true)
+    /// <summary>
+    /// With the check off, a stories request does not get a cookie, even when it brings one.
+    /// </summary>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Fact]
+    public async Task CheckOffDoesNotRenewTheCookie()
+    {
+        SeedStories();
+        using var client = CreateClient(required: false, handleCookies: false);
+
+        using var response = await Get(client, "nf_session=1.2.AA");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.False(response.Headers.Contains("Set-Cookie"));
+    }
+
+    private static Task<HttpResponseMessage> Get(HttpClient client, string cookie)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, StoriesUrl);
+        request.Headers.Add("Cookie", cookie);
+        return client.SendAsync(request);
+    }
+
+    private void SeedStories()
+    {
+        factory.Manager.GetStoriesAsync(Arg.Any<GetStoriesCriteria>()).Returns(new GetStoriesResult
+        {
+            Page = new StoriesPage
+            {
+                Stories = [],
+                Total = 0,
+                PageCount = 0,
+                Page = 1,
+                PageSize = 10,
+                UpdatedAt = DateTimeOffset.UtcNow,
+                IsStale = false,
+            },
+        });
+    }
+
+    private HttpClient CreateClient(bool required = true, bool handleCookies = true)
     {
         var configured = factory.WithWebHostBuilder(builder =>
         {
@@ -232,9 +348,20 @@ public sealed class SessionTests : IDisposable
             builder.UseSetting("HumanVerification:SecretKey", "the-secret");
             builder.ConfigureServices(services =>
             {
+                services.AddSingleton<TimeProvider>(time);
                 services.AddHttpClient(TurnstileVerifier.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => cloudflare);
             });
         });
-        return configured.CreateClient();
+        return configured.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = handleCookies });
+    }
+
+    private sealed class MutableTime : TimeProvider
+    {
+        public DateTimeOffset Now { get; set; } = DateTimeOffset.UtcNow;
+
+        public override DateTimeOffset GetUtcNow()
+        {
+            return Now;
+        }
     }
 }
