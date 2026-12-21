@@ -66,6 +66,7 @@ function setup(status: StoriesStatus, result?: StoriesResponse) {
   return { fixture, store, element: fixture.nativeElement as HTMLElement };
 }
 
+const ALL_STORIES_CHIP = 0;
 const SAVED_CHIP = 4;
 
 describe('Stories', () => {
@@ -299,6 +300,40 @@ describe('Stories', () => {
       expect(store.setFeed).toHaveBeenCalledWith('New');
       expect(store.paused()).toBe(false);
       expect(element.querySelector('tbody .title')!.textContent).toContain('First story');
+    });
+
+    function isOn(element: HTMLElement, index: number): boolean {
+      return (
+        chip(element, index)
+          .closest('mat-button-toggle')
+          ?.classList.contains('mat-button-toggle-checked') ?? false
+      );
+    }
+
+    it('says that no saved story matches when the filters hide every saved story', async () => {
+      const { fixture, store, element } = setup('loaded', response);
+      TestBed.inject(SavedStore).toggle(saved);
+      store.query.set({ ...DEFAULT_QUERY, trending: true });
+      await fixture.whenStable();
+      chip(element, SAVED_CHIP).click();
+      await fixture.whenStable();
+      expect(element.querySelector('app-empty-state .state-message')!.textContent).toContain(
+        'No saved stories match these filters.',
+      );
+      expect(element.querySelector('app-pager')).toBeNull();
+    });
+
+    it('leaves the Saved list and sets the feed when a feed chip is clicked', async () => {
+      const { fixture, store, element } = setup('loaded', response);
+      TestBed.inject(SavedStore).toggle(saved);
+      await fixture.whenStable();
+      chip(element, SAVED_CHIP).click();
+      await fixture.whenStable();
+      chip(element, ALL_STORIES_CHIP + 1).click();
+      await fixture.whenStable();
+      expect(store.setFeed).toHaveBeenCalledWith('New');
+      expect(isOn(element, SAVED_CHIP)).toBe(false);
+      expect(store.paused()).toBe(false);
     });
 
     it('says that nothing is saved when the last saved story is removed', async () => {
