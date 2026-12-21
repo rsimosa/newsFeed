@@ -13,6 +13,9 @@ export const STORIES_API = '**/api/v1/stories{,?*}';
 /** The locators and actions of the app page. */
 export class AppPage {
   readonly heading: Locator;
+  readonly table: Locator;
+  readonly caption: Locator;
+  readonly rows: Locator;
   readonly language: Locator;
   readonly retry: Locator;
   readonly skeletons: Locator;
@@ -20,6 +23,9 @@ export class AppPage {
 
   constructor(readonly page: Page) {
     this.heading = page.getByRole('heading', { level: 1 });
+    this.table = page.getByRole('table');
+    this.caption = page.locator('#story-table-caption');
+    this.rows = this.table.locator('tbody tr.row');
     this.language = page.getByRole('combobox', { name: 'Language' });
     this.retry = page.getByRole('button', { name: 'Retry' });
     this.theme = page.getByRole('button', { name: 'Dark theme' });
