@@ -8,7 +8,8 @@
     "format:check": "prettier --check .",
     "test": "ng test --watch=false",
     "test:coverage": "ng test --watch=false --coverage --coverage-reporters=json-summary --coverage-reporters=text-summary",
-    "build": "ng build"
+    "build": "ng build",
+    "tokens": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/generate-tokens.ts && prettier --write src/theme-tokens.scss"
   },
   "private": true,
   "packageManager": "pnpm@12.16.1",
@@ -28,8 +29,10 @@
     "@angular/cli": "^22.3.1",
     "@angular/compiler-cli": "^22.3.0",
     "@eslint/js": "^10.0.1",
+    "@types/culori": "^4.0.1",
     "@vitest/coverage-v8": "^5.1.2",
     "angular-eslint": "22.8.0",
+    "culori": "^4.0.2",
     "eslint": "^10.14.0",
     "eslint-plugin-jsdoc": "^65.8.3",
     "jsdom": "^31.0.0",
