@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { effect, inject, Injectable, signal } from '@angular/core';
 import { translateSignal, TranslocoService } from '@jsverse/transloco';
+import { readStored, writeStored } from '../stored-value';
 
 /** The languages of the app. */
 export const LANGUAGES = ['en', 'es'] as const;
@@ -8,12 +9,19 @@ export const LANGUAGES = ['en', 'es'] as const;
 /** One language of the app. */
 export type Language = (typeof LANGUAGES)[number];
 
+/** The localStorage key that holds the chosen language. */
+export const LANGUAGE_KEY = 'newsfeed.language';
+
 /** Tells whether a value is a language of the app. */
 export function isLanguage(value: unknown): value is Language {
   return LANGUAGES.some((language) => language === value);
 }
 
 function initialLanguage(): Language {
+  const saved = readStored(LANGUAGE_KEY);
+  if (isLanguage(saved)) {
+    return saved;
+  }
   const browser = globalThis.navigator?.language?.split('-')[0]?.toLowerCase();
   if (isLanguage(browser)) {
     return browser;
@@ -22,8 +30,8 @@ function initialLanguage(): Language {
 }
 
 /**
- * The active language. The first language is the browser language when the app has a file for it, then English.
- * A change sets the active language, the lang attribute and the title of the page.
+ * The active language. The first language is the saved one, then the browser language, then English.
+ * A change saves the choice and sets the lang attribute and the title of the page.
  */
 @Injectable({ providedIn: 'root' })
 export class LanguageService {
@@ -43,8 +51,9 @@ export class LanguageService {
     });
   }
 
-  /** Makes a language active. */
+  /** Makes a language active and saves the choice. */
   setLanguage(language: Language): void {
+    writeStored(LANGUAGE_KEY, language);
     this.current.set(language);
     this.transloco.setActiveLang(language);
   }
