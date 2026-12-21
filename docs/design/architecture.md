@@ -261,6 +261,11 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - The run needs the API with the built web app.
 - The project `chromium` runs when `E2E_BASE_URL` is not set. It has `testDir` `./specs`, one worker, and no retry. Its `webServer` starts `dotnet run --project ../../src/backend/Api --no-launch-profile` on port 4311, or on `E2E_API_PORT`.
 - The server runs with `ASPNETCORE_ENVIRONMENT` set to `Production` and `ASPNETCORE_WEBROOT` set to `src/web/dist/web/browser`. It is ready when `GET /health` answers 200.
+- `tests/fake-hn` is a private Node project with no packages. `pnpm start` runs `server.mjs` on port 4310, or on `FAKE_HN_PORT`. The server uses only Node built-in modules.
+- The fake server answers `GET /v0/topstories.json` and `GET /v0/item/<id>.json`. An unknown item gives `null`. An unknown path gives 404. The top list is in descending order of score.
+- `buildStories(seed, count)` builds the stories, 45 by default. The same seed gives the same stories. Every second story has the title word "Rust", every seventh story has no `url`, and every fifth story has `text`.
+- The control paths under `/__control/` are `reset`, `delay`, `fail`, `stories`, and `requests`. A bad control body gives 400.
+- The `webServer` of the project `chromium` starts the fake server before the API. The API gets `HackerNews__BaseUrl` set to the address of the fake server. The `fakeHn` fixture in `fixtures.ts` resets the fake server before each test.
 - `pnpm test` in `tests/e2e` first runs `scripts/build-web-if-stale.mjs`. The script builds `src/web` when the build is missing or older than a source file.
 - `AppPage` opens the page and runs an axe scan with the WCAG 2.0 to 2.2 rules at levels A and AA. The test from `fixtures.ts` fails on a content policy violation, through `watchCsp`.
 - The CI job `e2e` builds the web app, installs Chromium, and runs `pnpm test` in `tests/e2e`.
