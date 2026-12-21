@@ -22,7 +22,13 @@ const SHELL: string[] = [
   'src/web/src/app/core/i18n/en.json',
 ];
 
+const PAGER: string[] = [
+  ...component('shared/pager', 'pager'),
+  `${APP}/shared/pager/page-window.ts`,
+];
+
 const STORY_TABLE: string[] = [
+  ...PAGER,
   ...component('features/stories/components', 'story-table'),
   ...component('features/stories/components', 'story-title'),
   `${APP}/shared/format-relative-time.ts`,

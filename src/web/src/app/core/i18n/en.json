@@ -16,6 +16,18 @@
     "commentCount": "{{count}} comments",
     "commentCountOne": "1 comment"
   },
+  "paging": {
+    "label": "Pages",
+    "first": "First",
+    "previous": "Previous",
+    "next": "Next",
+    "last": "Last",
+    "page": "Page {{page}}",
+    "goTo": "Go to page",
+    "go": "Go",
+    "status": "Page {{page}} of {{pageCount}}",
+    "summary": "Page {{page}} of {{pageCount}}, {{total}} total links"
+  },
   "app": {
     "title": "NewsFeed: top Hacker News stories",
     "brand": "NewsFeed"

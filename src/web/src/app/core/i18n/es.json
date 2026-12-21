@@ -16,6 +16,18 @@
     "commentCount": "{{count}} comentarios",
     "commentCountOne": "1 comentario"
   },
+  "paging": {
+    "label": "Páginas",
+    "first": "Primera",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "last": "Última",
+    "page": "Página {{page}}",
+    "goTo": "Ir a la página",
+    "go": "Ir",
+    "status": "Página {{page}} de {{pageCount}}",
+    "summary": "Página {{page}} de {{pageCount}}, {{total}} enlaces en total"
+  },
   "app": {
     "title": "NewsFeed: mejores historias de Hacker News",
     "brand": "NewsFeed"
