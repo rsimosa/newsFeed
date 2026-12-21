@@ -3,23 +3,37 @@ using NewsFeed.Common;
 namespace NewsFeed.Accessors;
 
 /// <summary>
-/// Pages the stories of one snapshot. The accessor owns these rules so only one page leaves it.
+/// Filters and pages the stories of one snapshot. The accessor owns these rules so only one page leaves it.
 /// </summary>
-internal static class StoriesQueryRules
+internal static partial class StoriesQueryRules
 {
+    private const int MinimumPoints = 10;
+    private const double TopShare = 0.1;
+    private const double MinimumHours = 1;
+
     /// <summary>
-    /// Takes the page of the query from a snapshot. The page skips the stories of the earlier pages.
+    /// Takes the page of the query from a snapshot. The trending filter runs before the paging. The page skips the stories of the earlier pages.
+    /// Each story of the page has the trending flag of the whole snapshot.
     /// </summary>
     /// <param name="snapshot">The snapshot.</param>
     /// <param name="query">The query.</param>
     /// <returns>The page.</returns>
     public static StoriesPage GetPage(StoriesSnapshot snapshot, StoriesQuery query)
     {
-        var total = snapshot.Stories.Count;
+        var trendingIds = FindTrendingIds(snapshot);
+        IEnumerable<Story> stories = snapshot.Stories;
+        if (query.Trending)
+        {
+            stories = stories.Where(story => trendingIds.Contains(story.Id));
+        }
+
+        var result = stories.ToList();
+        var total = result.Count;
         var pageCount = (total + query.PageSize - 1) / query.PageSize;
-        var page = snapshot.Stories
+        var page = result
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
+            .Select(story => story with { IsTrending = trendingIds.Contains(story.Id) })
             .ToList();
         return new StoriesPage
         {
