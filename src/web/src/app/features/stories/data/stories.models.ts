@@ -60,5 +60,8 @@ export interface StoriesResponse {
   isStale: boolean;
 }
 
+/** The number of stories on one page. The skeleton shows this many rows. */
+export const PAGE_SIZE = 10;
+
 /** The state of a stories request: waiting, done, or failed. */
 export type StoriesStatus = 'loading' | 'loaded' | 'error';
