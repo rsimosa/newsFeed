@@ -228,6 +228,15 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - `app-language-switch` (`shared/language-switch`) is an `app-select` of the two languages. Each language shows in its own language. The label is the key `language.label`. The header holds it.
 - The mutation run of `language.service.ts` also runs `language-switch.spec.ts`.
 
+### Theme
+
+- `ThemeService` (`core/theme.service`) holds the active theme in the signal `theme`. The first theme is the saved one, then the system theme from `(prefers-color-scheme: dark)`.
+- The choice is saved in `localStorage` under the key `newsfeed.theme`, through `readStored` and `writeStored`. A saved value that is not `light` or `dark` is ignored.
+- A saved theme sets `data-theme` on `html`. With no saved theme the attribute is absent and the system applies. The theme follows a system change until the reader chooses.
+- `setTheme` saves the choice. It uses a view transition when the browser has one. It turns CSS transitions off for two frames with the class `theme-switching`.
+- `app-theme-toggle` (`shared/theme-toggle`) is a button with `aria-pressed`. Its label is the key `theme.dark`. The icon shows the theme that a press sets. With reduced motion the icon fades and does not rotate. The touch target is 44 px on a phone. The header holds it.
+- The mutation run of `theme.service.ts` also runs `theme-toggle.spec.ts`.
+
 ## Crosscutting rules
 
 - `ILog<T>` has `Information`, `Warning`, and `Failure` (the Error level). The template stays a template, so the values are named fields in the log. An exception goes as an exception, not as text in the message. `AddUtilities()` registers `ILog<>` as a singleton.
