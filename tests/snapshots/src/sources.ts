@@ -8,7 +8,7 @@ function component(directory: string, name: string, extensions = ['ts']): string
   );
 }
 
-/** The files that draw the header, the language select, the theme toggle, and the page frame. Every page has them. */
+/** The files that draw the header, the language select, the theme toggle, the search field, and the page frame. Every page has them. */
 const SHELL: string[] = [
   ...component('', 'app'),
   ...component('features/stories', 'stories'),
@@ -16,6 +16,7 @@ const SHELL: string[] = [
   `${APP}/shared/format-relative-time.ts`,
   ...component('shared/theme-toggle', 'theme-toggle'),
   ...component('shared/language-switch', 'language-switch'),
+  ...component('shared/search-field', 'search-field'),
   ...component('shared/select', 'select'),
   ...component('shared/segmented', 'segmented'),
   ...component('features/stories/components', 'feed-chips'),
