@@ -360,10 +360,6 @@ function domainOf(url: string | null): string {
         overflow: visible;
       }
 
-      .head {
-        display: none;
-      }
-
       .details {
         height: auto;
       }

@@ -167,3 +167,13 @@ body {
     opacity: 0;
   }
 }
+
+@media (max-width: 899px) {
+  app-story-table thead {
+    display: none;
+  }
+
+  app-story-table tbody {
+    display: block;
+  }
+}
