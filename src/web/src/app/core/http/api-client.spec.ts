@@ -52,6 +52,16 @@ describe('ApiClient', () => {
     expect(failed).toBe(true);
   });
 
+  it('does not run a request again when the caller asks for no retries', () => {
+    let failed = false;
+    client.get('/stories/1/comments', 0).subscribe({ error: () => (failed = true) });
+
+    http.expectOne('/api/v1/stories/1/comments').flush('', { status: 503, statusText: 'x' });
+
+    expect(failed).toBe(true);
+    http.expectNone('/api/v1/stories/1/comments');
+  });
+
   it.each([400, 404, 429, 500])('does not run a request again after status %s', (status) => {
     let failed = false;
     client.get('/stories').subscribe({ error: () => (failed = true) });

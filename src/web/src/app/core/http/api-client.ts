@@ -15,11 +15,15 @@ export class ApiClient {
   private readonly http = inject(HttpClient);
   private readonly retryDelayMs = inject(RETRY_DELAY_MS);
 
-  /** Gets a path of the API as JSON. A failure with a retry status waits, then tries again, up to two times. */
-  get<T>(path: string): Observable<T> {
+  /**
+   * Gets a path of the API as JSON. A failure with a retry status waits, then tries again, up to
+   * `retries` times. A call that the reader started by hand passes 0, because the API already
+   * retries the web service and each extra wait is long.
+   */
+  get<T>(path: string, retries = RETRY_COUNT): Observable<T> {
     return this.http.get<T>(`${API_BASE}${path}`).pipe(
       retry({
-        count: RETRY_COUNT,
+        count: retries,
         delay: (error: unknown, attempt) => {
           if (error instanceof HttpErrorResponse && TRANSIENT_STATUSES.has(error.status)) {
             return timer(this.retryDelayMs * attempt);
