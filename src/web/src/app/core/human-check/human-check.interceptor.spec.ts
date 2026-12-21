@@ -8,14 +8,16 @@ describe('humanCheckInterceptor', () => {
   let http: HttpTestingController;
   let client: HttpClient;
   const ensure = vi.fn();
+  const renew = vi.fn();
 
   beforeEach(() => {
     ensure.mockReset().mockResolvedValue(undefined);
+    renew.mockReset().mockResolvedValue(undefined);
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withInterceptors([humanCheckInterceptor])),
         provideHttpClientTesting(),
-        { provide: HumanCheck, useValue: { ensure } },
+        { provide: HumanCheck, useValue: { ensure, renew } },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -32,6 +34,7 @@ describe('humanCheckInterceptor', () => {
 
     resolve();
     await vi.waitFor(() => http.expectOne('/api/v1/stories').flush({}));
+    expect(renew).not.toHaveBeenCalled();
   });
 
   it.each(['/api/v1/session', '/health'])('does not guard %s', (url) => {
@@ -40,7 +43,45 @@ describe('humanCheckInterceptor', () => {
     expect(ensure).not.toHaveBeenCalled();
   });
 
-  it('fails the call when the session call fails', async () => {
+  it('opens a new session and sends the call once more after a 403', async () => {
+    let body: unknown;
+    client.get('/api/v1/stories').subscribe((value) => (body = value));
+    const first = await vi.waitFor(() => http.expectOne('/api/v1/stories'));
+    first.flush(null, { status: 403, statusText: 'Forbidden' });
+
+    const second = await vi.waitFor(() => http.expectOne('/api/v1/stories'));
+    second.flush({ ok: true });
+    expect(renew).toHaveBeenCalledOnce();
+    expect(body).toEqual({ ok: true });
+  });
+
+  it('gives up after a second 403', async () => {
+    let status = 0;
+    client
+      .get('/api/v1/stories')
+      .subscribe({ error: (e: { status: number }) => (status = e.status) });
+    const first = await vi.waitFor(() => http.expectOne('/api/v1/stories'));
+    first.flush(null, { status: 403, statusText: 'Forbidden' });
+    const second = await vi.waitFor(() => http.expectOne('/api/v1/stories'));
+    second.flush(null, { status: 403, statusText: 'Forbidden' });
+
+    expect(status).toBe(403);
+    expect(renew).toHaveBeenCalledOnce();
+  });
+
+  it('passes other errors through without a new session', async () => {
+    let status = 0;
+    client
+      .get('/api/v1/stories')
+      .subscribe({ error: (e: { status: number }) => (status = e.status) });
+    const request = await vi.waitFor(() => http.expectOne('/api/v1/stories'));
+    request.flush(null, { status: 429, statusText: 'Too Many' });
+
+    expect(status).toBe(429);
+    expect(renew).not.toHaveBeenCalled();
+  });
+
+  it('fails the call when the session cannot open', async () => {
     ensure.mockRejectedValue(new Error('no session'));
     let message = '';
     client.get('/api/v1/stories').subscribe({ error: (e: Error) => (message = e.message) });
