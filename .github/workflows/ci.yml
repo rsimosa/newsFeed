@@ -28,7 +28,7 @@ jobs:
           fi
           files=$(git diff --name-only "$BASE" HEAD)
           shared='^(\.github/workflows/ci\.yml|global\.json)$'
-          backend='^(src/backend/|tests/backend/|scripts/mutation-dotnet\.sh|coverage\.runsettings|Directory\.|.*\.sln)'
+          backend='^(src/backend/|tests/backend/|scripts/mutation-dotnet\.sh|coverage\.runsettings|Directory\.|tests/unit\.slnf|.*\.sln)'
           web='^(src/web/)'
           for scope in backend web; do
             pattern="${!scope}"
