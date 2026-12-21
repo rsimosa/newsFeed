@@ -1,6 +1,7 @@
 import { expect, test, type FakeHn, type FakeItem, type Page } from '../fixtures.js';
 import { AppPage, PAGE_SIZE, THEME_KEY } from '../app-page.js';
 
+const PHONE = { width: 390, height: 844 };
 const DISCUSSION_HOST = 'news.ycombinator.com';
 const COMMENT_LIMIT = 3;
 const MANY_KIDS = 3;
@@ -238,3 +239,18 @@ for (const viewport of VIEWPORTS) {
     });
   }
 }
+
+test('A phone reaches the arrow @e2e', async ({ page, fakeHn }) => {
+  const { main } = await pick(fakeHn);
+  await page.setViewportSize(PHONE);
+  const app = new AppPage(page);
+  await openList(app);
+
+  const arrow = arrowOf(app, main);
+  await expect(arrow).toBeVisible();
+  await expect(arrow).toBeInViewport({ ratio: 1 });
+  await arrow.click();
+  await expect(arrow).toHaveAttribute('aria-expanded', 'true');
+  await expect(detailsOf(page).locator('.item').first()).toBeVisible();
+  await expect(detailsOf(page)).toBeInViewport();
+});
