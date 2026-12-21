@@ -38,9 +38,9 @@ public static class WebApplicationExtensions
     /// <returns>The app.</returns>
     public static WebApplication MapStaticSite(this WebApplication app)
     {
-        app.UseStaticFiles();
+        app.UseStaticFiles(new StaticFileOptions { OnPrepareResponse = StaticAssetCache.Apply });
         app.MapGet("/health", () => "ok");
-        app.MapFallbackToFile("index.html");
+        app.MapFallbackToFile("index.html", new StaticFileOptions { OnPrepareResponse = StaticAssetCache.Apply });
         return app;
     }
 }
