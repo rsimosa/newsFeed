@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ApplicationRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { RETRY_DELAY_MS } from '../../../core/http/api-config';
 import { translocoTesting } from '../../../testing/transloco-testing';
 import { StoriesResponse } from '../data/stories.models';
@@ -46,6 +47,7 @@ describe('ErrorState', () => {
     TestBed.configureTestingModule({
       imports: [translocoTesting],
       providers: [
+        provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: RETRY_DELAY_MS, useValue: 0 },
