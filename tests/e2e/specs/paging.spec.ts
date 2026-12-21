@@ -143,3 +143,24 @@ test('The summary names the page and the total @e2e', async ({ page }) => {
   await expect(page.locator('p.summary[aria-hidden]')).toHaveText(FIRST_PAGE);
   await expect(app.pager).toContainText(`Page 1 of ${PAGE_COUNT}, ${STORY_COUNT} total links`);
 });
+
+test('The phone pager jumps to a typed page from the sheet @e2e', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const app = new AppPage(page);
+  await app.open();
+  await expect(app.rows).toHaveCount(PAGE_SIZE);
+  const pill = app.pager.locator('button.compact');
+  const sheet = app.pager.locator('.go-group');
+
+  await expect(sheet).toBeHidden();
+  await pill.click();
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByRole('spinbutton')).toBeFocused();
+
+  await sheet.getByRole('spinbutton').fill('99');
+  await page.keyboard.press('Enter');
+
+  await expect(sheet).toBeHidden();
+  await expect(pill).toContainText(`${PAGE_COUNT} / ${PAGE_COUNT}`);
+  await expect(pill).toBeFocused();
+});
