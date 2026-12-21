@@ -9,6 +9,7 @@ import { PAGE_SOURCES } from './sources.ts';
 
 const STORY_TABLE_FILE = 'src/web/src/app/features/stories/components/story-table.ts';
 const SKELETON_FILE = 'src/web/src/app/features/stories/components/story-table-skeleton.ts';
+const PAGER_FILE = 'src/web/src/app/shared/pager/pager.ts';
 const ERROR_STATE_FILE = 'src/web/src/app/features/stories/components/error-state.ts';
 
 interface Fixture {
@@ -37,10 +38,16 @@ test('Current pictures give no stale page', () => {
   assert.deepEqual(stalePages(root, screens), []);
 });
 
-test('A change of a table file lists only the list page', () => {
+test('A change of a table file lists only the pages that show the table', () => {
   const { root, screens } = currentFixture();
   appendFileSync(join(root, STORY_TABLE_FILE), 'changed');
-  assert.deepEqual(stalePages(root, screens), ['list']);
+  assert.deepEqual(stalePages(root, screens), ['list', 'paging-busy']);
+});
+
+test('A change of the pager file lists the same pages as the table', () => {
+  const { root, screens } = currentFixture();
+  appendFileSync(join(root, PAGER_FILE), 'changed');
+  assert.deepEqual(stalePages(root, screens), ['list', 'paging-busy']);
 });
 
 test('A change of the skeleton file lists only the loading page', () => {
@@ -58,13 +65,13 @@ test('A change of the error state file lists only the error page', () => {
 test('A change of a shared file lists every page', () => {
   const { root, screens } = currentFixture();
   appendFileSync(join(root, 'src/web/src/styles.scss'), 'changed');
-  assert.equal(stalePages(root, screens).length, 3);
+  assert.equal(stalePages(root, screens).length, 4);
 });
 
 test('A missing manifest lists every page', () => {
   const { root, screens } = currentFixture();
   rmSync(join(screens, 'manifest.json'));
-  assert.equal(stalePages(root, screens).length, 3);
+  assert.equal(stalePages(root, screens).length, 4);
 });
 
 test('A missing picture lists its page', () => {
@@ -76,7 +83,7 @@ test('A missing picture lists its page', () => {
 test('The manifest round trip keeps the entries, sorted by id', () => {
   const { root, screens } = currentFixture();
   const manifest = readManifest(screens);
-  assert.equal(manifest.captures.length, 12);
+  assert.equal(manifest.captures.length, 16);
   assert.deepEqual(
     manifest.captures.map((entry) => entry.id),
     manifest.captures.map((entry) => entry.id).sort(),

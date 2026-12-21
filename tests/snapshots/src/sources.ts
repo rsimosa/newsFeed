@@ -40,6 +40,7 @@ const STORY_TABLE: string[] = [
  */
 export const PAGE_SOURCES: Record<PageName, readonly string[]> = {
   list: [...SHELL, ...STORY_TABLE],
+  'paging-busy': [...SHELL, ...STORY_TABLE],
   loading: [
     ...SHELL,
     ...component('features/stories/components', 'story-table-skeleton'),

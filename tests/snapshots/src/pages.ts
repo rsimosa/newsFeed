@@ -19,7 +19,7 @@ export type Width = (typeof WIDTHS)[number];
 export type Theme = (typeof THEMES)[number];
 
 /** The name of a page state. */
-export type PageName = 'list' | 'loading' | 'error';
+export type PageName = 'list' | 'paging-busy' | 'loading' | 'error';
 
 /** One page state: where to go, what to set up before, and what to wait for. */
 export interface PageDef {
@@ -45,6 +45,29 @@ export const PAGES: readonly PageDef[] = [
         .locator('app-story-table tbody tr')
         .nth(STORIES_PER_PAGE - 1)
         .waitFor();
+    },
+  },
+  {
+    name: 'paging-busy',
+    route: '/',
+    prepare: async (page) => {
+      await page.route(STORIES_API, async (route) => {
+        if (new URL(route.request().url()).searchParams.get('page') === '2') {
+          await new Promise<void>(() => undefined);
+        }
+        await route.continue();
+      });
+    },
+    ready: async (page) => {
+      await page
+        .locator('app-story-table tbody tr')
+        .nth(STORIES_PER_PAGE - 1)
+        .waitFor();
+      await page
+        .getByRole('navigation', { name: 'Pages' })
+        .getByRole('button', { name: 'Next', exact: true })
+        .click();
+      await page.locator('app-story-table-skeleton').first().waitFor();
     },
   },
   {
