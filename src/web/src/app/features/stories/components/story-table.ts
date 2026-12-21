@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatTableModule } from '@angular/material/table';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -6,9 +13,12 @@ import { phosphorArrowFatUp, phosphorChatCircle } from '@ng-icons/phosphor-icons
 import { translateSignal, TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { formatRelativeTime } from '../../../shared/format-relative-time';
 import { StoryItem } from '../data/stories.models';
+import { StoryActions } from './story-actions';
+import { StoryComments } from './story-comments';
 import { StoryTitle } from './story-title';
 
 const HN_DOMAIN = 'news.ycombinator.com';
+const CLOSE_FALLBACK_MS = 400;
 
 interface StoryRow {
   story: StoryItem;
@@ -17,6 +27,7 @@ interface StoryRow {
   domain: string;
   age: string;
   commentsKey: string;
+  detailsId: string;
 }
 
 function domainOf(url: string | null): string {
@@ -27,16 +38,16 @@ function domainOf(url: string | null): string {
 }
 
 /**
- * The stories as a table: rank, title with its domain, points, comments, and age.
+ * The stories as a table: rank, title with its domain, points, comments, age, and actions.
  * Below 900px each row is a card.
  */
 @Component({
   selector: 'app-story-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatTableModule, NgIcon, StoryTitle, TranslocoPipe],
+  imports: [MatTableModule, NgIcon, StoryActions, StoryComments, StoryTitle, TranslocoPipe],
   providers: [provideIcons({ phosphorArrowFatUp, phosphorChatCircle })],
   template: `
-    <table mat-table [dataSource]="rows()" [trackBy]="trackRow">
+    <table mat-table multiTemplateDataRows [dataSource]="rows()" [trackBy]="trackRow">
       <caption id="story-table-caption">
         {{
           caption()
@@ -100,8 +111,48 @@ function domainOf(url: string | null): string {
         <td mat-cell *matCellDef="let row" class="c-posted num">{{ row.age }}</td>
       </ng-container>
 
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef scope="col" class="c-actions num">
+          {{ actionsLabel() }}
+        </th>
+        <td mat-cell *matCellDef="let row" class="c-actions num">
+          <app-story-actions
+            [story]="row.story"
+            [detailsId]="row.detailsId"
+            [open]="expanded().has(row.story.id)"
+            (toggled)="toggle(row.story.id)"
+          />
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="details">
+        <td mat-cell *matCellDef="let row" [attr.colspan]="columns.length" class="details-cell">
+          @if (expanded().has(row.story.id) || closing().has(row.story.id)) {
+            <div
+              class="reveal"
+              [class.closing]="!expanded().has(row.story.id)"
+              (transitionend)="finishCloseOnFade(row.story.id, $event)"
+            >
+              <div class="clip">
+                <app-story-comments
+                  [storyId]="row.story.id"
+                  [discussionUrl]="row.story.discussionUrl"
+                />
+              </div>
+            </div>
+          }
+        </td>
+      </ng-container>
+
       <tr mat-header-row class="head" *matHeaderRowDef="columns"></tr>
       <tr mat-row *matRowDef="let row; columns: columns" class="row"></tr>
+      <tr
+        mat-row
+        *matRowDef="let row; columns: ['details']"
+        class="details"
+        [id]="row.detailsId"
+        [class.open]="expanded().has(row.story.id) || closing().has(row.story.id)"
+      ></tr>
     </table>
   `,
   styles: `
@@ -115,9 +166,13 @@ function domainOf(url: string | null): string {
       --mat-table-header-headline-size: 12px;
       --mat-table-header-headline-weight: 500;
       --mat-table-row-item-label-text-color: var(--color-on-surface);
+      --mat-icon-button-state-layer-size: 32px;
+      --mat-icon-button-icon-size: 18px;
+      --mat-icon-button-icon-color: var(--color-on-surface-variant);
     }
 
     table {
+      --rank-width: 64px;
       width: 100%;
       table-layout: fixed;
       border-collapse: collapse;
@@ -157,7 +212,7 @@ function domainOf(url: string | null): string {
     }
 
     .c-rank {
-      width: 64px;
+      width: var(--rank-width);
     }
 
     .c-points,
@@ -169,6 +224,11 @@ function domainOf(url: string | null): string {
       width: 96px;
       padding-inline: var(--space-1) var(--space-2);
       white-space: nowrap;
+    }
+
+    .c-actions {
+      width: 128px;
+      padding-inline: var(--space-3);
     }
 
     .row {
@@ -210,6 +270,63 @@ function domainOf(url: string | null): string {
       transition: color 180ms ease;
     }
 
+    .details {
+      border-bottom: 1px solid var(--color-outline-variant);
+    }
+
+    .details:not(.open) {
+      display: none;
+    }
+
+    .details-cell {
+      padding-inline: calc(var(--rank-width) + var(--space-4)) var(--space-4);
+      overflow: visible;
+    }
+
+    .reveal {
+      display: grid;
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transition: opacity 160ms ease;
+      animation: details-fade 220ms var(--ease-out);
+    }
+
+    .reveal.closing {
+      opacity: 0;
+    }
+
+    .clip {
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    @keyframes details-fade {
+      from {
+        opacity: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .reveal {
+        animation: none;
+        transition:
+          grid-template-rows 320ms var(--ease-out),
+          opacity 320ms var(--ease-out);
+      }
+
+      .reveal.closing {
+        grid-template-rows: 0fr;
+        transition-duration: 220ms;
+      }
+
+      @starting-style {
+        .reveal {
+          grid-template-rows: 0fr;
+          opacity: 0;
+        }
+      }
+    }
+
     @media (hover: hover) and (pointer: fine) {
       .row:hover {
         background: color-mix(in srgb, var(--color-primary) 4%, transparent);
@@ -224,6 +341,10 @@ function domainOf(url: string | null): string {
       .comments {
         width: 44px;
         height: 44px;
+      }
+
+      .c-actions {
+        width: 164px;
       }
     }
 
@@ -243,13 +364,21 @@ function domainOf(url: string | null): string {
         display: none;
       }
 
+      .details {
+        height: auto;
+      }
+
+      .details-cell {
+        padding-inline: var(--space-4);
+      }
+
       .row {
         display: grid;
-        grid-template-columns: auto auto 1fr;
+        grid-template-columns: auto auto 1fr auto;
         grid-template-areas:
-          'title title title'
-          'meta meta meta'
-          'points comments .';
+          'title title title title'
+          'meta meta meta meta'
+          'points comments . expand';
         align-items: center;
         gap: var(--space-2);
         height: auto;
@@ -262,7 +391,8 @@ function domainOf(url: string | null): string {
         display: none;
       }
 
-      .c-story {
+      .c-story,
+      .c-actions {
         display: contents;
       }
 
@@ -286,7 +416,7 @@ export class StoryTable {
   private readonly lang = toSignal(this.transloco.langChanges$, {
     initialValue: this.transloco.getActiveLang(),
   });
-  protected readonly columns = ['rank', 'story', 'points', 'comments', 'posted'];
+  protected readonly columns = ['rank', 'story', 'points', 'comments', 'posted', 'actions'];
 
   protected readonly trackRow = (_index: number, row: StoryRow): string => row.story.id;
 
@@ -304,6 +434,19 @@ export class StoryTable {
   protected readonly pointsLabel = translateSignal('table.points');
   protected readonly commentsLabel = translateSignal('table.comments');
   protected readonly postedLabel = translateSignal('table.posted');
+  protected readonly actionsLabel = translateSignal('table.actions');
+
+  protected readonly expanded = linkedSignal<StoryItem[], ReadonlySet<string>>({
+    source: this.stories,
+    computation: () => new Set<string>(),
+  });
+
+  protected readonly closing = linkedSignal<StoryItem[], ReadonlySet<string>>({
+    source: this.stories,
+    computation: () => new Set<string>(),
+  });
+
+  private readonly closeTimers = new Map<string, number>();
 
   protected readonly rows = computed<StoryRow[]>(() => {
     const now = new Date();
@@ -319,7 +462,44 @@ export class StoryTable {
         domain: domainOf(story.url),
         age: formatRelativeTime(story.time, this.lang(), now),
         commentsKey,
+        detailsId: `details-${story.id}`,
       };
     });
   });
+
+  protected toggle(id: string): void {
+    const open = new Set(this.expanded());
+    const closing = new Set(this.closing());
+    window.clearTimeout(this.closeTimers.get(id));
+    this.closeTimers.delete(id);
+    if (open.delete(id)) {
+      closing.add(id);
+      this.closeTimers.set(
+        id,
+        window.setTimeout(() => this.finishClose(id), CLOSE_FALLBACK_MS),
+      );
+    } else {
+      open.add(id);
+      closing.delete(id);
+    }
+    this.expanded.set(open);
+    this.closing.set(closing);
+  }
+
+  protected finishCloseOnFade(id: string, event: TransitionEvent): void {
+    if (event.target === event.currentTarget && event.propertyName === 'opacity') {
+      this.finishClose(id);
+    }
+  }
+
+  private finishClose(id: string): void {
+    window.clearTimeout(this.closeTimers.get(id));
+    this.closeTimers.delete(id);
+    if (this.expanded().has(id) || !this.closing().has(id)) {
+      return;
+    }
+    const closing = new Set(this.closing());
+    closing.delete(id);
+    this.closing.set(closing);
+  }
 }

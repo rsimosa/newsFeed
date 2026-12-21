@@ -12,6 +12,7 @@
     "points": "Points",
     "comments": "Comments",
     "posted": "Posted",
+    "actions": "Actions",
     "by": "by @{{author}}",
     "commentCount": "{{count}} comments",
     "commentCountOne": "1 comment",

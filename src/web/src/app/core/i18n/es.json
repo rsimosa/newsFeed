@@ -12,6 +12,7 @@
     "points": "Puntos",
     "comments": "Comentarios",
     "posted": "Publicado",
+    "actions": "Acciones",
     "by": "por @{{author}}",
     "commentCount": "{{count}} comentarios",
     "commentCountOne": "1 comentario",

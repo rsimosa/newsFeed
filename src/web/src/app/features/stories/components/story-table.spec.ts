@@ -1,4 +1,6 @@
-import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { translocoTesting } from '../../../testing/transloco-testing';
 import { StoryItem } from '../data/stories.models';
 import { StoryTable } from './story-table';
@@ -18,6 +20,15 @@ const withUrl: StoryItem = {
 };
 const withoutUrl: StoryItem = { ...withUrl, id: '2', rank: 2, url: null, author: 'sam' };
 
+async function openDetails(fixture: ComponentFixture<StoryTable>, element: HTMLElement) {
+  element.querySelector<HTMLButtonElement>('button.expand')!.click();
+  fixture.detectChanges();
+  TestBed.inject(HttpTestingController)
+    .match(() => true)
+    .forEach((request) => request.flush({ items: [] }));
+  await fixture.whenStable();
+}
+
 async function render(
   stories: StoryItem[],
   options: {
@@ -25,7 +36,10 @@ async function render(
     caption?: string;
   } = {},
 ) {
-  TestBed.configureTestingModule({ imports: [translocoTesting] });
+  TestBed.configureTestingModule({
+    imports: [translocoTesting],
+    providers: [provideHttpClient(), provideHttpClientTesting()],
+  });
   const fixture = TestBed.createComponent(StoryTable);
   fixture.componentRef.setInput('stories', stories);
   fixture.componentRef.setInput('firstRank', options.firstRank ?? 1);
@@ -46,10 +60,11 @@ describe('StoryTable', () => {
     expect(element.querySelector('tbody td.c-rank')!.textContent).toBe('01');
   });
 
-  it('has no sort buttons in the header', async () => {
+  it('has no sort buttons in the header and no details row', async () => {
     const { element } = await render([withUrl]);
     expect(element.querySelector('thead button')).toBeNull();
     expect(element.querySelector('th[aria-sort]')).toBeNull();
+    expect(element.querySelectorAll('tbody tr.row')).toHaveLength(1);
   });
 
   it('links the title of a story with a url to that url in a new tab', async () => {
@@ -114,5 +129,104 @@ describe('StoryTable', () => {
   it('shows the caption text that it is given', async () => {
     const { element } = await render([withUrl], { caption: 'Showing 1-1 of 1 stories' });
     expect(element.querySelector('caption')!.textContent!.trim()).toBe('Showing 1-1 of 1 stories');
+  });
+
+  describe('comments preview', () => {
+    it('enables the arrow only for a story with comments', async () => {
+      const { element } = await render([withUrl, { ...withoutUrl, commentCount: 0 }]);
+      const rows = element.querySelectorAll('tbody tr.row');
+      expect(rows[0].querySelector<HTMLButtonElement>('button.expand')!.disabled).toBe(false);
+      expect(rows[1].querySelector<HTMLButtonElement>('button.expand')!.disabled).toBe(true);
+    });
+
+    it('opens and closes the details row on click', async () => {
+      const { fixture, element } = await render([withUrl]);
+      const button = element.querySelector<HTMLButtonElement>('button.expand')!;
+      expect(button.getAttribute('aria-expanded')).toBe('false');
+      expect(button.getAttribute('aria-label')).toBe('Show comments');
+      expect(element.querySelector('app-story-comments')).toBeNull();
+      await openDetails(fixture, element);
+      const details = element.querySelector('tr.details.open')!;
+      expect(button.getAttribute('aria-expanded')).toBe('true');
+      expect(button.getAttribute('aria-label')).toBe('Hide comments');
+      expect(button.getAttribute('aria-controls')).toBe(details.id);
+      expect(details.querySelector('td')!.getAttribute('colspan')).toBe('6');
+      expect(details.querySelector('app-story-comments')).not.toBeNull();
+      button.click();
+      await fixture.whenStable();
+      expect(button.getAttribute('aria-expanded')).toBe('false');
+      expect(element.querySelector('.reveal')!.classList).toContain('closing');
+      element
+        .querySelector('.reveal')!
+        .dispatchEvent(new TransitionEvent('transitionend', { propertyName: 'opacity' }));
+      await fixture.whenStable();
+      expect(element.querySelector('tr.details.open')).toBeNull();
+    });
+
+    it('keeps the row for a transition of a child and removes it when the fade ends', async () => {
+      const { fixture, element } = await render([withUrl]);
+      const button = element.querySelector<HTMLButtonElement>('button.expand')!;
+      await openDetails(fixture, element);
+      button.click();
+      await fixture.whenStable();
+      const reveal = element.querySelector('.reveal')!;
+      element
+        .querySelector('app-story-comments')!
+        .dispatchEvent(
+          new TransitionEvent('transitionend', { propertyName: 'opacity', bubbles: true }),
+        );
+      reveal.dispatchEvent(new TransitionEvent('transitionend', { propertyName: 'transform' }));
+      await fixture.whenStable();
+      expect(element.querySelector('tr.details.open')).not.toBeNull();
+      reveal.dispatchEvent(new TransitionEvent('transitionend', { propertyName: 'opacity' }));
+      await fixture.whenStable();
+      expect(element.querySelector('tr.details.open')).toBeNull();
+    });
+
+    it('removes the row after a timeout when no transition runs', async () => {
+      const { fixture, element } = await render([withUrl]);
+      const button = element.querySelector<HTMLButtonElement>('button.expand')!;
+      await openDetails(fixture, element);
+      vi.useFakeTimers();
+      try {
+        button.click();
+        fixture.detectChanges();
+        expect(element.querySelector('tr.details.open')).not.toBeNull();
+        vi.advanceTimersByTime(500);
+        fixture.detectChanges();
+        expect(element.querySelector('tr.details.open')).toBeNull();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('keeps the row when the reader opens it again while it closes', async () => {
+      const { fixture, element } = await render([withUrl]);
+      const button = element.querySelector<HTMLButtonElement>('button.expand')!;
+      await openDetails(fixture, element);
+      vi.useFakeTimers();
+      try {
+        button.click();
+        fixture.detectChanges();
+        button.click();
+        fixture.detectChanges();
+        vi.advanceTimersByTime(500);
+        fixture.detectChanges();
+        expect(element.querySelector('tr.details.open')).not.toBeNull();
+        expect(element.querySelector('.reveal')!.classList).not.toContain('closing');
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('closes the details when the stories change', async () => {
+      const { fixture, element } = await render([withUrl]);
+      await openDetails(fixture, element);
+      expect(element.querySelector('tr.details.open')).not.toBeNull();
+      fixture.componentRef.setInput('stories', [{ ...withUrl }]);
+      await fixture.whenStable();
+      expect(element.querySelector('tr.details.open')).toBeNull();
+      expect(element.querySelector('button.expand')!.getAttribute('aria-expanded')).toBe('false');
+    });
   });
 });
