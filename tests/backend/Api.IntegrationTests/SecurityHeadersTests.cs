@@ -40,6 +40,7 @@ public sealed class SecurityHeadersTests : IDisposable
     [InlineData("/", HttpStatusCode.OK)]
     [InlineData("/health", HttpStatusCode.OK)]
     [InlineData("/api/unknown", HttpStatusCode.NotFound)]
+    [InlineData("/api/v1/authors/bad%20id", HttpStatusCode.BadRequest)]
     public async Task EveryAnswerHasTheSecurityHeaders(string path, HttpStatusCode status)
     {
         using var client = factory.CreateClient();

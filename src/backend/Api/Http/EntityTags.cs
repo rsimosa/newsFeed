@@ -7,7 +7,7 @@ using Microsoft.Net.Http.Headers;
 namespace NewsFeed.Api;
 
 /// <summary>
-/// Makes the entity tag of a stories answer and checks it against the If-None-Match header of a request.
+/// Makes the entity tag of a stories or author answer and checks it against the If-None-Match header of a request.
 /// </summary>
 public static class EntityTags
 {
@@ -21,8 +21,20 @@ public static class EntityTags
     /// <returns>The entity tag.</returns>
     public static EntityTagHeaderValue ForPage(StoriesPage page, string? queryString)
     {
-        var source = string.Create(CultureInfo.InvariantCulture, $"{page.UpdatedAt.UtcTicks}|{page.IsStale}|{queryString}");
-        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(source));
+        return For(page.UpdatedAt, page.IsStale, queryString);
+    }
+
+    /// <summary>
+    /// Makes the weak entity tag of an answer. It changes when the time, the stale flag, or the source text changes.
+    /// </summary>
+    /// <param name="updatedAt">The time when the source last confirmed the data.</param>
+    /// <param name="isStale">True when the data is the last good copy.</param>
+    /// <param name="source">The text that tells the answers apart, for example the path and the query string, or null.</param>
+    /// <returns>The entity tag.</returns>
+    public static EntityTagHeaderValue For(DateTimeOffset updatedAt, bool isStale, string? source)
+    {
+        var text = string.Create(CultureInfo.InvariantCulture, $"{updatedAt.UtcTicks}|{isStale}|{source}");
+        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(text));
         return new EntityTagHeaderValue('"' + Convert.ToHexStringLower(hash.AsSpan(0, TagBytes)) + '"', isWeak: true);
     }
 

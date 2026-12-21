@@ -114,6 +114,29 @@ public sealed class OpenApiTests : IDisposable
         Assert.True(option.TryGetProperty("votes", out _));
     }
 
+    /// <summary>
+    /// Checks that both author paths are in the document with the 200, 304, 400, 403, 404, 500 and 503 answers, and that the 404 answer is problem details.
+    /// </summary>
+    /// <param name="path">The path in the document.</param>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Theory]
+    [InlineData("/api/v1/authors/{id}")]
+    [InlineData("/api/v1/authors/{id}/stories")]
+    public async Task AuthorPathsAreInTheDocumentWithANotFoundAnswer(string path)
+    {
+        using var client = factory.CreateClient();
+
+        using var document = JsonDocument.Parse(await client.GetStringAsync("/openapi/v1.json"));
+
+        var responses = document.RootElement.GetProperty("paths").GetProperty(path).GetProperty("get").GetProperty("responses");
+        foreach (var code in new[] { "200", "304", "400", "403", "404", "500", "503" })
+        {
+            Assert.True(responses.TryGetProperty(code, out _), code);
+        }
+
+        Assert.True(responses.GetProperty("404").GetProperty("content").TryGetProperty("application/problem+json", out _));
+    }
+
     private static JsonElement Resolve(JsonElement root, JsonElement schema)
     {
         if (!schema.TryGetProperty("$ref", out var reference))

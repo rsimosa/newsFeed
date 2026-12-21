@@ -74,6 +74,50 @@ public sealed class TestApiFactory : WebApplicationFactory<Program>
             .Returns(call => new GetFeedStoriesResult { Page = StoriesQueryRules.GetPage(snapshot, call.Arg<GetFeedStoriesCriteria>().Query) });
     }
 
+    /// <summary>
+    /// Creates a profile.
+    /// </summary>
+    /// <param name="id">The user name.</param>
+    /// <param name="fetchedAt">The time when the profile was loaded.</param>
+    /// <param name="isStale">True for the last good profile.</param>
+    /// <returns>The profile.</returns>
+    public static AuthorProfile CreateAuthor(string id, DateTimeOffset fetchedAt, bool isStale = false)
+    {
+        return new AuthorProfile
+        {
+            Id = id,
+            Created = new DateTimeOffset(2007, 2, 22, 0, 0, 0, TimeSpan.Zero),
+            Karma = 1500,
+            About = "Plain text.",
+            SubmittedCount = 42,
+            RecentIds = [1, 2],
+            FetchedAt = fetchedAt,
+            IsStale = isStale,
+        };
+    }
+
+    /// <summary>
+    /// Makes the fake accessor return a profile and the page of a query on the stories of the author, with the rules of the real accessor. A null profile or a null snapshot stands for an unknown author.
+    /// </summary>
+    /// <param name="profile">The profile, or null.</param>
+    /// <param name="snapshot">The stories of the author, or null.</param>
+    public void SeedAuthor(AuthorProfile? profile, StoriesSnapshot? snapshot)
+    {
+        Accessor.GetAuthorAsync(Arg.Any<GetAuthorProfileCriteria>())
+            .Returns(new GetAuthorProfileResult { Profile = profile });
+        Accessor.GetAuthorStoriesAsync(Arg.Any<GetAuthorStoriesPageCriteria>())
+            .Returns(call =>
+            {
+                StoriesPage? page = null;
+                if (snapshot is not null)
+                {
+                    page = StoriesQueryRules.GetPage(snapshot, call.Arg<GetAuthorStoriesPageCriteria>().Query);
+                }
+
+                return new GetAuthorStoriesPageResult { Page = page };
+            });
+    }
+
     /// <inheritdoc />
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {

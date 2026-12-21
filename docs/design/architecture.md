@@ -38,6 +38,16 @@ Each route passes the request cancellation token in the criteria. The exception 
 ### Response types
 
 `StoryResponse` has `Type` (a `StoryType`, sent as its name) and `Poll`. `Poll` is a `PollResponse` with `Options` and `OptionCount`, or null when the item is not a poll. Each `PollOptionResponse` has `Id`, `Text`, and `Votes`. `StoriesMapper` does not send `Poll.OptionIds`.
+`AuthorsController` in `Api` has the route `api/v1/authors` and takes `IFeedManager`. It maps and calls. It holds no rule, it never calls an accessor, and it adds no check: only `FeedManager` validates.
+
+| Route                                | Calls                                                                  | Answer                                                         |
+| ------------------------------------ | ---------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `GET /api/v1/authors/{id}`           | `GetAuthorAsync` with the `string` id                                  | 200 with `AuthorsMapper.ToResponse` (`AuthorResponse`), 404 when the profile is null |
+| `GET /api/v1/authors/{id}/stories`   | `AuthorsMapper.ToQuery`, then `GetAuthorStoriesAsync` with the `string` id | 200 with `StoriesMapper.ToResponse` (`StoriesResponse`), 404 when the page is null    |
+
+- A null profile or a null page gives `Problem(statusCode: 404, title: "The author is not known.")`. It is a mapping of a null result, not a rule. The 404 answer has no `ETag` and no cache headers.
+- `AuthorStoriesRequest` takes `page`, `pageSize` and `search` only. `AuthorsMapper.ToQuery` sets `Feed` `Top`, `Sort` `Rank`, `Trending` false and `OnlyWithLink` false. The accessor ignores these four values.
+- Each route lists `ProducesResponseType` for 200, 304, 400 (`ValidationProblemDetails`), 404, 403, 500 and 503 (`ProblemDetails`, `application/problem+json`).
 
 ### Component layout
 
@@ -55,7 +65,7 @@ Each manager, accessor, and utility is one folder named for the component, for e
 
 | Role     | Criteria                                                                                                         | Result                                                                                                   |
 | -------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Manager  | `GetStoriesCriteria`, `GetCommentsCriteria`                                                                      | `GetStoriesResult`, `GetCommentsResult`                                                                  |
+| Manager  | `GetStoriesCriteria`, `GetCommentsCriteria`, `GetAuthorCriteria`, `GetAuthorStoriesCriteria`                       | `GetStoriesResult`, `GetCommentsResult`, `GetAuthorResult`, `GetAuthorStoriesResult`                       |
 | Accessor | `GetFeedStoriesCriteria`, `GetStoryCommentsCriteria`, `GetAuthorProfileCriteria`, `GetAuthorStoriesPageCriteria` | `GetFeedStoriesResult`, `GetStoryCommentsResult`, `GetAuthorProfileResult`, `GetAuthorStoriesPageResult` |
 
 ### OpenAPI document
@@ -88,7 +98,7 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 
 ### Human session middleware
 
-`HumanSessionMiddleware` in `Api` handles `GET` and `POST /api/v1/session`. The path match ignores the case and a final slash. It passes every request that is not for the session or the stories to the next step. `UseHumanSession` adds it after `UseApi` and before `MapApi`.
+`HumanSessionMiddleware` in `Api` handles `GET` and `POST /api/v1/session`. The path match ignores the case and a final slash. It passes every request that is not for the session, the stories or the authors to the next step. The guard covers `/api/v1/stories` and `/api/v1/authors`. `UseHumanSession` adds it after `UseApi` and before `MapApi`.
 
 - The answer to `GET` is a `SessionResponse` as JSON with `Cache-Control: no-store`. `Required` is the setting `Session:Required`. `SiteKey` and `ScriptUrl` come from `HumanVerification` when `Required` is true, and are empty when it is false. `Active` is true when no session is required or the cookie is valid. The web app reads it to learn whether a human check is required.
 - The endpoint is public. It holds no secret. `GET` sets no cookie.
@@ -126,6 +136,7 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 
 `StoriesRequest` has `Page` (query parameter `page`, default 1) and `PageSize` (query parameter `pageSize`, default `StoriesLimits.DefaultPageSize`). `StoriesMapper.ToQuery` copies both into `StoriesQuery`. `StoriesMapper.ToResponse` copies `Total`, `Page`, `PageSize`, and `PageCount` of the page into `StoriesResponse`.
 
+- The route `GET /api/v1/authors/{id}/stories` takes `page`, `pageSize` and `search` with the same names, defaults and limits. `FeedManager` checks the id (`ValidateAuthorId`: 1 to `StoriesLimits.MaxAuthorIdLength` (15) characters from `[A-Za-z0-9_-]`, a `[GeneratedRegex]` anchored with `\z`, case kept, no `IgnoreCase`) first, then the query with the same `Validate` as the stories route. The error key of the id is `id`.
 - Every limit comes from `StoriesLimits`. No other file repeats a number.
 - Only `FeedManager` validates. It rejects a page outside 1 to `StoriesLimits.MaxPage` and a page size outside 1 to `StoriesLimits.MaxPageSize`. It throws one `RequestNotValidException` that names every wrong field, before the accessor runs. The controller adds no check.
 - `StoriesQueryRules.GetPage(snapshot, query)` is an internal static method of `Accessors/Stories`. It skips the stories of the earlier pages and takes one page. Only one page leaves the accessor.
@@ -277,11 +288,12 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 
 ### Session answers
 
-- A stories or comments request with no valid session cookie gets `403` problem details with no `ETag`. The body holds no detail about the cookie. The answer of `GET /api/v1/session` has `Cache-Control: no-store`.
+- A stories, comments or author request with no valid session cookie gets `403` problem details with no `ETag`. The body holds no detail about the cookie. The answer of `GET /api/v1/session` has `Cache-Control: no-store`.
 
 ### HTTP headers
 
 - The stories endpoint and the comments endpoint send `Cache-Control: private, max-age=30` and `Vary: Accept-Encoding`.
+- The author routes send `Cache-Control: private, max-age=60`, `Vary: Accept-Encoding` and a weak `ETag`. `EntityTags.For(updatedAt, isStale, source)` makes the tag, and `ForPage` calls it with the query string. The author routes pass the path and the query string, so two authors never share a tag. `If-None-Match` with the same tag, or `*`, gives `304` with the same headers. A `404` answer has no `ETag` and no `Cache-Control`, so a `*` never gives `304` for an unknown author.
 - The stories endpoint sends a weak `ETag` (`W/"..."`). The tag is a hash of the snapshot time, the stale flag, and the query string. An `If-None-Match` header that holds the same tag, or `*`, gets `304` with the same `ETag`, `Cache-Control`, and `Vary`. The comparison is weak. The comments endpoint sends no `ETag`.
 
 ### Warm-up
@@ -637,7 +649,7 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 - `NewsFeedException` gives 503 with `Retry-After: 5`. The handler writes one warning, "A service is not available."
 - Every other exception gives 500 with the title "An error happened." The handler writes one failure entry. The body has no exception message and no stack trace.
 - The API limits each client with the built-in rate limiter. Each client address has one fixed window of one minute for each category, with no queue. The key stays in memory.
-- The category `api` is a path under `/api` with `RateLimit:PermitPerMinute`, 60 by default. The category `static` is every other path with `RateLimit:StaticPermitPerMinute`, 300 by default. `/health` has no limit. A path below `/health` has the limit.
+- The category `api` is a path under `/api`, so it covers `/api/v1/authors/**`, with `RateLimit:PermitPerMinute`, 60 by default. The category `static` is every other path with `RateLimit:StaticPermitPerMinute`, 300 by default. `/health` has no limit. A path below `/health` has the limit.
 - A rejected call gets 429, `Retry-After` in seconds (at least 1), `Cache-Control: no-store`, a problem details body, and the security headers. The log entry is "Rate limit exceeded for {Category} requests." The log, the answer, and the options never hold a client address.
 - The app stops at start when a limit is zero or less. The message starts with "RateLimit options are not valid".
 - The forwarded headers read `X-Forwarded-For` and `X-Forwarded-Proto` with a limit of one hop. The client address after the forwarded headers is the partition key.
@@ -707,3 +719,5 @@ Each flow has one sequence diagram. Open the file in Excalidraw.
 | Open a session (human check) | [04-open-a-session.excalidraw](sequences/04-open-a-session.excalidraw) |
 | Load the comments of a story | [02-load-comments.excalidraw](sequences/02-load-comments.excalidraw)   |
 | Warm up the cache at start   | [03-warm-up.excalidraw](sequences/03-warm-up.excalidraw)               |
+| Load an author profile       | [05-load-author.excalidraw](sequences/05-load-author.excalidraw)       |
+| Load a page of author stories | [06-load-author-stories.excalidraw](sequences/06-load-author-stories.excalidraw) |

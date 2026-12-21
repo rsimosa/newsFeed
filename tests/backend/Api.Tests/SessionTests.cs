@@ -52,13 +52,16 @@ public sealed class SessionTests : IDisposable
     }
 
     /// <summary>
-    /// With the check on, stories and comments answer 403 without a session.
+    /// With the check on, stories, comments and author requests answer 403 without a session.
     /// </summary>
     /// <param name="url">The URL of the endpoint.</param>
     /// <returns>A task that ends when the test ends.</returns>
     [Theory]
     [InlineData(StoriesUrl)]
     [InlineData("/api/v1/stories/1/comments")]
+    [InlineData("/api/v1/authors/pg")]
+    [InlineData("/api/v1/authors/pg/stories")]
+    [InlineData("/API/v1/Authors/pg")]
     public async Task CheckOnAnswers403WithoutASession(string url)
     {
         using var client = CreateClient();
@@ -70,6 +73,41 @@ public sealed class SessionTests : IDisposable
         Assert.False(response.Headers.Contains("ETag"));
         await factory.Accessor.DidNotReceiveWithAnyArgs().GetStoriesAsync(default!);
         await factory.Accessor.DidNotReceiveWithAnyArgs().GetCommentsAsync(default!);
+        await factory.Accessor.DidNotReceiveWithAnyArgs().GetAuthorAsync(default!);
+        await factory.Accessor.DidNotReceiveWithAnyArgs().GetAuthorStoriesAsync(default!);
+    }
+
+    /// <summary>
+    /// A passed check sets a cookie, and the cookie opens the author routes.
+    /// </summary>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Fact]
+    public async Task PassedCheckOpensTheAuthors()
+    {
+        factory.SeedAuthor(TestApiFactory.CreateAuthor("pg", DateTimeOffset.UnixEpoch), new StoriesSnapshot { Stories = [], FetchedAt = DateTimeOffset.UnixEpoch });
+        using var client = CreateClient();
+
+        using var started = await client.PostAsJsonAsync(SessionUrl, new { challengeToken = "good" });
+        using var profile = await client.GetAsync("/api/v1/authors/pg");
+        using var stories = await client.GetAsync("/api/v1/authors/pg/stories");
+
+        Assert.Equal(HttpStatusCode.OK, profile.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, stories.StatusCode);
+    }
+
+    /// <summary>
+    /// With the check off, the author routes need no session.
+    /// </summary>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Fact]
+    public async Task CheckOffNeedsNoSessionForAuthors()
+    {
+        factory.SeedAuthor(TestApiFactory.CreateAuthor("pg", DateTimeOffset.UnixEpoch), null);
+        using var client = CreateClient(required: false);
+
+        using var profile = await client.GetAsync("/api/v1/authors/pg");
+
+        Assert.Equal(HttpStatusCode.OK, profile.StatusCode);
     }
 
     /// <summary>

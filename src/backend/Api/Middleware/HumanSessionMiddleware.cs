@@ -7,7 +7,7 @@ using Microsoft.Extensions.Options;
 namespace NewsFeed.Api.Middleware;
 
 /// <summary>
-/// Runs the human check in front of the endpoints. It answers the session endpoint, and it answers 403 to a stories request that has no valid session cookie when the session is required.
+/// Runs the human check in front of the endpoints. It answers the session endpoint, and it answers 403 to a stories or author request that has no valid session cookie when the session is required.
 /// </summary>
 /// <param name="next">The next step of the pipeline.</param>
 /// <param name="cookie">The service that signs and reads the session cookie.</param>
@@ -17,6 +17,7 @@ public sealed class HumanSessionMiddleware(RequestDelegate next, SessionCookie c
 {
     private const string SessionPath = "/api/v1/session";
     private const string StoriesPath = "/api/v1/stories";
+    private const string AuthorsPath = "/api/v1/authors";
     private const string AllowedMethods = "GET, POST";
     private const string ProblemContentType = "application/problem+json";
 
@@ -36,7 +37,8 @@ public sealed class HumanSessionMiddleware(RequestDelegate next, SessionCookie c
             return;
         }
 
-        if (!path.StartsWithSegments(StoriesPath, StringComparison.OrdinalIgnoreCase) || !options.Value.Required)
+        var guarded = path.StartsWithSegments(StoriesPath, StringComparison.OrdinalIgnoreCase) || path.StartsWithSegments(AuthorsPath, StringComparison.OrdinalIgnoreCase);
+        if (!guarded || !options.Value.Required)
         {
             await next(httpContext);
             return;

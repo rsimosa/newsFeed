@@ -13,6 +13,7 @@ namespace NewsFeed.Api.Tests;
 public class RateLimitTests
 {
     private const string Stories = "/api/v1/stories";
+    private const string Author = "/api/v1/authors/pg";
     private const string OneClient = "203.0.113.9";
 
     /// <summary>
@@ -31,6 +32,20 @@ public class RateLimitTests
         Assert.True(int.Parse(response.Headers.GetValues("Retry-After").Single(), System.Globalization.CultureInfo.InvariantCulture) > 0);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
         Assert.Equal("no-store", response.Headers.CacheControl?.ToString());
+    }
+
+    /// <summary>
+    /// Checks that the author routes count against the same limit.
+    /// </summary>
+    [Fact]
+    public async Task AuthorRoutesAreLimited()
+    {
+        using var factory = Create(("RateLimit:PermitPerMinute", "2"));
+        using var client = factory.CreateClient();
+
+        var statuses = await GetManyAsync(client, Author, OneClient, 3);
+
+        Assert.Equal([HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.TooManyRequests], statuses);
     }
 
     /// <summary>
@@ -179,6 +194,7 @@ public class RateLimitTests
     {
         var factory = new TestApiFactory();
         factory.Seed(TestApiFactory.CreateStory(1, "Rust is great", "https://example.com/1", "ann", DateTimeOffset.UnixEpoch));
+        factory.SeedAuthor(TestApiFactory.CreateAuthor("pg", DateTimeOffset.UnixEpoch), null);
         return factory.WithWebHostBuilder(builder =>
         {
             foreach (var (key, value) in settings)
