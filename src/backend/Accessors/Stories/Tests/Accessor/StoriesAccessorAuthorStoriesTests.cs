@@ -234,6 +234,27 @@ public class StoriesAccessorAuthorStoriesTests
 
         Assert.Equal("The author is not available.", error.Message);
         Assert.IsType<NewsFeedException>(error.InnerException);
+        Assert.Equal("No item of the author could be loaded.", error.InnerException.Message);
+    }
+
+    /// <summary>
+    /// A profile that is only kept and is stale does not load the list, and the accessor throws NewsFeedException.
+    /// </summary>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Fact]
+    public async Task StaleProfileDoesNotLoadTheList()
+    {
+        var down = false;
+        using var host = new AccessorHost(Handler(3, AuthorFakeHn.StoryJson, () => down));
+        var time = new FakeTimeProvider();
+        var accessor = host.CreateAccessor(time);
+        await accessor.GetAuthorAsync(new GetAuthorProfileCriteria { Id = "pg" });
+        down = true;
+        time.Advance(TimeSpan.FromMinutes(11));
+
+        var error = await Assert.ThrowsAsync<NewsFeedException>(() => accessor.GetAuthorStoriesAsync(Criteria()));
+
+        Assert.Equal("The profile of the author is not fresh, so the list is not loaded.", error.InnerException!.Message);
     }
 
     /// <summary>
