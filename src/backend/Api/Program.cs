@@ -22,14 +22,14 @@ app.UseHumanSession();
 app.MapApi();
 app.MapStaticSite();
 
-app.Lifetime.ApplicationStarted.Register(() => _ = WarmUpAsync(app.Services));
+app.Lifetime.ApplicationStarted.Register(() => _ = WarmUpAsync(app));
 
 app.Run();
 
-static async Task WarmUpAsync(IServiceProvider services)
+static async Task WarmUpAsync(WebApplication app)
 {
-    using var scope = services.CreateScope();
-    await scope.ServiceProvider.GetRequiredService<IFeedManager>().WarmUpAsync(CancellationToken.None);
+    using var scope = app.Services.CreateScope();
+    await scope.ServiceProvider.GetRequiredService<IFeedManager>().WarmUpAsync(app.Lifetime.ApplicationStopping);
 }
 
 /// <summary>

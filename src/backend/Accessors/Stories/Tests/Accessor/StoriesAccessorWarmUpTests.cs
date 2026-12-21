@@ -24,6 +24,28 @@ public class StoriesAccessorWarmUpTests
     }
 
     /// <summary>
+    /// A warm-up that is cancelled ends without an error and writes no warning.
+    /// </summary>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Fact]
+    public async Task CancelledWarmUpEndsWithoutAWarning()
+    {
+        using var source = new CancellationTokenSource();
+        var handler = new FakeHttpMessageHandler(async (request, token) =>
+        {
+            await source.CancelAsync();
+            await Task.Delay(Timeout.Infinite, token);
+            return FakeHttpMessageHandler.Reply(HttpStatusCode.OK);
+        });
+        var logs = new ListLoggerProvider();
+        using var host = new AccessorHost(handler, logs: logs);
+
+        await host.Accessor.WarmUpAsync(source.Token);
+
+        Assert.DoesNotContain(logs.Messages, message => message.StartsWith("Warning", StringComparison.Ordinal));
+    }
+
+    /// <summary>
     /// A feed that fails is logged as a warning, and the feeds after it still load.
     /// </summary>
     /// <returns>A task that ends when the test ends.</returns>

@@ -16,6 +16,10 @@ public sealed partial class StoriesAccessor
         {
             await GetSnapshotAsync(feed, cancellationToken);
         }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // The host is stopping. The warm-up ends and writes no warning.
+        }
         catch (NewsFeedException exception)
         {
             log.Warning(exception, "{Feed}: the warm-up failed. The feed loads on its first request.", feed);
