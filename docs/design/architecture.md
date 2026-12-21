@@ -32,7 +32,7 @@ Sections follow the arc42 template (https://docs.arc42.org/home/), reduced to wh
 | `GET /api/v1/stories`              | `StoriesMapper.ToQuery`, then `GetStoriesAsync`  | 200 with `StoriesMapper.ToResponse`          |
 | `GET /api/v1/stories/{id}/comments` | `GetCommentsAsync` with the `long` id          | 200 with `StoriesMapper.ToCommentsResponse`  |
 
-Each route passes the request cancellation token in the criteria. An error from the manager gives the default 500 answer.
+Each route passes the request cancellation token in the criteria. The exception handlers turn an error from the manager into a problem details answer.
 
 ### Component layout
 
