@@ -17,7 +17,9 @@
     "commentCount": "{{count}} comentarios",
     "commentCountOne": "1 comentario",
     "showComments": "Mostrar comentarios",
-    "hideComments": "Ocultar comentarios"
+    "hideComments": "Ocultar comentarios",
+    "save": "Guardar enlace",
+    "unsave": "Quitar marcador"
   },
   "comments": {
     "loading": "Cargando comentarios",
@@ -68,7 +70,8 @@
     "options": "Opciones de historias",
     "best": "Mejores",
     "trending": "En tendencia",
-    "jobs": "Empleos"
+    "jobs": "Empleos",
+    "saved": "Guardados"
   },
   "error": {
     "title": "No se pudieron cargar las historias.",
@@ -83,7 +86,9 @@
   "empty": {
     "noLink": "No hay historias con enlace.",
     "showAll": "Mostrar todas las historias",
-    "none": "Aún no hay historias."
+    "none": "Aún no hay historias.",
+    "saved": "Aún no has guardado nada. Usa el marcador en una historia.",
+    "savedFiltered": "Ninguna historia guardada coincide con estos filtros."
   },
   "header": {
     "updated": "Actualizado {{time}}",

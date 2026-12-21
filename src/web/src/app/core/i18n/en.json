@@ -17,7 +17,9 @@
     "commentCount": "{{count}} comments",
     "commentCountOne": "1 comment",
     "showComments": "Show comments",
-    "hideComments": "Hide comments"
+    "hideComments": "Hide comments",
+    "save": "Save link",
+    "unsave": "Remove bookmark"
   },
   "comments": {
     "loading": "Loading comments",
@@ -68,7 +70,8 @@
     "options": "Story options",
     "best": "Best",
     "trending": "Trending",
-    "jobs": "Jobs"
+    "jobs": "Jobs",
+    "saved": "Saved"
   },
   "error": {
     "title": "Could not load stories.",
@@ -83,7 +86,9 @@
   "empty": {
     "noLink": "No stories with a link.",
     "showAll": "Show all stories",
-    "none": "No stories yet."
+    "none": "No stories yet.",
+    "saved": "Nothing saved yet. Use the bookmark on a story.",
+    "savedFiltered": "No saved stories match these filters."
   },
   "header": {
     "updated": "Updated {{time}}",
