@@ -27,7 +27,7 @@ public sealed class StaticFilesTests : IDisposable
         File.WriteAllText(Path.Combine(webRoot, "main-ABCDEF12.map"), "{}");
         File.WriteAllText(Path.Combine(webRoot, "data.json"), "{}");
         File.WriteAllText(Path.Combine(webRoot, "styles-ABCDEF12.css"), "a{}");
-        factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b => b.UseWebRoot(webRoot));
+        factory = new RealApiFactory().WithWebHostBuilder(b => b.UseWebRoot(webRoot));
     }
 
     /// <summary>

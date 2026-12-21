@@ -1,12 +1,11 @@
 using System.Net;
-using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace NewsFeed.Api.Tests;
 
 /// <summary>
 /// Tests for the health endpoint.
 /// </summary>
-public class HealthEndpointTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
+public class HealthEndpointTests(RealApiFactory factory) : IClassFixture<RealApiFactory>
 {
     /// <summary>
     /// GET /health answers with status 200.
