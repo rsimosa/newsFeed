@@ -21,6 +21,12 @@ public sealed class StoriesRequest
     public int PageSize { get; init; } = StoriesLimits.DefaultPageSize;
 
     /// <summary>
+    /// The search text.
+    /// </summary>
+    [FromQuery(Name = "search")]
+    public string? Search { get; init; }
+
+    /// <summary>
     /// The sort order.
     /// </summary>
     [FromQuery(Name = "sort")]

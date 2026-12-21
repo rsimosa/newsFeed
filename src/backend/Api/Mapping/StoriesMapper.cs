@@ -22,6 +22,7 @@ public static class StoriesMapper
             Page = request.Page,
             PageSize = request.PageSize,
             Sort = request.Sort,
+            Search = request.Search,
             OnlyWithLink = request.HasLink,
         };
     }
