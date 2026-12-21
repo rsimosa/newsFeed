@@ -14,6 +14,7 @@ var app = builder.Build();
 app.UseApiSecurityHeaders();
 app.UseApiRateLimiting();
 app.UseApi();
+app.UseHumanSession();
 app.MapApi();
 app.MapStaticSite();
 
