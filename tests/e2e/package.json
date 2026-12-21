@@ -5,6 +5,7 @@
   "type": "module",
   "packageManager": "pnpm@12.16.1",
   "scripts": {
+    "test": "node scripts/build-web-if-stale.mjs && playwright test",
     "test:scripts": "node --test scripts/*.test.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
