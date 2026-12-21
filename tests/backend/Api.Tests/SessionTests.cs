@@ -106,7 +106,7 @@ public sealed class SessionTests : IDisposable
         Assert.True(session.GetProperty("required").GetBoolean());
         Assert.False(session.GetProperty("active").GetBoolean());
         Assert.Equal("the-site", session.GetProperty("siteKey").GetString());
-        Assert.Equal("https://challenges.cloudflare.com/turnstile/v0/api.js", session.GetProperty("scriptUrl").GetString());
+        Assert.Equal("https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit", session.GetProperty("scriptUrl").GetString());
     }
 
     /// <summary>
