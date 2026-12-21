@@ -5,8 +5,15 @@
     "loadingFeed": "Loading your news feed"
   },
   "table": {
+    "rank": "#",
     "openLink": "Opens in a new tab",
-    "by": "by @{{author}}"
+    "story": "Story & domain",
+    "points": "Points",
+    "comments": "Comments",
+    "posted": "Posted",
+    "by": "by @{{author}}",
+    "commentCount": "{{count}} comments",
+    "commentCountOne": "1 comment"
   },
   "app": {
     "title": "NewsFeed: top Hacker News stories",

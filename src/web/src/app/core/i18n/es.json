@@ -5,8 +5,15 @@
     "loadingFeed": "Cargando tus noticias"
   },
   "table": {
+    "rank": "#",
     "openLink": "Se abre en una pestaña nueva",
-    "by": "por @{{author}}"
+    "story": "Historia y dominio",
+    "points": "Puntos",
+    "comments": "Comentarios",
+    "posted": "Publicado",
+    "by": "por @{{author}}",
+    "commentCount": "{{count}} comentarios",
+    "commentCountOne": "1 comentario"
   },
   "app": {
     "title": "NewsFeed: mejores historias de Hacker News",
