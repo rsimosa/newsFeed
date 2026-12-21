@@ -10,7 +10,8 @@
     "test:coverage": "ng test --watch=false --coverage --coverage-reporters=json-summary --coverage-reporters=text-summary",
     "build": "ng build && node scripts/preload-fonts.mjs",
     "mutation": "scripts/mutation.sh",
-    "tokens": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/generate-tokens.ts && prettier --write src/theme-tokens.scss"
+    "tokens": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/generate-tokens.ts && prettier --write src/theme-tokens.scss",
+    "logo-heat": "node scripts/generate-logo-heat.mjs"
   },
   "private": true,
   "packageManager": "pnpm@12.16.1",
@@ -29,6 +30,7 @@
     "@jsverse/transloco": "^8.4.1",
     "@ng-icons/core": "^36.2.0",
     "@ng-icons/phosphor-icons": "^36.2.0",
+    "@paper-design/shaders": "^0.0.84",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
