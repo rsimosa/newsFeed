@@ -1,0 +1,73 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ApplicationRef } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { translocoTesting } from '../../../testing/transloco-testing';
+import { StoriesResponse } from '../data/stories.models';
+import { EmptyState } from './empty-state';
+
+const NO_STORIES: StoriesResponse = {
+  items: [],
+  total: 0,
+  page: 1,
+  pageSize: 10,
+  pageCount: 0,
+  updatedAt: '2026-01-01T00:00:00Z',
+  isStale: false,
+};
+
+describe('EmptyState', () => {
+  let http: HttpTestingController;
+  let fixture: ComponentFixture<EmptyState>;
+  let element: HTMLElement;
+
+  async function open(response: StoriesResponse): Promise<void> {
+    fixture = TestBed.createComponent(EmptyState);
+    element = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+    http.expectOne(() => true).flush(response);
+    await TestBed.inject(ApplicationRef).whenStable();
+    fixture.detectChanges();
+  }
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [translocoTesting],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    http.verify();
+  });
+
+  it('shows nothing while the page has stories', async () => {
+    await open({
+      ...NO_STORIES,
+      items: [
+        {
+          id: '1',
+          rank: 1,
+          title: 't',
+          url: null,
+          author: 'a',
+          time: '2026-01-01T00:00:00Z',
+          points: 1,
+          commentCount: 0,
+          discussionUrl: 'd',
+          text: null,
+          isTrending: false,
+        },
+      ],
+    });
+    expect(element.querySelector('.state')).toBeNull();
+    expect(element.querySelector('[role=status]')).not.toBeNull();
+  });
+
+  it('shows a plain message without a button when the page has no stories', async () => {
+    await open(NO_STORIES);
+    expect(element.querySelector('.state')?.textContent).toContain('No stories yet.');
+    expect(element.querySelector('button')).toBeNull();
+  });
+});

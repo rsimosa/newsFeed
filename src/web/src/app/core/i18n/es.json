@@ -28,5 +28,8 @@
     "waitOne": "Inténtalo de nuevo en 1 segundo",
     "unknown": "Algo salió mal. Revisa tu conexión e inténtalo de nuevo.",
     "retry": "Reintentar"
+  },
+  "empty": {
+    "none": "Aún no hay historias."
   }
 }
