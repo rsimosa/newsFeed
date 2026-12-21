@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Interface\NewsFeed.Accessors.Stories.Interface.csproj" />
+    <ProjectReference Include="..\..\HackerNewsClient\NewsFeed.Accessors.HackerNewsClient.csproj" />
     <ProjectReference Include="..\..\..\Common\NewsFeed.Common.csproj" />
   </ItemGroup>
 

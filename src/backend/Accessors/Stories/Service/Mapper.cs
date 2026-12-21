@@ -1,0 +1,129 @@
+using System.Globalization;
+using System.Net;
+using System.Text.RegularExpressions;
+using NewsFeed.Common;
+
+namespace NewsFeed.Accessors;
+
+/// <summary>
+/// Turns the items of Hacker News into our stories. It drops what the app must not show, cuts the text to its limits, and changes HTML into plain text.
+/// </summary>
+internal static partial class Mapper
+{
+    /// <summary>
+    /// Maps an item to a story.
+    /// </summary>
+    /// <param name="item">The item, or null.</param>
+    /// <param name="options">The limits for the title and the link.</param>
+    /// <returns>The story, or null when the item is not a story that the app shows.</returns>
+    public static Story? MapStory(HnItemResponse? item, StoriesOptions options)
+    {
+        if (item is null || item.Deleted || item.Dead || string.IsNullOrWhiteSpace(item.Title))
+        {
+            return null;
+        }
+
+        if (item.Type != "story" && item.Type != "job")
+        {
+            return null;
+        }
+
+        var title = Cut(item.Title, options.MaxTitleLength);
+
+        return new Story
+        {
+            Id = item.Id.ToString(CultureInfo.InvariantCulture),
+            Title = title,
+            Url = ValidUrl(item.Url, options.MaxUrlLength),
+            Author = item.By ?? "",
+            Time = DateTimeOffset.FromUnixTimeSeconds(item.Time),
+            Points = item.Score,
+            CommentCount = item.Descendants,
+            DiscussionUrl = options.DiscussionUrlPrefix + item.Id,
+            Text = FromHtml(item.Text, StoriesLimits.MaxTextLength),
+        };
+    }
+
+    private static string? ValidUrl(string? url, int maxLength)
+    {
+        if (url is null || url.Length > maxLength)
+        {
+            return null;
+        }
+
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri))
+        {
+            return null;
+        }
+
+        if (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
+        {
+            return url;
+        }
+
+        return null;
+    }
+
+    private static string? FromHtml(string? html, int maxLength)
+    {
+        if (string.IsNullOrWhiteSpace(html))
+        {
+            return null;
+        }
+
+        var linked = AnchorPattern().Replace(html, ReplaceAnchor);
+        var spaced = BlockTagPattern().Replace(linked, " ");
+        var stripped = TagPattern().Replace(spaced, "");
+        return Shorten(WebUtility.HtmlDecode(stripped), maxLength);
+    }
+
+    private static string? Shorten(string text, int maxLength)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return null;
+        }
+
+        return Cut(WhiteSpacePattern().Replace(text, " ").Trim(), maxLength);
+    }
+
+    private static string Cut(string text, int maxLength)
+    {
+        if (text.Length <= maxLength)
+        {
+            return text;
+        }
+
+        var length = maxLength;
+        if (char.IsHighSurrogate(text[length - 1]))
+        {
+            length--;
+        }
+
+        return text[..length];
+    }
+
+    private static string ReplaceAnchor(Match match)
+    {
+        var href = match.Groups["href"].Value;
+        var decoded = WebUtility.HtmlDecode(href);
+        if (decoded.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || decoded.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
+        {
+            return " " + href + " ";
+        }
+
+        return match.Groups["label"].Value;
+    }
+
+    [GeneratedRegex("<a\\s[^>]*?href=\"(?<href>[^\"]*)\"[^>]*>(?<label>.*?)</a>", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
+    private static partial Regex AnchorPattern();
+
+    [GeneratedRegex(@"</?(?:p|br|pre|li|ul|ol|blockquote|div)\b[^>]*>", RegexOptions.IgnoreCase)]
+    private static partial Regex BlockTagPattern();
+
+    [GeneratedRegex("<[^>]*>")]
+    private static partial Regex TagPattern();
+
+    [GeneratedRegex(@"\s+")]
+    private static partial Regex WhiteSpacePattern();
+}
