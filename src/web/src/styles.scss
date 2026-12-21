@@ -1,3 +1,4 @@
+@use '@angular/material' as mat;
 @use 'theme-tokens';
 
 @import '@fontsource-variable/plus-jakarta-sans/wght.css';
@@ -5,6 +6,19 @@
 @import '@fontsource/rubik/latin-500.css';
 @import '@fontsource/red-hat-mono/latin-400.css';
 @import '@fontsource/red-hat-mono/latin-500.css';
+
+html {
+  @include mat.theme(
+    (
+      color: mat.$green-palette,
+      typography: (
+        plain-family: 'Rubik',
+        brand-family: 'Plus Jakarta Sans Variable',
+      ),
+      density: -2,
+    )
+  );
+}
 
 :root {
   color-scheme: light dark;
