@@ -177,8 +177,8 @@ export interface SegmentedPick {
 
     .app-segmented.single.slide-ready::before {
       transition:
-        transform 280ms var(--ease-out),
-        width 280ms var(--ease-out),
+        transform 500ms var(--ease-out),
+        width 500ms var(--ease-out),
         opacity 150ms linear;
     }
 
