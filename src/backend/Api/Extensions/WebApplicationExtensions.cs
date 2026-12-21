@@ -1,0 +1,31 @@
+namespace NewsFeed.Api;
+
+/// <summary>
+/// Adds the middleware and the endpoints of the API to the app.
+/// </summary>
+public static class WebApplicationExtensions
+{
+    /// <summary>
+    /// Maps the API. An unknown path under /api answers 404.
+    /// </summary>
+    /// <param name="app">The app.</param>
+    /// <returns>The app.</returns>
+    public static WebApplication MapApi(this WebApplication app)
+    {
+        app.MapFallback("/api/{**path}", () => Results.NotFound());
+        return app;
+    }
+
+    /// <summary>
+    /// Serves the built SPA: the static files, the health check, and the fallback to index.html.
+    /// </summary>
+    /// <param name="app">The app.</param>
+    /// <returns>The app.</returns>
+    public static WebApplication MapStaticSite(this WebApplication app)
+    {
+        app.UseStaticFiles();
+        app.MapGet("/health", () => "ok");
+        app.MapFallbackToFile("index.html");
+        return app;
+    }
+}
