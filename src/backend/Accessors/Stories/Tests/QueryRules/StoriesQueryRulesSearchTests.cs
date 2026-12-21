@@ -9,6 +9,19 @@ namespace NewsFeed.Accessors.Tests;
 public class StoriesQueryRulesSearchTests : StoriesQueryRulesTestBase
 {
     /// <summary>
+    /// An empty snapshot gives an empty page.
+    /// </summary>
+    [Fact]
+    public void EmptySnapshotGivesEmptyPage()
+    {
+        var page = Ask(Query());
+
+        Assert.Empty(page.Stories);
+        Assert.Equal(0, page.Total);
+        Assert.Equal(0, page.PageCount);
+    }
+
+    /// <summary>
     /// An empty or blank search keeps all stories.
     /// </summary>
     /// <param name="search">The search text.</param>
