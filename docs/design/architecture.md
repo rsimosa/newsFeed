@@ -116,6 +116,15 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - `SiteKey` and `SecretKey` are required only when `Session:Required` is true. The repository holds no key. The app does not start when a setting is not valid.
 - The log never holds a client address or a key.
 
+### Paging
+
+`StoriesRequest` has `Page` (query parameter `page`, default 1) and `PageSize` (query parameter `pageSize`, default `StoriesLimits.DefaultPageSize`). `StoriesMapper.ToQuery` copies both into `StoriesQuery`. `StoriesMapper.ToResponse` copies `Total`, `Page`, `PageSize`, and `PageCount` of the page into `StoriesResponse`.
+
+- Every limit comes from `StoriesLimits`. No other file repeats a number.
+- Only `FeedManager` validates. It rejects a page outside 1 to `StoriesLimits.MaxPage` and a page size outside 1 to `StoriesLimits.MaxPageSize`. It throws one `RequestNotValidException` that names every wrong field, before the accessor runs. The controller adds no check.
+- `StoriesQueryRules.GetPage(snapshot, query)` is an internal static method of `Accessors/Stories`. It skips the stories of the earlier pages and takes one page. Only one page leaves the accessor.
+- A page after the last page has no stories and keeps the total. `PageCount` is 0 when no story matches.
+
 ## Data and cache
 
 ### The cache
@@ -133,7 +142,7 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 | `feed:Top`    | `Stories:FreshFor` (5 min) | The ranked stories of the top feed         |
 | `item:{id}`   | 15 min                     | One story, or no story for a skipped item  |
 
-- `StoriesAccessor.GetStoriesAsync` reads the snapshot of the top feed and returns page 1. The page holds the first `PageSize` stories, the totals, and `UpdatedAt`. `UpdatedAt` is the time of the load.
+- `StoriesAccessor.GetStoriesAsync` reads the snapshot of the top feed and returns the page of the query. The page holds the stories of that page, the totals, and `UpdatedAt`. `UpdatedAt` is the time of the load.
 - When the snapshot is not fresh, the accessor loads it again. Callers that arrive during the load share it.
 - When the load fails and an old snapshot is kept, the accessor returns it with `IsStale` true. When no snapshot is kept, it throws `NewsFeedException`.
 - `StoriesOptions` binds the section `Stories`. The keys are `DiscussionUrlPrefix`, `FreshFor`, `MaxStories`, `MaxConcurrency`, `MaxTitleLength`, `MaxUrlLength`, `MaxListBytes`, and `MaxItemBytes`. `DiscussionUrlPrefix` must be an absolute https address, and every other value must be above 0. The app does not start when a value is not valid.
