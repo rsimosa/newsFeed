@@ -49,6 +49,8 @@ function setup(status: StoriesStatus, result?: StoriesResponse) {
     isEmpty: signal(false),
     error: signal<ApiError | undefined>(undefined),
     retry: vi.fn(),
+    updatedAt: signal<string | undefined>(result?.updatedAt),
+    isStale: signal(result?.isStale ?? false),
   } satisfies Partial<StoriesStore>;
   TestBed.configureTestingModule({
     imports: [translocoTesting],
@@ -61,6 +63,26 @@ function setup(status: StoriesStatus, result?: StoriesResponse) {
 describe('Stories', () => {
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it('shows a notice with the age of the data when Hacker News did not answer', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
+    vi.setSystemTime(new Date('2026-01-01T00:05:00Z'));
+    const { fixture, element } = setup('loaded', {
+      ...response,
+      updatedAt: '2026-01-01T00:00:00Z',
+      isStale: true,
+    });
+    await fixture.whenStable();
+    const notice = element.querySelector('.stale');
+    expect(notice?.getAttribute('role')).toBe('status');
+    expect(notice?.textContent).toContain('5 min');
+  });
+
+  it('shows no notice when the data is fresh', async () => {
+    const { fixture, element } = setup('loaded', response);
+    await fixture.whenStable();
+    expect(element.querySelector('.stale')).toBeNull();
   });
 
   it('shows the skeleton in the list container while the status is loading', async () => {

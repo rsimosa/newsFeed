@@ -7,6 +7,8 @@ import {
   computed,
 } from '@angular/core';
 import { translateSignal } from '@jsverse/transloco';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { phosphorWarningCircle } from '@ng-icons/phosphor-icons/regular';
 import { LoadingScreen } from '../../shared/loading-screen/loading-screen';
 import { Pager } from '../../shared/pager/pager';
 import { EmptyState } from './components/empty-state';
@@ -16,6 +18,7 @@ import { SortSelect } from './components/sort-select';
 import { StoryTable } from './components/story-table';
 import { StoryTableSkeleton } from './components/story-table-skeleton';
 import { StoriesStore } from './data/stories.store';
+import { UpdatedTime } from './data/updated-time';
 
 const SLOW_AFTER_MS = 150;
 
@@ -27,15 +30,23 @@ const SLOW_AFTER_MS = 150;
     ErrorState,
     FeedChips,
     LoadingScreen,
+    NgIcon,
     Pager,
     SortSelect,
     StoryTable,
     StoryTableSkeleton,
   ],
+  providers: [provideIcons({ phosphorWarningCircle })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (showLoadingScreen()) {
       <app-loading-screen animate.leave="screen-leave" />
+    }
+    @if (store.isStale()) {
+      <p class="stale" role="status">
+        <ng-icon name="phosphorWarningCircle" aria-hidden="true" />
+        <span>{{ stale() }}</span>
+      </p>
     }
     <h1 class="visually-hidden">{{ pageTitle() }}</h1>
     <p class="summary" aria-hidden="true">
@@ -105,6 +116,25 @@ const SLOW_AFTER_MS = 150;
       min-height: 16px;
     }
 
+    .stale {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      margin: 0;
+      padding: var(--space-2) var(--space-3);
+      background: var(--color-surface-lowest);
+      border: 1px solid var(--color-secondary);
+      border-radius: var(--radius);
+      color: var(--color-on-surface);
+      font-size: 14px;
+    }
+
+    .stale ng-icon {
+      flex: none;
+      color: var(--color-secondary);
+      font-size: 20px;
+    }
+
     .toolbar {
       display: flex;
       align-items: center;
@@ -135,9 +165,11 @@ const SLOW_AFTER_MS = 150;
   `,
 })
 export class Stories {
+  private readonly updatedTime = inject(UpdatedTime);
   protected readonly store = inject(StoriesStore);
 
   protected readonly pageTitle = translateSignal('page.title');
+  protected readonly stale = translateSignal('header.stale', { time: this.updatedTime.time });
   private readonly hasLoaded = signal(false);
   private readonly watchFirstLoad = effect(() => {
     if (this.store.status() !== 'loading') {
