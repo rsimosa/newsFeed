@@ -1,15 +1,22 @@
 namespace NewsFeed.Testing;
 
 /// <summary>
-/// A message handler that answers through a function and records every request.
+/// A message handler that answers through a function and records every call.
 /// </summary>
 /// <param name="respond">The function that builds the answer for a request.</param>
 public sealed class FakeHttpMessageHandler(Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> respond) : HttpMessageHandler
 {
+    private int calls;
+
     /// <summary>
     /// The requests that the handler received.
     /// </summary>
     public List<HttpRequestMessage> Requests { get; } = [];
+
+    /// <summary>
+    /// The number of calls that the handler received.
+    /// </summary>
+    public int Calls => calls;
 
     /// <summary>
     /// Creates a handler that returns the same JSON body with status 200 for every call.
@@ -35,6 +42,7 @@ public sealed class FakeHttpMessageHandler(Func<HttpRequestMessage, Cancellation
     /// <inheritdoc />
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
+        Interlocked.Increment(ref calls);
         lock (Requests)
         {
             Requests.Add(request);
