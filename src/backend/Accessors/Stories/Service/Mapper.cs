@@ -6,10 +6,12 @@ using NewsFeed.Common;
 namespace NewsFeed.Accessors;
 
 /// <summary>
-/// Turns the items of Hacker News into our stories. It drops what the app must not show, cuts the text to its limits, and changes HTML into plain text.
+/// Turns the items of Hacker News into our stories and comments. It drops what the app must not show, cuts the text to its limits, and changes HTML into plain text.
 /// </summary>
 internal static partial class Mapper
 {
+    private const string CommentType = "comment";
+
     /// <summary>
     /// Maps an item to a story.
     /// </summary>
@@ -41,6 +43,33 @@ internal static partial class Mapper
             CommentCount = item.Descendants,
             DiscussionUrl = options.DiscussionUrlPrefix + item.Id,
             Text = FromHtml(item.Text, StoriesLimits.MaxTextLength),
+        };
+    }
+
+    /// <summary>
+    /// Maps an item to a comment.
+    /// </summary>
+    /// <param name="item">The item, or null.</param>
+    /// <returns>The comment, or null when the item is not a comment with text.</returns>
+    public static Comment? MapComment(HnItemResponse? item)
+    {
+        if (item is null || item.Deleted || item.Dead || item.Type != CommentType)
+        {
+            return null;
+        }
+
+        var text = FromHtml(item.Text, StoriesLimits.MaxCommentLength);
+        if (text is null)
+        {
+            return null;
+        }
+
+        return new Comment
+        {
+            Id = item.Id.ToString(CultureInfo.InvariantCulture),
+            Author = item.By ?? "",
+            Time = DateTimeOffset.FromUnixTimeSeconds(item.Time),
+            Text = text,
         };
     }
 
