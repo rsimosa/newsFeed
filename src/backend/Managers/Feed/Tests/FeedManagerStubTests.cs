@@ -5,30 +5,17 @@ namespace NewsFeed.Managers.Tests;
 /// <summary>
 /// Tests for the stub of the Feed manager.
 /// </summary>
-public class FeedManagerStubTests
+public class FeedManagerStubTests : FeedManagerTestBase
 {
     /// <summary>
-    /// Each method of the stub throws until a later task implements it.
+    /// The comments method of the stub throws until a later task implements it.
     /// </summary>
     [Fact]
-    public async Task EachMethodThrowsNotImplemented()
+    public async Task GetCommentsThrowsNotImplemented()
     {
-        var manager = new FeedManager();
-        var stories = new GetStoriesCriteria
-        {
-            Query = new StoriesQuery
-            {
-                Feed = FeedKind.Top,
-                Trending = false,
-                Page = 1,
-                PageSize = 1,
-                Sort = StoriesSort.Rank,
-                OnlyWithLink = false,
-            },
-        };
+        var manager = CreateManager();
         var comments = new GetCommentsCriteria { StoryId = 1 };
 
-        await Assert.ThrowsAsync<NotImplementedException>(() => manager.GetStoriesAsync(stories));
         await Assert.ThrowsAsync<NotImplementedException>(() => manager.GetCommentsAsync(comments));
     }
 }
