@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="NewsFeed.Accessors.Stories.Tests" />
+    <InternalsVisibleTo Include="NewsFeed.Api.Tests" />
   </ItemGroup>
 
   <ItemGroup>
