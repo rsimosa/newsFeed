@@ -14,12 +14,14 @@ export const STORIES_API = '**/api/v1/stories{,?*}';
 export class AppPage {
   readonly heading: Locator;
   readonly language: Locator;
+  readonly skeletons: Locator;
   readonly theme: Locator;
 
   constructor(readonly page: Page) {
     this.heading = page.getByRole('heading', { level: 1 });
     this.language = page.getByRole('combobox', { name: 'Language' });
     this.theme = page.getByRole('button', { name: 'Dark theme' });
+    this.skeletons = page.locator('app-story-table-skeleton');
   }
 
   /** Opens a path and waits until the app shell shows. */

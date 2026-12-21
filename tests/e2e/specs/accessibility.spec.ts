@@ -1,25 +1,43 @@
 import { test } from '../fixtures.js';
-import { AppPage, THEME_KEY } from '../app-page.js';
-
+import { AppPage, STORIES_API, THEME_KEY } from '../app-page.js';
 const VIEWPORTS = [
   { width: 360, height: 800 },
   { width: 1100, height: 800 },
 ];
 const THEMES = ['light', 'dark'];
+const STATES = ['list', 'loading'] as const;
 
-for (const viewport of VIEWPORTS) {
-  for (const theme of THEMES) {
-    test(`Accessibility at ${viewport.width}x${viewport.height} in the ${theme} theme @e2e`, async ({
-      page,
-    }) => {
-      await page.setViewportSize(viewport);
-      await page.addInitScript(
-        ([key, value]) => localStorage.setItem(key, value),
-        [THEME_KEY, theme],
-      );
-      const app = new AppPage(page);
-      await app.open();
-      await app.expectNoAxeViolations();
-    });
+for (const state of STATES) {
+  for (const viewport of VIEWPORTS) {
+    for (const theme of THEMES) {
+      const name = `Accessibility: ${state} at ${viewport.width}x${viewport.height} in the ${theme} theme @e2e`;
+      test(name, async ({ page }) => {
+        await page.setViewportSize(viewport);
+        await page.addInitScript(
+          ([key, value]) => localStorage.setItem(key, value),
+          [THEME_KEY, theme],
+        );
+        const app = new AppPage(page);
+        let release = () => {};
+
+        if (state === 'list') {
+          await app.open();
+        } else if (state === 'loading') {
+          const gate = new Promise<void>((resolve) => (release = resolve));
+          await page.route(STORIES_API, async (route) => {
+            await gate;
+            await route.continue();
+          });
+          await page.goto('/');
+          await app.skeletons.waitFor();
+        }
+
+        try {
+          await app.expectNoAxeViolations();
+        } finally {
+          release();
+        }
+      });
+    }
   }
 }
