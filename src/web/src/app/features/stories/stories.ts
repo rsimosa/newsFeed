@@ -286,11 +286,6 @@ export class Stories {
   protected readonly searchPlaceholder = translateSignal('search.placeholder');
   protected readonly searchClear = translateSignal('search.clear');
   private readonly hasLoaded = signal(false);
-  private readonly watchFirstLoad = effect(() => {
-    if (this.store.status() !== 'loading') {
-      this.hasLoaded.set(true);
-    }
-  });
 
   /** The stories to show: a page from the API, or a page of the saved stories. */
   protected readonly listing = computed<StoryListing | undefined>(() => {
@@ -313,14 +308,6 @@ export class Stories {
   private readonly total = computed(() => this.listing()?.total ?? 0);
   protected readonly isBusy = computed(() => !this.isSaved() && this.store.refreshing());
   private readonly isSlow = signal(false);
-  private readonly watchSlow = effect((onCleanup) => {
-    if (!this.isBusy()) {
-      this.isSlow.set(false);
-      return;
-    }
-    const timer = setTimeout(() => this.isSlow.set(true), SLOW_AFTER_MS);
-    onCleanup(() => clearTimeout(timer));
-  });
   protected readonly showSkeleton = computed(
     () => !this.isSaved() && (this.store.status() === 'loading' || this.isSlow()),
   );
@@ -354,6 +341,22 @@ export class Stories {
     to: computed(() => this.firstRank() + (this.listing()?.items.length ?? 1) - 1),
     total: this.total,
   });
+
+  constructor() {
+    effect(() => {
+      if (this.store.status() !== 'loading') {
+        this.hasLoaded.set(true);
+      }
+    });
+    effect((onCleanup) => {
+      if (!this.isBusy()) {
+        this.isSlow.set(false);
+        return;
+      }
+      const timer = setTimeout(() => this.isSlow.set(true), SLOW_AFTER_MS);
+      onCleanup(() => clearTimeout(timer));
+    });
+  }
 
   /** Shows the saved stories, or the live feed. */
   protected setSaved(saved: boolean): void {
