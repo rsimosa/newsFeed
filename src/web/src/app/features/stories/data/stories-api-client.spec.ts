@@ -1,7 +1,10 @@
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+  TestRequest,
+} from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { RETRY_DELAY_MS } from '../../../core/http/api-config';
 import { fakeStorage } from '../../../testing/fake-storage';
 import { StoriesApiClient } from './stories-api-client';
 import { DEFAULT_QUERY, StoriesResponse } from './stories.models';
@@ -53,11 +56,7 @@ describe('StoriesApiClient', () => {
 
   function setup(): void {
     TestBed.configureTestingModule({
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        { provide: RETRY_DELAY_MS, useValue: 0 },
-      ],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     });
     api = TestBed.inject(StoriesApiClient);
     http = TestBed.inject(HttpTestingController);
@@ -65,7 +64,7 @@ describe('StoriesApiClient', () => {
 
   function load(query = DEFAULT_QUERY): { title: string | undefined } {
     const seen: { title: string | undefined } = { title: undefined };
-    api.stories(query).subscribe((value) => (seen.title = value.items[0]?.title));
+    api.stories(query).subscribe((value) => (seen.title = value.items[0].title));
     return seen;
   }
 
@@ -83,48 +82,66 @@ describe('StoriesApiClient', () => {
     vi.unstubAllGlobals();
   });
 
-  it('sends the page and the page size to /api/v1/stories', () => {
-    let result: StoriesResponse | undefined;
-    api.stories(DEFAULT_QUERY).subscribe((value) => (result = value));
-
-    const req = http.expectOne('/api/v1/stories?page=1&pageSize=10&sort=Rank&feed=Top');
+  it('sends page, pageSize, sort and feed, and omits the filters by default', () => {
+    load();
+    const req = http.expectOne((r) => r.url === URL_PATH);
     expect(req.request.method).toBe('GET');
-    req.flush(RESPONSE);
-
-    expect(result).toEqual(RESPONSE);
+    expect(req.request.params.keys().sort()).toEqual(['feed', 'page', 'pageSize', 'sort']);
+    expect(req.request.params.get('page')).toBe('1');
+    expect(req.request.params.get('pageSize')).toBe('10');
+    expect(req.request.params.get('sort')).toBe('Rank');
+    expect(req.request.params.get('feed')).toBe('Top');
+    req.flush(response(new Date(BASE).toISOString()));
   });
 
-  it('sends the page of the query', () => {
-    api.stories({ ...DEFAULT_QUERY, page: 3 }).subscribe();
-
-    http.expectOne('/api/v1/stories?page=3&pageSize=10&sort=Rank&feed=Top').flush(RESPONSE);
+  it.each([
+    ['rank', 'Rank'],
+    ['newest', 'Newest'],
+    ['points', 'Points'],
+    ['comments', 'Comments'],
+  ] as const)('sends the sort %s as %s', (sort, expected) => {
+    load({ ...DEFAULT_QUERY, sort });
+    const req = http.expectOne((r) => r.url === URL_PATH);
+    expect(req.request.params.get('sort')).toBe(expected);
+    req.flush(response(new Date(BASE).toISOString()));
   });
 
-  it('sends the feed of the query', () => {
-    api.stories({ ...DEFAULT_QUERY, feed: 'Job' }).subscribe();
-
-    http.expectOne('/api/v1/stories?page=1&pageSize=10&sort=Rank&feed=Job').flush(RESPONSE);
+  it('sends search, trending and hasLink when they filter', () => {
+    load({
+      page: 2,
+      pageSize: 10,
+      search: 'rust',
+      sort: 'comments',
+      hasLink: true,
+      feed: 'Job',
+      trending: true,
+    });
+    const req = http.expectOne((r) => r.url === URL_PATH);
+    const params = req.request.params;
+    expect(params.get('search')).toBe('rust');
+    expect(params.get('trending')).toBe('true');
+    expect(params.get('hasLink')).toBe('true');
+    expect(params.get('sort')).toBe('Comments');
+    expect(params.get('feed')).toBe('Job');
+    expect(params.get('page')).toBe('2');
+    req.flush(response(new Date(BASE).toISOString()));
   });
 
   it('serves the same query from the cache without a request', () => {
     load();
     http
-      .expectOne((r) => r.url.startsWith(`${URL_PATH}?`))
+      .expectOne((r) => r.url === URL_PATH)
       .flush(response(new Date(BASE).toISOString(), 'cached'));
     const again = load();
-    http.expectNone((r) => r.url.startsWith(`${URL_PATH}?`));
+    http.expectNone((r) => r.url === URL_PATH);
     expect(again.title).toBe('cached');
   });
 
   it('caches each query on its own', () => {
     load();
-    http
-      .expectOne((r) => r.url.startsWith(`${URL_PATH}?`))
-      .flush(response(new Date(BASE).toISOString()));
+    http.expectOne((r) => r.url === URL_PATH).flush(response(new Date(BASE).toISOString()));
     load({ ...DEFAULT_QUERY, page: 2 });
-    http
-      .expectOne((r) => r.url.startsWith(`${URL_PATH}?`))
-      .flush(response(new Date(BASE).toISOString()));
+    http.expectOne((r) => r.url === URL_PATH).flush(response(new Date(BASE).toISOString()));
   });
 
   it.each([
@@ -147,40 +164,34 @@ describe('StoriesApiClient', () => {
   ])('keeps a page for %s', (_name, firstOffset, updatedAt, cachedOffset, expiredOffset) => {
     vi.setSystemTime(BASE + firstOffset);
     load();
-    http.expectOne((r) => r.url.startsWith(`${URL_PATH}?`)).flush(response(updatedAt));
+    http.expectOne((r) => r.url === URL_PATH).flush(response(updatedAt));
     vi.setSystemTime(BASE + cachedOffset);
     load();
-    http.expectNone((r) => r.url.startsWith(`${URL_PATH}?`));
+    http.expectNone((r) => r.url === URL_PATH);
     vi.setSystemTime(BASE + expiredOffset);
     load();
-    http
-      .expectOne((r) => r.url.startsWith(`${URL_PATH}?`))
-      .flush(response(new Date(BASE).toISOString()));
+    http.expectOne((r) => r.url === URL_PATH).flush(response(new Date(BASE).toISOString()));
   });
 
   it('forgets every page on clear', () => {
     load();
-    http
-      .expectOne((r) => r.url.startsWith(`${URL_PATH}?`))
-      .flush(response(new Date(BASE).toISOString()));
+    http.expectOne((r) => r.url === URL_PATH).flush(response(new Date(BASE).toISOString()));
     api.clear();
     expect(JSON.parse(storage.getItem(PAGES_KEY)!)).toEqual([]);
     load();
-    http
-      .expectOne((r) => r.url.startsWith(`${URL_PATH}?`))
-      .flush(response(new Date(BASE).toISOString()));
+    http.expectOne((r) => r.url === URL_PATH).flush(response(new Date(BASE).toISOString()));
   });
 
   it('shares the pages with a new client through sessionStorage', () => {
     load();
     http
-      .expectOne((r) => r.url.startsWith(`${URL_PATH}?`))
+      .expectOne((r) => r.url === URL_PATH)
       .flush(response(new Date(BASE).toISOString(), 'stored'));
     expect(storage.getItem(PAGES_KEY)).not.toBeNull();
     TestBed.resetTestingModule();
     setup();
     const again = load();
-    http.expectNone((r) => r.url.startsWith(`${URL_PATH}?`));
+    http.expectNone((r) => r.url === URL_PATH);
     expect(again.title).toBe('stored');
   });
 
@@ -189,11 +200,9 @@ describe('StoriesApiClient', () => {
       throw new DOMException('full', 'QuotaExceededError');
     });
     load();
-    http
-      .expectOne((r) => r.url.startsWith(`${URL_PATH}?`))
-      .flush(response(new Date(BASE).toISOString(), 'kept'));
+    http.expectOne((r) => r.url === URL_PATH).flush(response(new Date(BASE).toISOString(), 'kept'));
     const again = load();
-    http.expectNone((r) => r.url.startsWith(`${URL_PATH}?`));
+    http.expectNone((r) => r.url === URL_PATH);
     expect(again.title).toBe('kept');
   });
 
@@ -208,13 +217,13 @@ describe('StoriesApiClient', () => {
     for (const page of [1, 2, 3, 4]) {
       load({ ...DEFAULT_QUERY, page });
       http
-        .expectOne((r) => r.url.startsWith(`${URL_PATH}?`) && r.url.includes(`page=${page}&`))
+        .expectOne((r) => r.url === URL_PATH && r.params.get('page') === String(page))
         .flush(response(new Date(BASE).toISOString(), 'page ' + page));
     }
     const stored = JSON.parse(storage.getItem(PAGES_KEY)!) as [string, unknown][];
     expect(stored.map(([key]) => /page=(\d)/.exec(key)![1])).toEqual(['3', '4']);
     const first = load({ ...DEFAULT_QUERY, page: 1 });
-    http.expectNone((r) => r.url.startsWith(`${URL_PATH}?`));
+    http.expectNone((r) => r.url === URL_PATH);
     expect(first.title).toBe('page 1');
   });
 
@@ -223,68 +232,7 @@ describe('StoriesApiClient', () => {
     TestBed.resetTestingModule();
     setup();
     load();
-    http
-      .expectOne((r) => r.url.startsWith(`${URL_PATH}?`))
-      .flush(response(new Date(BASE).toISOString()));
-  });
-
-  it('drops a page that expired when a newer page is kept', () => {
-    load();
-    http
-      .expectOne((r) => r.url.startsWith(`${URL_PATH}?`))
-      .flush(response(new Date(BASE).toISOString()));
-    vi.setSystemTime(BASE + 300_000);
-    load({ ...DEFAULT_QUERY, page: 2 });
-    http
-      .expectOne((r) => r.url.startsWith(`${URL_PATH}?`))
-      .flush(response(new Date(BASE + 300_000).toISOString()));
-    const stored = JSON.parse(storage.getItem(PAGES_KEY)!) as [string, unknown][];
-    expect(stored).toHaveLength(1);
-  });
-
-  it('keeps at most 40 pages', () => {
-    for (let page = 1; page <= 45; page++) {
-      load({ ...DEFAULT_QUERY, page });
-      http
-        .expectOne((r) => r.url.startsWith(`${URL_PATH}?`))
-        .flush(response(new Date(BASE).toISOString()));
-    }
-    expect(JSON.parse(storage.getItem(PAGES_KEY)!)).toHaveLength(40);
-  });
-
-  it.each([
-    ['rank', 'Rank'],
-    ['newest', 'Newest'],
-    ['points', 'Points'],
-    ['comments', 'Comments'],
-  ] as const)('sends the sort %s as %s', (sort, expected) => {
-    api.stories({ ...DEFAULT_QUERY, sort }).subscribe();
-
-    http.expectOne(`/api/v1/stories?page=1&pageSize=10&sort=${expected}&feed=Top`).flush(RESPONSE);
-  });
-
-  it('sends search only when it is not empty', () => {
-    api.stories({ ...DEFAULT_QUERY, search: 'rust' }).subscribe();
-
-    http
-      .expectOne('/api/v1/stories?page=1&pageSize=10&sort=Rank&feed=Top&search=rust')
-      .flush(RESPONSE);
-  });
-
-  it('sends hasLink only when it is on', () => {
-    api.stories({ ...DEFAULT_QUERY, hasLink: true }).subscribe();
-
-    http
-      .expectOne('/api/v1/stories?page=1&pageSize=10&sort=Rank&feed=Top&hasLink=true')
-      .flush(RESPONSE);
-  });
-
-  it('sends trending only when it is on', () => {
-    api.stories({ ...DEFAULT_QUERY, trending: true }).subscribe();
-
-    http
-      .expectOne('/api/v1/stories?page=1&pageSize=10&sort=Rank&feed=Top&trending=true')
-      .flush(RESPONSE);
+    http.expectOne((r) => r.url === URL_PATH).flush(response(new Date(BASE).toISOString()));
   });
 
   describe('comments', () => {
@@ -325,10 +273,25 @@ describe('StoriesApiClient', () => {
       http.expectOne(COMMENTS_URL).flush(body);
     });
 
-    it('does not cache an error and does not retry it', () => {
+    it('asks again after five minutes', () => {
+      loadComments();
+      http.expectOne(COMMENTS_URL).flush(body);
+      vi.setSystemTime(BASE + FIVE_MINUTES + 1_000);
+      loadComments();
+      http.expectOne(COMMENTS_URL).flush(body);
+    });
+
+    it('does not cache an error', () => {
       api.comments('1').subscribe({ error: () => undefined });
       http.expectOne(COMMENTS_URL).flush(null, { status: 503, statusText: 'x' });
-      http.expectNone(COMMENTS_URL);
+      loadComments();
+      http.expectOne(COMMENTS_URL).flush(body);
+    });
+
+    it('forgets the comments on clear', () => {
+      loadComments();
+      http.expectOne(COMMENTS_URL).flush(body);
+      api.clear();
       loadComments();
       http.expectOne(COMMENTS_URL).flush(body);
     });
@@ -359,5 +322,124 @@ describe('StoriesApiClient', () => {
       loadComments('1');
       http.expectOne(COMMENTS_URL).flush(body);
     });
+  });
+
+  it('drops a page that expired when a newer page is kept', () => {
+    load();
+    http.expectOne((r) => r.url === URL_PATH).flush(response(new Date(BASE).toISOString()));
+    vi.setSystemTime(BASE + 300_000);
+    load({ ...DEFAULT_QUERY, page: 2 });
+    http
+      .expectOne((r) => r.url === URL_PATH)
+      .flush(response(new Date(BASE + 300_000).toISOString()));
+    const stored = JSON.parse(storage.getItem(PAGES_KEY)!) as [string, unknown][];
+    expect(stored).toHaveLength(1);
+  });
+
+  it('keeps at most 40 pages', () => {
+    for (let page = 1; page <= 45; page++) {
+      load({ ...DEFAULT_QUERY, page });
+      http.expectOne((r) => r.url === URL_PATH).flush(response(new Date(BASE).toISOString()));
+    }
+    expect(JSON.parse(storage.getItem(PAGES_KEY)!)).toHaveLength(40);
+  });
+
+  describe('retry', () => {
+    function fail(status: number): void {
+      http.expectOne((r) => r.url === URL_PATH).flush('x', { status, statusText: 'x' });
+    }
+
+    it.each([
+      ['a 503', (req: TestRequest) => req.flush('x', { status: 503, statusText: 'x' })],
+      ['a network error', (req: TestRequest) => req.error(new ProgressEvent('error'))],
+    ])('asks again after %s and gives the answer', async (_name, failWith) => {
+      const seen = load();
+      failWith(http.expectOne((r) => r.url === URL_PATH));
+      await vi.advanceTimersByTimeAsync(400);
+      http
+        .expectOne((r) => r.url === URL_PATH)
+        .flush(response(new Date(BASE).toISOString(), 'again'));
+      expect(seen.title).toBe('again');
+    });
+
+    it('gives up after two more tries and shows the error', async () => {
+      let status = 0;
+      api
+        .stories(DEFAULT_QUERY)
+        .subscribe({ error: (e: { status: number }) => (status = e.status) });
+      fail(503);
+      await vi.advanceTimersByTimeAsync(400);
+      fail(503);
+      await vi.advanceTimersByTimeAsync(800);
+      fail(503);
+      expect(status).toBe(503);
+    });
+
+    it('waits twice as long before the second retry', async () => {
+      load();
+      fail(503);
+      await vi.advanceTimersByTimeAsync(400);
+      fail(503);
+      await vi.advanceTimersByTimeAsync(700);
+      http.expectNone((r) => r.url === URL_PATH);
+      await vi.advanceTimersByTimeAsync(100);
+      http.expectOne((r) => r.url === URL_PATH).flush(response(new Date(BASE).toISOString()));
+    });
+
+    it.each([429, 400, 404, 500])('does not ask again after a %i', (code) => {
+      let status = 0;
+      api
+        .stories(DEFAULT_QUERY)
+        .subscribe({ error: (e: { status: number }) => (status = e.status) });
+      fail(code);
+      expect(status).toBe(code);
+    });
+  });
+
+  it('sends the page and the page size to /api/v1/stories', () => {
+    let result: StoriesResponse | undefined;
+    api.stories(DEFAULT_QUERY).subscribe((value) => (result = value));
+
+    const req = http.expectOne('/api/v1/stories?page=1&pageSize=10&sort=Rank&feed=Top');
+    expect(req.request.method).toBe('GET');
+    req.flush(RESPONSE);
+
+    expect(result).toEqual(RESPONSE);
+  });
+
+  it('sends the page of the query', () => {
+    api.stories({ ...DEFAULT_QUERY, page: 3 }).subscribe();
+
+    http.expectOne('/api/v1/stories?page=3&pageSize=10&sort=Rank&feed=Top').flush(RESPONSE);
+  });
+
+  it('sends the feed of the query', () => {
+    api.stories({ ...DEFAULT_QUERY, feed: 'Job' }).subscribe();
+
+    http.expectOne('/api/v1/stories?page=1&pageSize=10&sort=Rank&feed=Job').flush(RESPONSE);
+  });
+
+  it('sends search only when it is not empty', () => {
+    api.stories({ ...DEFAULT_QUERY, search: 'rust' }).subscribe();
+
+    http
+      .expectOne('/api/v1/stories?page=1&pageSize=10&sort=Rank&feed=Top&search=rust')
+      .flush(RESPONSE);
+  });
+
+  it('sends hasLink only when it is on', () => {
+    api.stories({ ...DEFAULT_QUERY, hasLink: true }).subscribe();
+
+    http
+      .expectOne('/api/v1/stories?page=1&pageSize=10&sort=Rank&feed=Top&hasLink=true')
+      .flush(RESPONSE);
+  });
+
+  it('sends trending only when it is on', () => {
+    api.stories({ ...DEFAULT_QUERY, trending: true }).subscribe();
+
+    http
+      .expectOne('/api/v1/stories?page=1&pageSize=10&sort=Rank&feed=Top&trending=true')
+      .flush(RESPONSE);
   });
 });

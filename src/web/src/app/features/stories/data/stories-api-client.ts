@@ -72,9 +72,10 @@ export class StoriesApiClient {
       .pipe(tap((response) => this.keep(key, response)));
   }
 
-  /** Forgets every cached page, so the next call asks the API. */
+  /** Forgets every cached page and every cached comment list, so the next call asks the API. */
   clear(): void {
     this.pages.clear();
+    this.commentsByStory.clear();
     this.save();
   }
 
