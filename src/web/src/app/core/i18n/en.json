@@ -1,6 +1,7 @@
 {
   "list": {
     "skip": "Skip to the list",
+    "loading": "Loading stories",
     "loadingFeed": "Loading your news feed"
   },
   "app": {
