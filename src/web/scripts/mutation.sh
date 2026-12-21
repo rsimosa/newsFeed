@@ -10,6 +10,10 @@ specs_for() {
     return 1
   fi
   echo "$own"
+  case "$1" in
+    src/app/core/i18n/language.service.ts)
+      echo "src/app/shared/language-switch/language-switch.spec.ts" ;;
+  esac
   return 0
 }
 
