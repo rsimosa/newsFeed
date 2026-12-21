@@ -28,6 +28,7 @@ const smokeConfig = defineConfig({
 
 const localConfig = defineConfig({
   testDir: './specs',
+  globalSetup: './global-setup.ts',
   workers: 1,
   fullyParallel: false,
   retries: 0,
