@@ -22,7 +22,15 @@ app.UseHumanSession();
 app.MapApi();
 app.MapStaticSite();
 
+app.Lifetime.ApplicationStarted.Register(() => _ = WarmUpAsync(app.Services));
+
 app.Run();
+
+static async Task WarmUpAsync(IServiceProvider services)
+{
+    using var scope = services.CreateScope();
+    await scope.ServiceProvider.GetRequiredService<IFeedManager>().WarmUpAsync(CancellationToken.None);
+}
 
 /// <summary>
 /// Entry point class that lets the test projects reach the app through WebApplicationFactory.
