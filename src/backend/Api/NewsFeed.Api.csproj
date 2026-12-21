@@ -4,4 +4,9 @@
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Managers\Feed\Interface\NewsFeed.Managers.Feed.Interface.csproj" />
+    <ProjectReference Include="..\Common\NewsFeed.Common.csproj" />
+  </ItemGroup>
+
 </Project>
