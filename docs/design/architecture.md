@@ -389,6 +389,10 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - The URL comes from the input `url`, or from the repository variable `SMOKE_URL`. When the URL is empty, the workflow prints a notice and skips every other step. Otherwise it installs the packages of `tests/e2e` and Chromium, and runs the project with `E2E_BASE_URL` set to the URL.
 - The workflow uploads `playwright-report` and `test-results` as artifacts, also when the test fails.
 - The repository holds no signing key and no secret key. The keys of a running app come from the release pipeline.
+- `deploy/main.bicep` has the parameters `turnstileSiteKey`, `turnstileSecretKey`, and `sessionSigningKey`. Each is an empty string by default. The secret key and the signing key are `@secure()`. `deploy/main.bicepparam` reads each from an environment variable with an empty default.
+- The variable `humanCheckOn` is true when the site key and the secret key are not empty. It sets `Session__Required`. The template also sets `Session__SigningKey`, `HumanVerification__SiteKey`, and `HumanVerification__SecretKey`. With no keys, the human check stays off and the deploy still works.
+- The workflow reads `TURNSTILE_SITE_KEY` from the variables and `TURNSTILE_SECRET_KEY` from the secrets of the environment `production`.
+- The step "Keep the session signing key that Azure has" runs before the deploy of the Bicep file. It reads `Session__SigningKey` from the web app. When the key has fewer than 32 characters, it makes a new one with `openssl rand -hex 32`. It masks the key in the log and gives it to the deploy as `SESSION_SIGNING_KEY`. The key stays the same between deploys.
 - The session cookie `nf_session` is `HttpOnly` and `SameSite=Strict`, and is limited to `/api`. A script cannot read it.
 
 ### Resilience of web service calls
