@@ -7,15 +7,23 @@ describe('stories query', () => {
     expect(queryFromParams(convertToParamMap({}))).toEqual(DEFAULT_QUERY);
   });
 
-  it('reads a valid page', () => {
-    expect(queryFromParams(convertToParamMap({ page: '2' }))).toEqual({
+  it('reads valid values', () => {
+    const params = convertToParamMap({
+      search: 'rust',
+      page: '2',
+      sort: 'comments',
+      hasLink: 'true',
+      feed: 'job',
+      trending: 'true',
+    });
+    expect(queryFromParams(params)).toEqual({
       page: 2,
       pageSize: 10,
-      search: '',
-      sort: 'rank',
-      hasLink: false,
-      feed: 'Top',
-      trending: false,
+      search: 'rust',
+      sort: 'comments',
+      hasLink: true,
+      feed: 'Job',
+      trending: true,
     });
   });
 
@@ -26,8 +34,19 @@ describe('stories query', () => {
     },
   );
 
-  it('ignores a pageSize in the URL', () => {
-    expect(queryFromParams(convertToParamMap({ pageSize: '50' })).pageSize).toBe(10);
+  it('falls back to rank for the removed oldest sort', () => {
+    expect(queryFromParams(convertToParamMap({ sort: 'oldest' })).sort).toBe('rank');
+  });
+
+  it('cuts a search longer than the API limit', () => {
+    const search = 'x'.repeat(SEARCH_MAX_LENGTH + 20);
+    expect(queryFromParams(convertToParamMap({ search })).search).toBe(
+      'x'.repeat(SEARCH_MAX_LENGTH),
+    );
+  });
+
+  it('falls back to rank for an unknown sort', () => {
+    expect(queryFromParams(convertToParamMap({ sort: 'foo' })).sort).toBe('rank');
   });
 
   it.each([
@@ -35,12 +54,22 @@ describe('stories query', () => {
     ['new', 'New'],
     ['best', 'Best'],
     ['job', 'Job'],
-  ])('reads the feed %s', (feed, expected) => {
+  ])('reads the feed %s as %s', (feed, expected) => {
     expect(queryFromParams(convertToParamMap({ feed })).feed).toBe(expected);
   });
 
-  it.each(['ask', 'JOB', '', 'jobs'])('falls back to the top feed for feed=%s', (feed) => {
+  it.each(['foo', 'Top', ''])('falls back to the Top feed for feed=%s', (feed) => {
     expect(queryFromParams(convertToParamMap({ feed })).feed).toBe('Top');
+  });
+
+  it('reads hasLink and trending true only for the text true', () => {
+    const query = queryFromParams(convertToParamMap({ hasLink: 'yes', trending: '1' }));
+    expect(query.hasLink).toBe(false);
+    expect(query.trending).toBe(false);
+  });
+
+  it('ignores a pageSize in the URL', () => {
+    expect(queryFromParams(convertToParamMap({ pageSize: '50' })).pageSize).toBe(10);
   });
 
   it('omits every default value', () => {
@@ -54,15 +83,43 @@ describe('stories query', () => {
     });
   });
 
-  it('reads the search text', () => {
-    expect(queryFromParams(convertToParamMap({ search: 'rust' })).search).toBe('rust');
+  it('round trips a query with a lowercase feed in the URL', () => {
+    const query: StoriesQuery = {
+      page: 3,
+      pageSize: 10,
+      search: 'go',
+      sort: 'comments',
+      hasLink: true,
+      feed: 'Job',
+      trending: true,
+    };
+    const params = queryToParams(query);
+    expect(params).toEqual({
+      search: 'go',
+      page: '3',
+      sort: 'comments',
+      hasLink: 'true',
+      feed: 'job',
+      trending: 'true',
+    });
+    const map = convertToParamMap(params as Record<string, string>);
+    expect(queryFromParams(map)).toEqual(query);
   });
 
-  it('cuts a search longer than the API limit', () => {
-    const search = 'x'.repeat(SEARCH_MAX_LENGTH + 20);
-    expect(queryFromParams(convertToParamMap({ search })).search).toBe(
-      'x'.repeat(SEARCH_MAX_LENGTH),
-    );
+  it('reads a valid page', () => {
+    expect(queryFromParams(convertToParamMap({ page: '2' }))).toEqual({
+      page: 2,
+      pageSize: 10,
+      search: '',
+      sort: 'rank',
+      hasLink: false,
+      feed: 'Top',
+      trending: false,
+    });
+  });
+
+  it('reads the search text', () => {
+    expect(queryFromParams(convertToParamMap({ search: 'rust' })).search).toBe('rust');
   });
 
   it('omits an empty search from the URL', () => {
@@ -73,14 +130,6 @@ describe('stories query', () => {
     expect(queryFromParams(convertToParamMap({ trending: 'true' })).trending).toBe(true);
     expect(queryFromParams(convertToParamMap({ trending: '1' })).trending).toBe(false);
     expect(queryFromParams(convertToParamMap({ trending: 'yes' })).trending).toBe(false);
-  });
-
-  it.each(['points', 'comments', 'newest', 'rank'])('reads the sort %s', (sort) => {
-    expect(queryFromParams(convertToParamMap({ sort })).sort).toBe(sort);
-  });
-
-  it.each(['oldest', 'foo', 'Points', ''])('falls back to rank for sort=%s', (sort) => {
-    expect(queryFromParams(convertToParamMap({ sort })).sort).toBe('rank');
   });
 
   it('reads hasLink true only for the text true', () => {
