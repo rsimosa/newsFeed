@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="NewsFeed.Utilities.Cache.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Interface\NewsFeed.Utilities.Cache.Interface.csproj" />
+    <ProjectReference Include="..\..\Log\Interface\NewsFeed.Utilities.Log.Interface.csproj" />
+  </ItemGroup>
+
+</Project>
