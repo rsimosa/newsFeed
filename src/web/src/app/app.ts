@@ -8,11 +8,12 @@ import { StoriesStore } from './features/stories/data/stories.store';
 import { UpdatedTime } from './features/stories/data/updated-time';
 import { LanguageSwitch } from './shared/language-switch/language-switch';
 import { ThemeToggle } from './shared/theme-toggle/theme-toggle';
+import { ToastStack } from './shared/toast/toast-stack';
 
 /** The app shell: a skip link, the header, and the outlet of the page. */
 @Component({
   selector: 'app-root',
-  imports: [LanguageSwitch, NgIcon, RouterOutlet, ThemeToggle],
+  imports: [LanguageSwitch, NgIcon, RouterOutlet, ThemeToggle, ToastStack],
   providers: [provideIcons({ phosphorLinkSimple })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -35,6 +36,7 @@ import { ThemeToggle } from './shared/theme-toggle/theme-toggle';
     <main>
       <router-outlet />
     </main>
+    <app-toast-stack />
   `,
   styles: `
     .skip {
