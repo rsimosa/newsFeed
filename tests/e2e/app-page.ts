@@ -7,12 +7,17 @@ const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 /** The localStorage key of the theme. */
 export const THEME_KEY = 'newsfeed.theme';
 
+/** The glob of the stories endpoint of the API. */
+export const STORIES_API = '**/api/v1/stories{,?*}';
+
 /** The locators and actions of the app page. */
 export class AppPage {
+  readonly heading: Locator;
   readonly language: Locator;
   readonly theme: Locator;
 
   constructor(readonly page: Page) {
+    this.heading = page.getByRole('heading', { level: 1 });
     this.language = page.getByRole('combobox', { name: 'Language' });
     this.theme = page.getByRole('button', { name: 'Dark theme' });
   }
@@ -46,4 +51,20 @@ export class AppPage {
     }));
     expect(summary, 'axe violations').toEqual([]);
   }
+}
+
+/** Holds the answers of the stories endpoint until release runs. */
+export async function holdStories(
+  page: Page,
+  when: (url: URL) => boolean = () => true,
+): Promise<() => void> {
+  let release = () => {};
+  const gate = new Promise<void>((resolve) => (release = resolve));
+  await page.route(STORIES_API, async (route) => {
+    if (when(new URL(route.request().url()))) {
+      await gate;
+    }
+    await route.continue();
+  });
+  return release;
 }
