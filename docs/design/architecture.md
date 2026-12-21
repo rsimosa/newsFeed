@@ -139,12 +139,13 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 
 | Key           | Fresh for                  | Content                                    |
 | ------------- | -------------------------- | ------------------------------------------ |
-| `feed:Top`    | `Stories:FreshFor` (5 min) | The ranked stories of the top feed         |
+| `feed:{feed}` | `Stories:FreshFor` (5 min) | The ranked stories of one feed             |
 | `item:{id}`   | 15 min                     | One story, or no story for a skipped item  |
 
-- `StoriesAccessor.GetStoriesAsync` reads the snapshot of the top feed and returns the page of the query. The page holds the stories of that page, the totals, and `UpdatedAt`. `UpdatedAt` is the time of the load.
+- `StoriesAccessor.GetStoriesAsync` reads the snapshot of the feed of the query and returns the page of the query. The page holds the stories of that page, the totals, and `UpdatedAt`. `UpdatedAt` is the time of the load.
 - When the snapshot is not fresh, the accessor loads it again. Callers that arrive during the load share it.
 - When the load fails and an old snapshot is kept, the accessor returns it with `IsStale` true. When no snapshot is kept, it throws `NewsFeedException`.
+- Each feed has its own cache entry and its own load, so a failed feed does not fail another feed. The feeds are `Top`, `New`, `Best`, `Ask`, `Show`, and `Job`. They read `topstories.json`, `newstories.json`, `beststories.json`, `askstories.json`, `showstories.json`, and `jobstories.json`. A feed value that `FeedKind` does not define makes the accessor throw `ArgumentOutOfRangeException`. `FeedManager` rejects such a value before the call, with an error on the field `feed`.
 - `StoriesOptions` binds the section `Stories`. The keys are `DiscussionUrlPrefix`, `FreshFor`, `MaxStories`, `MaxConcurrency`, `MaxTitleLength`, `MaxUrlLength`, `MaxListBytes`, and `MaxItemBytes`. `DiscussionUrlPrefix` must be an absolute https address, and every other value must be above 0. The app does not start when a value is not valid.
 
 ### The load of the top feed
