@@ -29,13 +29,13 @@ const SEARCH_INPUT_ID = 'search-input';
           <span class="state-icon"
             ><ng-icon name="phosphorMagnifyingGlassMinus" aria-hidden="true"
           /></span>
-          @if (savedEmpty()) {
-            <p class="state-message">{{ savedMessage() }}</p>
-          } @else if (search() !== '') {
+          @if (search() !== '') {
             <p class="state-message">{{ searchMessage() }}</p>
             <button matButton="outlined" type="button" (click)="onClearSearch()">
               {{ clearSearch() }}
             </button>
+          } @else if (savedEmpty()) {
+            <p class="state-message">{{ savedMessage() }}</p>
           } @else if (hasLink()) {
             <p class="state-message">{{ noLinkMessage() }}</p>
             <button matButton="outlined" type="button" (click)="onShowAll()">
