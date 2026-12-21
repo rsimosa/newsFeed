@@ -15,7 +15,13 @@ One PR covers one task or one bug. A feature ticket has no PR of its own. Use sh
 5. **## How to verify**: numbered steps with exact commands. Each step has an expected result.
 6. **## How to deploy**: the command, or "No deploy step".
 7. **## Use cases**: a Mermaid sequence diagram when the PR changes a flow. Add a one-line "Layer check".
-8. Last line: `Ref #N`.
+8. Last lines: the issue links (see "Issue links").
+
+## Issue links
+- Write `Closes #N` for the task or the bug that the PR completes. The merge then closes that issue.
+- If the task has a feature ticket, add `Ref #N` for the feature ticket on the next line. A PR never closes a feature ticket.
+- Write `Ref #N` for each other issue that the PR relates to and does not complete.
+- Write a closing keyword only in the PR body, never in a commit message. The PR body is the one place that links a PR to its issue.
 
 ## Rules
 - The commits tell the story of the change: small, atomic, in dependency order.
