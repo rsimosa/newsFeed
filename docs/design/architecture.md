@@ -442,6 +442,16 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - It picks seconds, minutes, hours, or days, and drops the remainder.
 - The table calls it with the active language. It writes the ages again when the stories or the language change.
 
+### Page cache
+
+- `StoriesApiClient` keeps each loaded page in a map. The key is the query string of the request.
+- A page expires at the later of two times: `updatedAt` plus 5 minutes, and now plus 5 seconds. The 5 minutes match `Stories:FreshFor`. The 5 seconds stop a loop of calls for old data. The client cuts `updatedAt` to 3 fractional digits before it parses the time.
+- A request for a page that has not expired makes no API call. The browser handles the entity tag of a page that did expire.
+- The map holds at most 40 pages. When the client keeps a new page, it drops the expired pages and then the oldest pages above 40.
+- The client saves the map in `sessionStorage` under the key `newsfeed.pages`. A new client reads it and ignores a broken value. The cache does not survive a closed tab.
+- When a write fails, the client drops the older half of the pages and tries one time more. When the write fails again, only the memory cache stays.
+- `clear()` removes every page and saves. `StoriesStore.retry()` calls it before the reload.
+
 ## Crosscutting rules
 
 - `ILog<T>` has `Information`, `Warning`, and `Failure` (the Error level). The template stays a template, so the values are named fields in the log. An exception goes as an exception, not as text in the message. `AddUtilities()` registers `ILog<>` as a singleton.
