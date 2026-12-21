@@ -48,7 +48,9 @@
     "all": "All stories",
     "allShort": "All",
     "new": "New",
+    "options": "Story options",
     "best": "Best",
+    "trending": "Trending",
     "jobs": "Jobs"
   },
   "error": {

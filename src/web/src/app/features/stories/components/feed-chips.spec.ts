@@ -8,11 +8,13 @@ import { FeedChips } from './feed-chips';
 
 const ALL_STORIES_CHIP = 0;
 const JOBS_CHIP = 3;
+const TRENDING_CHIP = 4;
 
 function setup(query: Partial<StoriesQuery> = {}) {
   const store = {
     query: signal<StoriesQuery>({ ...DEFAULT_QUERY, ...query }),
     setFeed: vi.fn(),
+    setTrending: vi.fn(),
   };
   TestBed.configureTestingModule({
     imports: [translocoTesting],
@@ -33,18 +35,19 @@ describe('FeedChips', () => {
     const { fixture, isOn } = setup({ feed: 'Job' });
     await fixture.whenStable();
     expect(
-      Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.segmented-label')).map(
-        (node) => node.textContent,
-      ),
+      Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll('.feeds .segmented-label'),
+      ).map((node) => node.textContent),
     ).toEqual([en.chips.all, en.chips.new, en.chips.best, en.chips.jobs]);
     expect(isOn(JOBS_CHIP)).toBe(true);
     expect(isOn(ALL_STORIES_CHIP)).toBe(false);
   });
 
   it('does not change the query when it shows the chips', async () => {
-    const { fixture, store } = setup({ feed: 'Job' });
+    const { fixture, store } = setup({ feed: 'Job', trending: true });
     await fixture.whenStable();
     expect(store.setFeed).not.toHaveBeenCalled();
+    expect(store.setTrending).not.toHaveBeenCalled();
   });
 
   it('sets the feed of the chip that the reader picks', async () => {
@@ -52,6 +55,27 @@ describe('FeedChips', () => {
     await fixture.whenStable();
     chip(JOBS_CHIP).click();
     expect(store.setFeed).toHaveBeenCalledWith('Job');
+  });
+
+  it('shows Trending as a button that is pressed when the query has it on', async () => {
+    const { fixture, chip, isOn } = setup({ trending: true });
+    await fixture.whenStable();
+    expect(chip(TRENDING_CHIP).textContent).toContain(en.chips.trending);
+    expect(chip(TRENDING_CHIP).getAttribute('aria-pressed')).toBe('true');
+    expect(isOn(TRENDING_CHIP)).toBe(true);
+    expect(isOn(ALL_STORIES_CHIP)).toBe(true);
+  });
+
+  it('turns Trending on and off with a click', async () => {
+    const { fixture, store, chip } = setup();
+    await fixture.whenStable();
+    expect(chip(TRENDING_CHIP).getAttribute('aria-pressed')).toBe('false');
+    chip(TRENDING_CHIP).click();
+    expect(store.setTrending).toHaveBeenCalledWith(true);
+    store.query.update((query) => ({ ...query, trending: true }));
+    await fixture.whenStable();
+    chip(TRENDING_CHIP).click();
+    expect(store.setTrending).toHaveBeenLastCalledWith(false);
   });
 
   it('gives a short text only to the first chip', async () => {

@@ -48,7 +48,9 @@
     "all": "Todas las historias",
     "allShort": "Todas",
     "new": "Nuevas",
+    "options": "Opciones de historias",
     "best": "Mejores",
+    "trending": "En tendencia",
     "jobs": "Empleos"
   },
   "error": {

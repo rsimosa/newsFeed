@@ -3,6 +3,7 @@ import { translateSignal } from '@jsverse/transloco';
 import { provideIcons } from '@ng-icons/core';
 import {
   phosphorBriefcase,
+  phosphorFireSimple,
   phosphorSparkle,
   phosphorStar,
   phosphorTrophy,
@@ -11,9 +12,11 @@ import { Segmented, SegmentedOption, SegmentedPick } from '../../../shared/segme
 import { FEEDS, Feed } from '../data/stories.models';
 import { StoriesStore } from '../data/stories.store';
 
+const TRENDING_ID = 'trending';
+
 /**
- * The feed chips of the stories page: a segmented control with one chip for each feed.
- * The chips hold no state. The URL query is the source of the chip that is on.
+ * The controls of the stories page: a segmented control with one chip for each feed, and the
+ * Trending toggle beside it. They hold no state. The URL query is the source of what is on.
  */
 @Component({
   selector: 'app-feed-chips',
@@ -21,6 +24,7 @@ import { StoriesStore } from '../data/stories.store';
   providers: [
     provideIcons({
       phosphorBriefcase,
+      phosphorFireSimple,
       phosphorSparkle,
       phosphorStar,
       phosphorTrophy,
@@ -34,10 +38,20 @@ import { StoriesStore } from '../data/stories.store';
       [label]="groupLabel()"
       (pick)="onFeed($event)"
     />
+    <app-segmented
+      class="toggles"
+      [options]="toggleOptions()"
+      [label]="togglesLabel()"
+      [multiple]="true"
+      (pick)="onToggle($event)"
+    />
   `,
   styles: `
     :host {
-      display: block;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-3);
       min-width: 0;
     }
 
@@ -49,6 +63,10 @@ import { StoriesStore } from '../data/stories.store';
         --segmented-label-display: none;
         --segmented-short-display: inline;
       }
+
+      .toggles {
+        --segmented-label-display: none;
+      }
     }
   `,
 })
@@ -56,6 +74,8 @@ export class FeedChips {
   private readonly store = inject(StoriesStore);
 
   protected readonly groupLabel = translateSignal('chips.label');
+  protected readonly togglesLabel = translateSignal('chips.options');
+  private readonly trendingLabel = translateSignal('chips.trending');
   private readonly feedIcons: Record<Feed, string> = {
     Top: 'phosphorTrophy',
     New: 'phosphorSparkle',
@@ -85,10 +105,24 @@ export class FeedChips {
     }));
   });
 
+  protected readonly toggleOptions = computed<SegmentedOption[]>(() => [
+    {
+      id: TRENDING_ID,
+      label: this.trendingLabel(),
+      icon: 'phosphorFireSimple',
+      selected: this.store.query().trending,
+      showLabel: true,
+    },
+  ]);
+
   protected onFeed(pick: SegmentedPick): void {
     const feed = FEEDS.find((candidate) => candidate === pick.id);
     if (feed !== undefined) {
       this.store.setFeed(feed);
     }
+  }
+
+  protected onToggle(pick: SegmentedPick): void {
+    this.store.setTrending(pick.selected);
   }
 }
