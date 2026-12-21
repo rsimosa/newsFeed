@@ -169,7 +169,7 @@ type View = 'Feed' | 'Saved';
     }
 
     .chips {
-      flex: 1;
+      flex: 1 0 auto;
       min-width: 0;
     }
 
@@ -182,7 +182,7 @@ type View = 'Feed' | 'Saved';
 
     .search {
       flex: 0 1 288px;
-      min-width: 160px;
+      min-width: 140px;
     }
 
     .sort {
