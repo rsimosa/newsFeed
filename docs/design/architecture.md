@@ -209,6 +209,11 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - `RequestNotValidException` gives 400 with `ValidationProblemDetails`. `errors` maps each field to its messages. The handler writes no log entry, because the client caused the error.
 - `NewsFeedException` gives 503 with `Retry-After: 5`. The handler writes one warning, "A service is not available."
 - Every other exception gives 500 with the title "An error happened." The handler writes one failure entry. The body has no exception message and no stack trace.
+- The API limits each client with the built-in rate limiter. Each client address has one fixed window of one minute for each category, with no queue. The key stays in memory.
+- The category `api` is a path under `/api` with `RateLimit:PermitPerMinute`, 60 by default. The category `static` is every other path with `RateLimit:StaticPermitPerMinute`, 300 by default. `/health` has no limit. A path below `/health` has the limit.
+- A rejected call gets 429, `Retry-After` in seconds (at least 1), `Cache-Control: no-store`, a problem details body, and the security headers. The log entry is "Rate limit exceeded for {Category} requests." The log, the answer, and the options never hold a client address.
+- The app stops at start when a limit is zero or less. The message starts with "RateLimit options are not valid".
+- The forwarded headers read `X-Forwarded-For` and `X-Forwarded-Proto` with a limit of one hop. The client address after the forwarded headers is the partition key.
 
 ### Mutation tests
 
