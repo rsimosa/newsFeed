@@ -18,8 +18,9 @@ The owner asks for work. A ticket states the work: one task for each PR. A featu
 
 ## ADRs
 
-| ADR | Decision | Status |
-| --- | -------- | ------ |
+| ADR                                    | Decision        | Status   |
+| -------------------------------------- | --------------- | -------- |
+| [0001](../adr/0001-in-memory-cache.md) | In-memory cache | accepted |
 
 ## Backlog
 
