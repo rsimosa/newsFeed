@@ -88,6 +88,40 @@ public sealed class OpenApiTests : IDisposable
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
+    /// <summary>
+    /// Checks that the stories endpoint lists the 403 answer.
+    /// </summary>
+    [Fact]
+    public async Task StoriesEndpointListsForbiddenAnswer()
+    {
+        using var client = factory.CreateClient();
+
+        using var document = JsonDocument.Parse(await client.GetStringAsync("/openapi/v1.json"));
+
+        var responses = document.RootElement.GetProperty("paths").GetProperty("/api/v1/stories").GetProperty("get").GetProperty("responses");
+        Assert.True(responses.TryGetProperty("403", out var forbidden));
+        Assert.True(forbidden.GetProperty("content").TryGetProperty("application/problem+json", out _));
+    }
+
+    /// <summary>
+    /// Checks that the Sort and Feed parameters show their enum names.
+    /// </summary>
+    [Fact]
+    public async Task SortAndFeedShowEnumNames()
+    {
+        using var client = factory.CreateClient();
+
+        using var document = JsonDocument.Parse(await client.GetStringAsync("/openapi/v1.json"));
+
+        var parameters = document.RootElement.GetProperty("paths").GetProperty("/api/v1/stories").GetProperty("get").GetProperty("parameters");
+        foreach (var name in new[] { "sort", "feed" })
+        {
+            var parameter = parameters.EnumerateArray().Single(p => string.Equals(p.GetProperty("name").GetString(), name, StringComparison.OrdinalIgnoreCase));
+            var values = Resolve(document.RootElement, parameter.GetProperty("schema")).GetProperty("enum").EnumerateArray();
+            Assert.All(values, value => Assert.Equal(JsonValueKind.String, value.ValueKind));
+        }
+    }
+
     private static JsonElement Resolve(JsonElement root, JsonElement schema)
     {
         if (!schema.TryGetProperty("$ref", out var reference))
