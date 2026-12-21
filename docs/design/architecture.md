@@ -53,6 +53,14 @@ Each manager, accessor, and utility is one folder named for the component, for e
 | Manager  | `GetStoriesCriteria`, `GetCommentsCriteria`          | `GetStoriesResult`, `GetCommentsResult`          |
 | Accessor | `GetFeedStoriesCriteria`, `GetStoryCommentsCriteria` | `GetFeedStoriesResult`, `GetStoryCommentsResult` |
 
+### OpenAPI document
+
+The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `MapOpenApi` serves it at `GET /openapi/v1.json`. No hand-written copy exists, so the document follows the controller.
+
+- `StoriesController` joins the group `v1` with `ApiExplorerSettings(GroupName = "v1")`.
+- Each route declares its answers with `ProducesResponseType`: 200 with the response type, 400 as `ValidationProblemDetails`, and 500 and 503 as `ProblemDetails`. The errors use the content type `application/problem+json`.
+- An unknown path under `/openapi` answers 404. The fallback of the web app never answers it.
+
 ## Data and cache
 
 ### The cache
