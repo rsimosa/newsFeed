@@ -72,6 +72,16 @@ import { Toast } from '../../../shared/toast/toast';
       .expand ng-icon {
         transition: transform 200ms var(--ease-out);
       }
+
+      .bookmark.saved ng-icon {
+        animation: pop 220ms var(--ease-out);
+      }
+    }
+
+    @keyframes pop {
+      from {
+        transform: scale(0.7);
+      }
     }
 
     @media (pointer: coarse) {
