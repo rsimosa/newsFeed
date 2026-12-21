@@ -6,7 +6,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Managers\Feed\Interface\NewsFeed.Managers.Feed.Interface.csproj" />
+    <ProjectReference Include="..\Managers\Feed\Service\NewsFeed.Managers.Feed.Service.csproj" />
+    <ProjectReference Include="..\Accessors\Extensions\NewsFeed.Accessors.csproj" />
     <ProjectReference Include="..\Common\NewsFeed.Common.csproj" />
+    <ProjectReference Include="..\Utilities\Extensions\NewsFeed.Utilities.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,8 +1,12 @@
 using Microsoft.AspNetCore.HttpOverrides;
+using NewsFeed.Accessors;
 using NewsFeed.Api;
+using NewsFeed.Managers;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
+builder.Services.AddAccessors(builder.Configuration);
+builder.Services.AddScoped<IFeedManager, FeedManager>();
 builder.Services.AddApiSecurityHeaders(builder.Configuration);
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
