@@ -501,6 +501,16 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - When a write fails, the client drops the older half of the pages and tries one time more. When the write fails again, only the memory cache stays.
 - `clear()` removes every page and saves. `StoriesStore.retry()` calls it before the reload.
 
+### Toast
+
+- `Toast` (`shared/toast/toast.ts`) is a service that holds the open messages in a signal. `show(messageKey, kind)` translates the key and adds a message. The kinds are `info` and `success`. `dismiss(id)` closes one message.
+- The service holds at most 3 messages. A fourth message removes the oldest. A message closes by itself after 5 seconds.
+- `hold()` stops every timer. `release()` starts them again. The stack calls `hold()` while the reader points at it or the focus is in it.
+- `app-toast-stack` (`shared/toast/toast-stack.ts`) is in `app.ts`. It is a `role="region"` with `aria-live="polite"` and the label from the key `toast.region`.
+- Each toast shows its text and a Close button. The button has the name from the key `toast.close`. A success toast also has a check icon. The newest toast is in front.
+- A saved story shows a success toast with the key `toast.saved`. A removed story shows a plain toast with the key `toast.removed`. The status of a save is also in `aria-pressed` of the bookmark, so the toast is not the only place for it.
+- The toast colors come from the theme tokens, in the light and in the dark theme.
+
 ## Crosscutting rules
 
 - `ILog<T>` has `Information`, `Warning`, and `Failure` (the Error level). The template stays a template, so the values are named fields in the log. An exception goes as an exception, not as text in the message. `AddUtilities()` registers `ILog<>` as a singleton.
