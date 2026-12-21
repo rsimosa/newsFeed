@@ -40,6 +40,7 @@ export class AppPage {
   readonly language: Locator;
   readonly chips: Locator;
   readonly trending: Locator;
+  readonly sort: Locator;
   readonly retry: Locator;
   readonly skeletons: Locator;
   readonly theme: Locator;
@@ -59,6 +60,7 @@ export class AppPage {
     this.language = page.getByRole('combobox', { name: 'Language' });
     this.chips = page.getByRole('radiogroup', { name: 'Filter stories' });
     this.trending = page.getByRole('button', { name: 'Trending' });
+    this.sort = page.getByRole('combobox', { name: 'Sort by' });
     this.retry = page.getByRole('button', { name: 'Retry' });
     this.theme = page.getByRole('button', { name: 'Dark theme' });
     this.skeletons = page.locator('app-story-table-skeleton');
@@ -72,6 +74,13 @@ export class AppPage {
   /** Finds a feed chip by its visible name. */
   chip(name: string): Locator {
     return this.chips.getByRole('radio', { name, exact: true });
+  }
+
+  /** Picks an option of the sort select, by its visible name. */
+  async chooseSort(name: string): Promise<void> {
+    await this.sort.click();
+    await this.page.getByRole('option', { name, exact: true }).click();
+    await expect(this.page.locator('.select-panel')).toHaveCount(0);
   }
 
   /** Opens a path and waits until the app shell shows. */
