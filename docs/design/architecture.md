@@ -337,6 +337,13 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - `goToPage(page)` of `StoriesStore` navigates and adds a history entry, so the Back button returns to the previous page. The new URL cancels the request in flight and loads the data.
 - The store keeps the last page that loaded while the next page loads, and `refreshing` is true in this time. `app-stories` keeps the table in this time. After 150 ms (`SLOW_AFTER_MS`) it shows the skeleton.
 
+### Feed chips
+
+- `app-feed-chips` (`features/stories/components`) holds one `app-segmented` with four chips: "All stories" (the `Top` feed), "New", "Best", and "Jobs" (the `Job` feed). Each chip has an icon. The chip of the current feed is on.
+- The chips hold no state. The URL query is the source. A click calls `StoriesStore.setFeed(feed)`, which navigates to page 1 of the feed.
+- `FEEDS` in `stories.models.ts` lists the feeds in chip order, and `DEFAULT_FEED` is `Top`. `queryFromParams` reads `feed` in lowercase, and an unknown value gives the top feed. `queryToParams` writes `feed` in lowercase and leaves out the default feed. `StoriesApiClient` sends `feed` in each request.
+- Below 600 px, `feed-chips` sets the custom properties of `app-segmented`: the short texts show and the icons hide. The first chip shows "All". `app-stories` puts the chips in its toolbar.
+
 ### Pager
 
 - `app-pager` (`shared/pager`) has the inputs `page`, `pageCount`, `summary`, and `busy`, and the output `pageChange`. The parent writes `summary`, so the pager holds no text about stories. While `busy` is true, the navigation has `aria-busy` and the buttons stay enabled.
@@ -469,7 +476,7 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - The project `chromium` runs when `E2E_BASE_URL` is not set. It has `testDir` `./specs`, one worker, and no retry. Its `webServer` starts `dotnet run --project ../../src/backend/Api --no-launch-profile` on port 4311, or on `E2E_API_PORT`.
 - The server runs with `ASPNETCORE_ENVIRONMENT` set to `Production` and `ASPNETCORE_WEBROOT` set to `src/web/dist/web/browser`. It is ready when `GET /health` answers 200.
 - `tests/fake-hn` is a private Node project with no packages. `pnpm start` runs `server.mjs` on port 4310, or on `FAKE_HN_PORT`. The server uses only Node built-in modules.
-- The fake server answers `GET /v0/topstories.json` and `GET /v0/item/<id>.json`. An unknown item gives `null`. An unknown path gives 404. The top list is in descending order of score.
+- The fake server answers `GET /v0/topstories.json`, `GET /v0/newstories.json`, `GET /v0/beststories.json`, `GET /v0/jobstories.json`, and `GET /v0/item/<id>.json`. An unknown item gives `null`. An unknown path gives 404. The top list is in descending order of score. The new list is in descending order of time. The best list holds the 20 stories with the most comments. The job list holds 6 job posts.
 - `buildStories(seed, count)` builds the stories, 45 by default. The same seed gives the same stories. Every second story has the title word "Rust", every seventh story has no `url`, and every fifth story has `text`.
 - The control paths under `/__control/` are `reset`, `delay`, `fail`, `stories`, and `requests`. A bad control body gives 400.
 - The `webServer` of the project `chromium` starts the fake server before the API. The API gets `HackerNews__BaseUrl` set to the address of the fake server. The `fakeHn` fixture in `fixtures.ts` resets the fake server before each test.
