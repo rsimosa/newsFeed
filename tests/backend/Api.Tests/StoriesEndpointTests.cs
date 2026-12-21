@@ -58,6 +58,48 @@ public sealed class StoriesEndpointTests : IDisposable
     }
 
     /// <summary>
+    /// A poll has its type and its options with the votes, and a story has the type Story and a null poll.
+    /// </summary>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Fact]
+    public async Task PollItemHasOptionsAndStoryHasNoPoll()
+    {
+        factory.Seed(
+            TestApiFactory.CreateStory(1, "Plain", null, "ann", Start),
+            TestApiFactory.CreateStory(2, "Best language?", null, "bob", Start) with
+            {
+                Type = StoryType.Poll,
+                Poll = new Poll
+                {
+                    OptionIds = [21, 22],
+                    OptionCount = 3,
+                    Options =
+                    [
+                        new PollOption { Id = "21", Text = "Yes", Votes = 6 },
+                        new PollOption { Id = "22", Text = "No", Votes = 0 },
+                    ],
+                },
+            });
+
+        using var body = await GetJsonAsync("/api/v1/stories");
+
+        var items = body.RootElement.GetProperty("items");
+        Assert.Equal("Story", items[0].GetProperty("type").GetString());
+        Assert.Equal(JsonValueKind.Null, items[0].GetProperty("poll").ValueKind);
+        Assert.Equal("Poll", items[1].GetProperty("type").GetString());
+        var poll = items[1].GetProperty("poll");
+        Assert.Equal(3, poll.GetProperty("optionCount").GetInt32());
+        Assert.False(poll.TryGetProperty("optionIds", out _));
+        var options = poll.GetProperty("options");
+        Assert.Equal(2, options.GetArrayLength());
+        Assert.Equal("21", options[0].GetProperty("id").GetString());
+        Assert.Equal("Yes", options[0].GetProperty("text").GetString());
+        Assert.Equal(6, options[0].GetProperty("votes").GetInt32());
+        Assert.Equal("No", options[1].GetProperty("text").GetString());
+        Assert.Equal(0, options[1].GetProperty("votes").GetInt32());
+    }
+
+    /// <summary>
     /// The response has the update time of the snapshot.
     /// </summary>
     /// <returns>A task that ends when the test ends.</returns>

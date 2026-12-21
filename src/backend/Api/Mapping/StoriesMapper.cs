@@ -80,6 +80,27 @@ public static class StoriesMapper
             DiscussionUrl = story.DiscussionUrl,
             Text = story.Text,
             IsTrending = story.IsTrending,
+            Type = story.Type,
+            Poll = ToPollResponse(story.Poll),
+        };
+    }
+
+    private static PollResponse? ToPollResponse(Poll? poll)
+    {
+        if (poll is null)
+        {
+            return null;
+        }
+
+        return new PollResponse
+        {
+            Options = poll.Options.Select(option => new PollOptionResponse
+            {
+                Id = option.Id,
+                Text = option.Text,
+                Votes = option.Votes,
+            }).ToList(),
+            OptionCount = poll.OptionCount,
         };
     }
 }

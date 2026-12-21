@@ -35,6 +35,10 @@ Sections follow the arc42 template (https://docs.arc42.org/home/), reduced to wh
 
 Each route passes the request cancellation token in the criteria. The exception handlers turn an error from the manager into a problem details answer.
 
+### Response types
+
+`StoryResponse` has `Type` (a `StoryType`, sent as its name) and `Poll`. `Poll` is a `PollResponse` with `Options` and `OptionCount`, or null when the item is not a poll. Each `PollOptionResponse` has `Id`, `Text`, and `Votes`. `StoriesMapper` does not send `Poll.OptionIds`.
+
 ### Component layout
 
 Each manager, accessor, and utility is one folder named for the component, for example `Accessors/Stories`:

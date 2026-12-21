@@ -1,3 +1,5 @@
+using NewsFeed.Common;
+
 namespace NewsFeed.Api.Contracts;
 
 /// <summary>
@@ -59,4 +61,14 @@ public sealed record StoryResponse
     /// True when the story gains points faster than most stories of its feed.
     /// </summary>
     public required bool IsTrending { get; init; }
+
+    /// <summary>
+    /// The type of the story: a story, a job, or a poll.
+    /// </summary>
+    public required StoryType Type { get; init; }
+
+    /// <summary>
+    /// The options of the poll, or null when the item is not a poll.
+    /// </summary>
+    public PollResponse? Poll { get; init; }
 }

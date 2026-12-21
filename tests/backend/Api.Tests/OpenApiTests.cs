@@ -92,6 +92,28 @@ public sealed class OpenApiTests : IDisposable
         }
     }
 
+    /// <summary>
+    /// Checks that the story schema has the type and poll, the type shows enum names, and a poll option has its fields.
+    /// </summary>
+    [Fact]
+    public async Task StorySchemaHasTypeAndPoll()
+    {
+        using var client = factory.CreateClient();
+
+        using var document = JsonDocument.Parse(await client.GetStringAsync("/openapi/v1.json"));
+
+        var schemas = document.RootElement.GetProperty("components").GetProperty("schemas");
+        var items = schemas.GetProperty("StoriesResponse").GetProperty("properties").GetProperty("items").GetProperty("items");
+        var story = Resolve(document.RootElement, items).GetProperty("properties");
+        Assert.True(story.TryGetProperty("poll", out _));
+        var type = Resolve(document.RootElement, story.GetProperty("type")).GetProperty("enum").EnumerateArray();
+        Assert.All(type, value => Assert.Equal(JsonValueKind.String, value.ValueKind));
+        var option = schemas.GetProperty("PollOptionResponse").GetProperty("properties");
+        Assert.True(option.TryGetProperty("id", out _));
+        Assert.True(option.TryGetProperty("text", out _));
+        Assert.True(option.TryGetProperty("votes", out _));
+    }
+
     private static JsonElement Resolve(JsonElement root, JsonElement schema)
     {
         if (!schema.TryGetProperty("$ref", out var reference))
