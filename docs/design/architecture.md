@@ -61,6 +61,16 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - Each route declares its answers with `ProducesResponseType`: 200 with the response type, 400 as `ValidationProblemDetails`, and 500 and 503 as `ProblemDetails`. The errors use the content type `application/problem+json`.
 - An unknown path under `/openapi` answers 404. The fallback of the web app never answers it.
 
+### HTTP client
+
+`IHttpClient` in `Utilities` has `GetAsync<T>` and `PostAsync<T>`. Both return `T?`. `JsonHttpClient` implements it, with one keyed instance for each web service. `AddJsonHttpClient` registers the named `HttpClient` and the keyed `IHttpClient`. The caller gives the key and the base address.
+
+- `HttpGetRequest` has `Path` and `MaxBytes`. `HttpPostRequest` has `Path`, `Body`, and `MaxBytes`. Both derive from `RequestBase`.
+- The client reads the headers first, then the body up to `MaxBytes`, and parses the JSON. The JSON value `null` gives null.
+- A status code that is not a success gives a warning with the status code and an `HttpRequestException`. The log never holds a body or a client address.
+- A body that is too large, is not valid JSON, or cannot be read gives a `NewsFeedException`. A canceled call throws the cancel exception.
+- The primary handler follows no redirect and closes pooled connections after 2 minutes.
+
 ## Data and cache
 
 ### The cache
