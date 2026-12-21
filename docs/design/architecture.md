@@ -205,6 +205,11 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - `watchCsp(page)` collects the console messages that name `Content-Security-Policy` and the `securitypolicyviolation` events, and returns the list.
 - The checks tagged `@smoke` check that `GET /health` answers 200, that `/` loads and shows `app-root`, and that `/` loads with an empty list from `watchCsp`. The checks assume no story data and no fixed host.
 - The run needs the API with the built web app.
+- The project `chromium` runs when `E2E_BASE_URL` is not set. It has `testDir` `./specs`, one worker, and no retry. Its `webServer` starts `dotnet run --project ../../src/backend/Api --no-launch-profile` on port 4311, or on `E2E_API_PORT`.
+- The server runs with `ASPNETCORE_ENVIRONMENT` set to `Production` and `ASPNETCORE_WEBROOT` set to `src/web/dist/web/browser`. It is ready when `GET /health` answers 200.
+- `pnpm test` in `tests/e2e` first runs `scripts/build-web-if-stale.mjs`. The script builds `src/web` when the build is missing or older than a source file.
+- `AppPage` opens the page and runs an axe scan with the WCAG 2.0 to 2.2 rules at levels A and AA. The test from `fixtures.ts` fails on a content policy violation, through `watchCsp`.
+- The CI job `e2e` builds the web app, installs Chromium, and runs `pnpm test` in `tests/e2e`.
 - Every failure answers in the problem details format with the content type `application/problem+json`. `AddApi` calls `AddProblemDetails` and registers three exception handlers in this order: `RequestNotValidExceptionHandler`, `NewsFeedExceptionHandler`, and `UnhandledExceptionHandler`. `UseApi` calls `UseExceptionHandler`.
 - `RequestNotValidException` gives 400 with `ValidationProblemDetails`. `errors` maps each field to its messages. The handler writes no log entry, because the client caused the error.
 - `NewsFeedException` gives 503 with `Retry-After: 5`. The handler writes one warning, "A service is not available."
