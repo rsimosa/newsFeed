@@ -1,18 +1,49 @@
 import { computed, Injectable, signal } from '@angular/core';
 import { readStored, writeStored } from '../../../core/stored-value';
-import { StoryItem } from './stories.models';
+import { PollResults, StoryItem, StoryType } from './stories.models';
 
 /** The localStorage key that holds the saved stories. */
 export const SAVED_KEY = 'newsfeed.saved';
 
 const STRING_FIELDS = ['id', 'title', 'author', 'time', 'discussionUrl'];
 const NUMBER_FIELDS = ['rank', 'points', 'commentCount'];
+const STORY_TYPES: unknown[] = ['Story', 'Job', 'Poll'] satisfies StoryType[];
+
+/** A saved entry as an older version wrote it: it can lack `type` and `poll`. */
+type StoredStory = Omit<StoryItem, 'type' | 'poll'> & {
+  type?: StoryType;
+  poll?: PollResults | null;
+};
 
 function isStringOrNull(value: unknown): boolean {
   return value === null || typeof value === 'string';
 }
 
-function isSavedShape(value: unknown): value is StoryItem {
+function isPollOption(value: unknown): boolean {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+  const record = value as Record<string, unknown>;
+  return (
+    typeof record['id'] === 'string' &&
+    typeof record['text'] === 'string' &&
+    typeof record['votes'] === 'number'
+  );
+}
+
+function isPollResults(value: unknown): boolean {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+  const record = value as Record<string, unknown>;
+  return (
+    typeof record['optionCount'] === 'number' &&
+    Array.isArray(record['options']) &&
+    record['options'].every(isPollOption)
+  );
+}
+
+function isSavedShape(value: unknown): value is StoredStory {
   if (typeof value !== 'object' || value === null) {
     return false;
   }
@@ -22,7 +53,9 @@ function isSavedShape(value: unknown): value is StoryItem {
     NUMBER_FIELDS.every((field) => typeof record[field] === 'number') &&
     isStringOrNull(record['url']) &&
     isStringOrNull(record['text']) &&
-    typeof record['isTrending'] === 'boolean'
+    typeof record['isTrending'] === 'boolean' &&
+    (record['type'] === undefined || STORY_TYPES.includes(record['type'])) &&
+    (record['poll'] === undefined || record['poll'] === null || isPollResults(record['poll']))
   );
 }
 
@@ -34,7 +67,11 @@ function readSaved(): StoryItem[] {
   try {
     const parsed: unknown = JSON.parse(raw);
     if (Array.isArray(parsed)) {
-      return parsed.filter(isSavedShape);
+      return parsed.filter(isSavedShape).map((story) => ({
+        ...story,
+        type: story.type ?? 'Story',
+        poll: story.poll ?? null,
+      }));
     }
   } catch {
     return [];

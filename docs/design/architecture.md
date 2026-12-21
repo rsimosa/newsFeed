@@ -339,7 +339,8 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 
 ### Models
 
-- `features/stories/data/stories.models.ts` holds the types of the API responses: `StoryItem`, `Comment`, `CommentsResponse`, and `StoriesResponse`.
+- `features/stories/data/stories.models.ts` holds the types of the API responses: `StoryItem`, `StoryType`, `PollOption`, `PollResults`, `Comment`, `CommentsResponse`, and `StoriesResponse`.
+- `StoryItem` has `type` (`StoryType`: `Story`, `Job`, or `Poll`) and `poll` (`PollResults` with `options` and `optionCount`, or `null` for a story that is not a poll).
 - Each field has the name of the field in the JSON. A nullable C# field is `T | null`. The ids and the times are strings.
 - The file holds data only. It has no logic. `StoriesQuery` holds the `page` and the `pageSize`, and `DEFAULT_QUERY` holds the first page of `PAGE_SIZE` stories.
 
@@ -421,6 +422,7 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 - `SavedStore` (`features/stories/data`) is provided in root. It keeps the saved stories in localStorage under the key `SAVED_KEY` (`newsfeed.saved`). It uses `readStored` and `writeStored`, so a blocked storage keeps the list for the visit only.
 - It exposes the read-only signals `stories` (the newest save first) and `count`, and the methods `toggle(story)`, `isSaved(id)`, and `remove(id)`. `toggle` returns true when the story is saved now. Each change writes the whole list as JSON.
 - The stored value is untrusted input. A value that is not valid JSON or not an array gives an empty list. The store keeps an entry only when each field of `StoryItem` has the right type, and drops the other entries.
+- An old entry has no `type` and no `poll`. The store keeps it and reads a missing `type` as `Story` and a missing `poll` as `null`. The store drops an entry with a `type` that is not `Story`, `Job`, or `Poll`. It also drops an entry with a `poll` that is not `null` and not a valid `PollResults` (an `optionCount` number and `options` with `id` and `text` strings and a `votes` number).
 - `arrangeSaved` (`saved-list.ts`) filters the saved stories by search text (title or address), Trending (the value at the time of saving), and hasLink. It sorts by rank (the order of saving), points, comments, or newest, and numbers the ranks from 1.
 - `savedPageCount` is at least 1. `savedPage` cuts one page of `PAGE_SIZE` stories.
 - `SavedView` (`saved-view.ts`) is provided in root. It reads the query of `StoriesStore` (search, sort, Trending, hasLink) and gives the `page` and the `listing` (one page of the saved stories). It makes no API call. `goToPage` sets the page. A new query goes back to page 1.

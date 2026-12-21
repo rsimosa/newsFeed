@@ -17,6 +17,8 @@ function story(id: string): StoryItem {
     discussionUrl: 'd',
     text: null,
     isTrending: false,
+    type: 'Story',
+    poll: null,
   };
 }
 
@@ -113,6 +115,42 @@ describe('SavedStore', () => {
   it.each(['url', 'text'])('drops a stored item whose %s is a number', (field) => {
     const raw = JSON.stringify([{ ...story('8'), [field]: 5 }, story('7')]);
     expect(create({ [SAVED_KEY]: raw }).count()).toBe(1);
+  });
+
+  it('keeps an old entry without type and poll and gives it the defaults', () => {
+    const old: Partial<StoryItem> = story('7');
+    delete old.type;
+    delete old.poll;
+    const stored = create({ [SAVED_KEY]: JSON.stringify([old]) }).stories();
+    expect(stored).toEqual([story('7')]);
+  });
+
+  it('keeps an entry with a valid poll', () => {
+    const poll = { optionCount: 2, options: [{ id: '1', text: 'Yes', votes: 6 }] };
+    const full: StoryItem = { ...story('7'), type: 'Poll', poll };
+    expect(create({ [SAVED_KEY]: JSON.stringify([full]) }).stories()).toEqual([full]);
+  });
+
+  it.each([
+    ['a type that is not a story type', { type: 'Other' }],
+    ['a type that is null', { type: null }],
+    ['a poll that is a number', { poll: 5 }],
+    ['a poll without options', { poll: { optionCount: 1 } }],
+    ['a poll without optionCount', { poll: { options: [] } }],
+    [
+      'an option with a string for votes',
+      {
+        poll: { optionCount: 1, options: [{ id: '1', text: 'Yes', votes: '6' }] },
+      },
+    ],
+    ['an option that is not an object', { poll: { optionCount: 1, options: [null] } }],
+  ])('drops an entry with %s', (_name, change) => {
+    const raw = JSON.stringify([{ ...story('8'), ...change }, story('7')]);
+    expect(
+      create({ [SAVED_KEY]: raw })
+        .stories()
+        .map((item) => item.id),
+    ).toEqual(['7']);
   });
 
   it.each(['{not json', '{"id":"1"}', '"text"'])('starts empty for %s', (raw) => {

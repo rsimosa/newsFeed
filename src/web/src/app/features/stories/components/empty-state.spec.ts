@@ -73,6 +73,8 @@ describe('EmptyState', () => {
           discussionUrl: 'd',
           text: null,
           isTrending: false,
+          type: 'Story',
+          poll: null,
         },
       ],
     });
@@ -98,6 +100,8 @@ describe('EmptyState', () => {
         discussionUrl: 'd',
         text: null,
         isTrending: false,
+        type: 'Story',
+        poll: null,
       });
     }
     fixture.componentRef.setInput('savedEmpty', true);

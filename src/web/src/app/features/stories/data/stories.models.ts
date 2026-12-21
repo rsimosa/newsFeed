@@ -7,6 +7,27 @@ export const FEEDS: Feed[] = ['Top', 'New', 'Best', 'Ask', 'Show', 'Job'];
 /** The feed that the page starts with. */
 export const DEFAULT_FEED: Feed = 'Top';
 
+/** The Hacker News type of a story. */
+export type StoryType = 'Story' | 'Job' | 'Poll';
+
+/** One option of a poll, with its votes. */
+export interface PollOption {
+  /** The Hacker News id of the option, as a string. */
+  id: string;
+  /** The text of the option. */
+  text: string;
+  /** The votes of the option. */
+  votes: number;
+}
+
+/** The options of a poll. */
+export interface PollResults {
+  /** The options of the poll, in display order. */
+  options: PollOption[];
+  /** The number of options that the poll has, also when the API sends fewer. */
+  optionCount: number;
+}
+
 /** One story in an API response. */
 export interface StoryItem {
   /** The Hacker News id of the story, as a string. */
@@ -31,6 +52,10 @@ export interface StoryItem {
   text: string | null;
   /** True when the story gains points fast. */
   isTrending: boolean;
+  /** The Hacker News type of the story. */
+  type: StoryType;
+  /** The options of the poll, or null when the story is not a poll. */
+  poll: PollResults | null;
 }
 
 /** One comment of a story, as plain text. */

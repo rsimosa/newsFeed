@@ -27,6 +27,8 @@ function page(title: string, pageNumber = 1): StoriesResponse {
         discussionUrl: 'd',
         text: null,
         isTrending: false,
+        type: 'Story',
+        poll: null,
       },
     ],
     total: 1,

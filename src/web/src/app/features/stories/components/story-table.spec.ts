@@ -17,6 +17,8 @@ const withUrl: StoryItem = {
   discussionUrl: 'https://news.ycombinator.com/item?id=1',
   text: null,
   isTrending: false,
+  type: 'Story',
+  poll: null,
 };
 const withoutUrl: StoryItem = { ...withUrl, id: '2', rank: 2, url: null, author: 'sam' };
 

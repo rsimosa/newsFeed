@@ -14,6 +14,8 @@ function story(id: string, overrides: Partial<StoryItem> = {}): StoryItem {
     discussionUrl: `https://news.ycombinator.com/item?id=${id}`,
     text: null,
     isTrending: false,
+    type: 'Story',
+    poll: null,
     ...overrides,
   };
 }

@@ -38,6 +38,8 @@ function response(updatedAt: string, title = 'first'): StoriesResponse {
         discussionUrl: 'd',
         text: null,
         isTrending: false,
+        type: 'Story',
+        poll: null,
       },
     ],
     total: 1,
