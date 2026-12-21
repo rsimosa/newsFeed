@@ -4,6 +4,8 @@
   "scripts": {
     "start": "ng serve",
     "lint": "ng lint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "ng test --watch=false",
     "build": "ng build"
   },
@@ -29,6 +31,7 @@
     "eslint": "^10.14.0",
     "eslint-plugin-jsdoc": "^65.8.3",
     "jsdom": "^31.0.0",
+    "prettier": "^3.8.1",
     "typescript": "~6.0.2",
     "typescript-eslint": "8.72.2",
     "vitest": "^5.0.0"
