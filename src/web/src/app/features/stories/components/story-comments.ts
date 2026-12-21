@@ -1,0 +1,249 @@
+import { MatButton } from '@angular/material/button';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { rxResource, toSignal } from '@angular/core/rxjs-interop';
+import { translateSignal, TranslocoService } from '@jsverse/transloco';
+import { formatRelativeTime } from '../../../shared/format-relative-time';
+import { linkify } from '../../../shared/linkify';
+import { StoriesApiClient } from '../data/stories-api-client';
+
+/**
+ * The first comments of one story: three skeleton lines while they load, the comments, a short
+ * text when there are none, or an error text with a Retry button. It always links to the full
+ * discussion.
+ */
+@Component({
+  selector: 'app-story-comments',
+  imports: [MatButton],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div class="comments" [attr.aria-busy]="state() === 'loading' || null">
+      @switch (state()) {
+        @case ('loading') {
+          <div class="skeleton" role="status" animate.leave="skeleton-out">
+            <span class="visually-hidden">{{ loadingLabel() }}</span>
+            <span class="bar" aria-hidden="true"></span>
+            <span class="bar" aria-hidden="true"></span>
+            <span class="bar" aria-hidden="true"></span>
+          </div>
+        }
+        @case ('error') {
+          <div class="message" role="status">
+            <p>{{ errorLabel() }}</p>
+            <button matButton="outlined" type="button" (click)="retry()">{{ retryLabel() }}</button>
+          </div>
+        }
+        @case ('empty') {
+          <p class="message" role="status">{{ emptyLabel() }}</p>
+        }
+        @case ('loaded') {
+          <ul class="list">
+            @for (comment of comments(); track comment.id) {
+              <li class="item">
+                <span class="byline">{{ comment.byline }}</span>
+                <p class="text">
+                  @for (part of comment.parts; track $index) {
+                    @if (part.href !== null) {
+                      <a
+                        class="link"
+                        [href]="part.href"
+                        target="_blank"
+                        rel="noopener noreferrer nofollow ugc"
+                        >{{ part.text }}</a
+                      >
+                    } @else {
+                      {{ part.text }}
+                    }
+                  }
+                </p>
+              </li>
+            }
+          </ul>
+        }
+      }
+      <a
+        matButton="outlined"
+        class="all"
+        [href]="discussionUrl()"
+        target="_blank"
+        rel="noopener noreferrer"
+        >{{ readAll() }}</a
+      >
+    </div>
+  `,
+  styles: `
+    :host {
+      display: block;
+    }
+
+    .comments {
+      position: relative;
+      display: grid;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-3) var(--space-4);
+      border-inline-start: 2px solid var(--color-outline-variant);
+      background: color-mix(in srgb, var(--color-primary) 3%, transparent);
+    }
+
+    .list,
+    .message {
+      animation: content-in 180ms var(--ease-out);
+    }
+
+    .list {
+      display: grid;
+      gap: var(--space-3);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .byline {
+      color: var(--color-on-surface-variant);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .text {
+      margin: var(--space-1) 0 0;
+      color: var(--color-on-surface);
+      font-size: 14px;
+      line-height: 20px;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+
+    .message {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-3);
+      margin: 0;
+      color: var(--color-on-surface-variant);
+      font-size: 14px;
+    }
+
+    .message p {
+      margin: 0;
+    }
+
+    .skeleton {
+      display: grid;
+      gap: var(--space-2);
+    }
+
+    .bar {
+      display: block;
+      height: 12px;
+      border-radius: var(--radius);
+      background: var(--color-surface-container);
+    }
+
+    .bar:nth-child(3) {
+      width: 70%;
+    }
+
+    @keyframes content-in {
+      from {
+        opacity: 0;
+      }
+    }
+
+    .skeleton-out {
+      position: absolute;
+      inset-inline: 0;
+      animation: content-out 150ms ease forwards;
+    }
+
+    @keyframes content-out {
+      to {
+        opacity: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .bar {
+        animation: pulse 1.2s ease-in-out infinite;
+      }
+    }
+
+    @keyframes pulse {
+      50% {
+        opacity: 0.5;
+      }
+    }
+
+    .all {
+      justify-self: end;
+    }
+
+    @media (max-width: 599px) {
+      .all {
+        justify-self: stretch;
+        width: 100%;
+      }
+    }
+
+    .link {
+      color: var(--color-primary);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .link:focus-visible {
+      outline: 2px solid var(--color-focus);
+      outline-offset: 2px;
+    }
+  `,
+})
+export class StoryComments {
+  private readonly api = inject(StoriesApiClient);
+  private readonly transloco = inject(TranslocoService);
+  private readonly lang = toSignal(this.transloco.langChanges$, {
+    initialValue: this.transloco.getActiveLang(),
+  });
+  private readonly resource = rxResource({
+    params: () => this.storyId(),
+    stream: ({ params }) => this.api.comments(params),
+  });
+
+  /** The id of the story, for example "123". */
+  readonly storyId = input.required<string>();
+
+  /** The link to the full discussion. */
+  readonly discussionUrl = input.required<string>();
+
+  protected readonly loadingLabel = translateSignal('comments.loading');
+  protected readonly errorLabel = translateSignal('comments.error');
+  protected readonly retryLabel = translateSignal('comments.retry');
+  protected readonly emptyLabel = translateSignal('comments.empty');
+  protected readonly readAll = translateSignal('comments.readAll');
+
+  protected readonly state = computed<'loading' | 'error' | 'empty' | 'loaded'>(() => {
+    if (this.resource.isLoading()) {
+      return 'loading';
+    }
+    if (this.resource.error() !== undefined || !this.resource.hasValue()) {
+      return 'error';
+    }
+    if (this.resource.value().items.length === 0) {
+      return 'empty';
+    }
+    return 'loaded';
+  });
+
+  protected readonly comments = computed(() => {
+    if (!this.resource.hasValue()) {
+      return [];
+    }
+    const now = new Date();
+    return this.resource.value().items.map((comment) => ({
+      id: comment.id,
+      parts: linkify(comment.text),
+      byline: `@${comment.author}, ${formatRelativeTime(comment.time, this.lang(), now)}`,
+    }));
+  });
+
+  protected retry(): void {
+    this.resource.reload();
+  }
+}

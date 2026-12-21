@@ -16,6 +16,13 @@
     "commentCount": "{{count}} comentarios",
     "commentCountOne": "1 comentario"
   },
+  "comments": {
+    "loading": "Cargando comentarios",
+    "error": "No se pudieron cargar los comentarios.",
+    "retry": "Reintentar",
+    "empty": "Aún no hay comentarios que mostrar.",
+    "readAll": "Leer la discusión completa"
+  },
   "paging": {
     "label": "Páginas",
     "first": "Primera",
