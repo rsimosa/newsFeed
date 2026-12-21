@@ -290,6 +290,8 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - `HumanCheck` reads the answer. When `required` is true and `active` is false, it loads the script from `scriptUrl` once and runs the Turnstile widget with `siteKey`. The widget uses the appearance `interaction-only` in a `div.human-check` in the page body. The app removes the `div` when the widget ends.
 - The app posts `{ challengeToken }` to `POST /api/v1/session`. A good answer is kept. A failure of the script, the widget, or the post is not kept, so the next call asks again.
 - The policy in `SecurityHeaders:ContentSecurityPolicy` names the host of `HumanVerification:ScriptUrl` in `script-src`. It has no `'unsafe-eval'`.
+- When a call to `/api/v1/` gets `403`, `humanCheckInterceptor` calls `HumanCheck.renew()` and sends the same call again one time. A second `403` goes to the caller. A call to `/api/v1/session` never starts a renewal. Another error passes through with no new session.
+- `renew()` runs the widget again, also when the old session looked active, and posts the new token. Calls that run together share one check. A failed renewal is not kept, so the next call asks again.
 ### Language
 
 - `LanguageService` (`core/i18n`) holds the active language. The first language is the saved one, then the browser language when the app has a file for it, then English.
