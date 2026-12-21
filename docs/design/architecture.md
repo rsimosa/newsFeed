@@ -147,6 +147,17 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 
 `Mapper.MapStory` skips an item that is null, deleted, dead, without a title, or of a type other than `story` or `job`. It cuts the title to `Stories:MaxTitleLength` (300) characters. It keeps only an http or https address of at most `Stories:MaxUrlLength` (2048) characters. It turns the HTML text into plain text.
 
+### The updates list
+
+| Key       | Fresh for | Content                                |
+| --------- | --------- | -------------------------------------- |
+| `updates` | 10 s      | The item ids that `updates.json` named |
+
+- After the load of the list of ids and before the load of the items, the accessor reads `updates` through the cache. The cache runs the fetch once in 10 seconds for all callers and all feeds.
+- The fetch calls `GetUpdatesAsync` with `Stories:MaxListBytes`. It removes `item:{id}` for each id in `items`. The next load fetches only those items again.
+- When `updates.json` fails or holds invalid JSON, the fetch logs the warning `The list of updated items could not be read. Cached items are kept.` and returns an empty list. The feed still loads. A cancel by the caller is not caught.
+- The `profiles` field is not read.
+
 ### Registration
 
 - `AddAccessors(services, configuration)` in `NewsFeed.Accessors` is the only place that registers an accessor. It calls `AddUtilities` and registers `IStoriesAccessor` as a singleton `StoriesAccessor`.
