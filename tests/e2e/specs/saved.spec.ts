@@ -99,7 +99,7 @@ test('The reader removes a saved story @e2e', async ({ page }) => {
   expect(await savedIds(page)).toEqual([]);
 });
 
-test('The Saved view sorts the saved stories @e2e', async ({ page, fakeHn }) => {
+test('The Saved view searches and sorts @e2e', async ({ page, fakeHn }) => {
   const stories = await fakeHn.stories();
   const lowest = stories.slice(0, 5).reduce((a, b) => (a.score <= b.score ? a : b));
   const highest = stories.slice(0, 5).reduce((a, b) => (a.score >= b.score ? a : b));
@@ -115,4 +115,8 @@ test('The Saved view sorts the saved stories @e2e', async ({ page, fakeHn }) => 
 
   await expect(app.rows.first()).toContainText(highest.title);
   await expect(app.rows.last()).toContainText(lowest.title);
+  await app.search.fill(stories[2].title);
+  await expect(app.rows.first()).toContainText(stories[2].title);
+  await app.search.fill('xyz');
+  await expect(page.getByText('No stories match "xyz"')).toBeVisible();
 });
