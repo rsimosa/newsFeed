@@ -447,6 +447,13 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - The workflow reads `TURNSTILE_SITE_KEY` from the variables and `TURNSTILE_SECRET_KEY` from the secrets of the environment `production`.
 - The step "Keep the session signing key that Azure has" runs before the deploy of the Bicep file. It reads `Session__SigningKey` from the web app. When the key has fewer than 32 characters, it makes a new one with `openssl rand -hex 32`. It masks the key in the log and gives it to the deploy as `SESSION_SIGNING_KEY`. The key stays the same between deploys.
 - The session cookie `nf_session` is `HttpOnly` and `SameSite=Strict`, and is limited to `/api`. A script cannot read it.
+- `tests/snapshots` is a private pnpm project with Node and TypeScript. It makes pictures of the pages for a reviewer. `pnpm snapshots` takes one of the options `--check`, `--stale`, `--diff`, or `--all`.
+- `pages.ts` lists the pages `list`, `loading`, and `error`. The page `list` has the route `/` and is ready when the tenth row shows. A capture is one page at the widths 360 px and 1100 px in the themes light and dark.
+- `capture.ts` starts the fake Hacker News server on port 4320 and the API on port 4321, or on `FAKE_HN_PORT` and `E2E_API_PORT`. The ports differ from the ports of `tests/e2e`. It opens Chromium with English, UTC, a fixed clock, and reduced motion, and writes PNG files to `docs/screens`. The web build must exist.
+- `sources.ts` lists the source files of each page, and the app files that draw no page, with a reason. `sources.test.ts` fails when an app file is in no list. Update the lists when a file moves.
+- `hash.ts` hashes the source files of a page. A line ending does not change the hash. `docs/screens/manifest.json` holds the hash of each picture. A page is stale when its hash changed or its picture is missing.
+- `--check` exits with 1 when a page is stale. `--stale` captures the stale pages and `--all` captures every page. `--diff` captures every page into `tests/snapshots/tmp/diff`, compares each picture with pixelmatch, and prints a Markdown table.
+- The CI job `snapshots` builds the web app and runs `pnpm test` in `tests/snapshots`. It does not compare pixels.
 
 ### Resilience of web service calls
 
