@@ -12,11 +12,13 @@
         "src/web/src/app/core/theme.service.ts",
         "src/web/src/app/features/authors/author-page.ts",
         "src/web/src/app/features/stories/components/feed-chips.ts",
+        "src/web/src/app/features/stories/components/poll-results.ts",
         "src/web/src/app/features/stories/components/sort-select.ts",
         "src/web/src/app/features/stories/components/story-actions.ts",
         "src/web/src/app/features/stories/components/story-table-skeleton.ts",
         "src/web/src/app/features/stories/components/story-table.ts",
         "src/web/src/app/features/stories/components/story-title.ts",
+        "src/web/src/app/features/stories/data/poll-shares.ts",
         "src/web/src/app/features/stories/data/saved-list.ts",
         "src/web/src/app/features/stories/data/saved-view.ts",
         "src/web/src/app/features/stories/data/saved.store.ts",
@@ -35,8 +37,8 @@
         "src/web/src/styles.scss",
         "src/web/src/theme-tokens.scss"
       ],
-      "hash": "3ef4ddefa87706db181af5eaa4cab77be8a55120b65acd94ed70c168747e654b",
-      "commit": "uncommitted"
+      "hash": "637f2a19cfc44baaed77051724512077ee5d10f8ce4996c5aa0f8131f4be8be7",
+      "commit": "445dc602a983d0b3461a495e5e4292679f798df5"
     },
     {
       "id": "author-1100-light",
@@ -50,11 +52,13 @@
         "src/web/src/app/core/theme.service.ts",
         "src/web/src/app/features/authors/author-page.ts",
         "src/web/src/app/features/stories/components/feed-chips.ts",
+        "src/web/src/app/features/stories/components/poll-results.ts",
         "src/web/src/app/features/stories/components/sort-select.ts",
         "src/web/src/app/features/stories/components/story-actions.ts",
         "src/web/src/app/features/stories/components/story-table-skeleton.ts",
         "src/web/src/app/features/stories/components/story-table.ts",
         "src/web/src/app/features/stories/components/story-title.ts",
+        "src/web/src/app/features/stories/data/poll-shares.ts",
         "src/web/src/app/features/stories/data/saved-list.ts",
         "src/web/src/app/features/stories/data/saved-view.ts",
         "src/web/src/app/features/stories/data/saved.store.ts",
@@ -73,8 +77,8 @@
         "src/web/src/styles.scss",
         "src/web/src/theme-tokens.scss"
       ],
-      "hash": "3ef4ddefa87706db181af5eaa4cab77be8a55120b65acd94ed70c168747e654b",
-      "commit": "uncommitted"
+      "hash": "637f2a19cfc44baaed77051724512077ee5d10f8ce4996c5aa0f8131f4be8be7",
+      "commit": "445dc602a983d0b3461a495e5e4292679f798df5"
     },
     {
       "id": "author-360-dark",
@@ -88,11 +92,13 @@
         "src/web/src/app/core/theme.service.ts",
         "src/web/src/app/features/authors/author-page.ts",
         "src/web/src/app/features/stories/components/feed-chips.ts",
+        "src/web/src/app/features/stories/components/poll-results.ts",
         "src/web/src/app/features/stories/components/sort-select.ts",
         "src/web/src/app/features/stories/components/story-actions.ts",
         "src/web/src/app/features/stories/components/story-table-skeleton.ts",
         "src/web/src/app/features/stories/components/story-table.ts",
         "src/web/src/app/features/stories/components/story-title.ts",
+        "src/web/src/app/features/stories/data/poll-shares.ts",
         "src/web/src/app/features/stories/data/saved-list.ts",
         "src/web/src/app/features/stories/data/saved-view.ts",
         "src/web/src/app/features/stories/data/saved.store.ts",
@@ -111,8 +117,8 @@
         "src/web/src/styles.scss",
         "src/web/src/theme-tokens.scss"
       ],
-      "hash": "3ef4ddefa87706db181af5eaa4cab77be8a55120b65acd94ed70c168747e654b",
-      "commit": "uncommitted"
+      "hash": "637f2a19cfc44baaed77051724512077ee5d10f8ce4996c5aa0f8131f4be8be7",
+      "commit": "445dc602a983d0b3461a495e5e4292679f798df5"
     },
     {
       "id": "author-360-light",
@@ -126,11 +132,13 @@
         "src/web/src/app/core/theme.service.ts",
         "src/web/src/app/features/authors/author-page.ts",
         "src/web/src/app/features/stories/components/feed-chips.ts",
+        "src/web/src/app/features/stories/components/poll-results.ts",
         "src/web/src/app/features/stories/components/sort-select.ts",
         "src/web/src/app/features/stories/components/story-actions.ts",
         "src/web/src/app/features/stories/components/story-table-skeleton.ts",
         "src/web/src/app/features/stories/components/story-table.ts",
         "src/web/src/app/features/stories/components/story-title.ts",
+        "src/web/src/app/features/stories/data/poll-shares.ts",
         "src/web/src/app/features/stories/data/saved-list.ts",
         "src/web/src/app/features/stories/data/saved-view.ts",
         "src/web/src/app/features/stories/data/saved.store.ts",
@@ -149,8 +157,8 @@
         "src/web/src/styles.scss",
         "src/web/src/theme-tokens.scss"
       ],
-      "hash": "3ef4ddefa87706db181af5eaa4cab77be8a55120b65acd94ed70c168747e654b",
-      "commit": "uncommitted"
+      "hash": "637f2a19cfc44baaed77051724512077ee5d10f8ce4996c5aa0f8131f4be8be7",
+      "commit": "445dc602a983d0b3461a495e5e4292679f798df5"
     },
     {
       "id": "comments-expanded-1100-dark",
@@ -163,11 +171,13 @@
         "src/web/src/app/core/i18n/en.json",
         "src/web/src/app/core/theme.service.ts",
         "src/web/src/app/features/stories/components/feed-chips.ts",
+        "src/web/src/app/features/stories/components/poll-results.ts",
         "src/web/src/app/features/stories/components/sort-select.ts",
         "src/web/src/app/features/stories/components/story-actions.ts",
         "src/web/src/app/features/stories/components/story-comments.ts",
         "src/web/src/app/features/stories/components/story-table.ts",
         "src/web/src/app/features/stories/components/story-title.ts",
+        "src/web/src/app/features/stories/data/poll-shares.ts",
         "src/web/src/app/features/stories/data/saved-list.ts",
         "src/web/src/app/features/stories/data/saved-view.ts",
         "src/web/src/app/features/stories/data/saved.store.ts",
@@ -186,8 +196,8 @@
         "src/web/src/styles.scss",
         "src/web/src/theme-tokens.scss"
       ],
-      "hash": "203fd034d647bb5a5edf14e549a1eb3b11ca96b53e4897460f66a47dac5443fe",
-      "commit": "uncommitted"
+      "hash": "6cfa1678fd74741fd61555785c601bbb0917dfd02f050f43dfa3f2d71ec098cd",
+      "commit": "445dc602a983d0b3461a495e5e4292679f798df5"
     },
     {
       "id": "comments-expanded-1100-light",
@@ -200,11 +210,13 @@
         "src/web/src/app/core/i18n/en.json",
         "src/web/src/app/core/theme.service.ts",
         "src/web/src/app/features/stories/components/feed-chips.ts",
+        "src/web/src/app/features/stories/components/poll-results.ts",
         "src/web/src/app/features/stories/components/sort-select.ts",
         "src/web/src/app/features/stories/components/story-actions.ts",
         "src/web/src/app/features/stories/components/story-comments.ts",
         "src/web/src/app/features/stories/components/story-table.ts",
         "src/web/src/app/features/stories/components/story-title.ts",
+        "src/web/src/app/features/stories/data/poll-shares.ts",
         "src/web/src/app/features/stories/data/saved-list.ts",
         "src/web/src/app/features/stories/data/saved-view.ts",
         "src/web/src/app/features/stories/data/saved.store.ts",
@@ -223,8 +235,8 @@
         "src/web/src/styles.scss",
         "src/web/src/theme-tokens.scss"
       ],
-      "hash": "203fd034d647bb5a5edf14e549a1eb3b11ca96b53e4897460f66a47dac5443fe",
-      "commit": "uncommitted"
+      "hash": "6cfa1678fd74741fd61555785c601bbb0917dfd02f050f43dfa3f2d71ec098cd",
+      "commit": "445dc602a983d0b3461a495e5e4292679f798df5"
     },
     {
       "id": "comments-expanded-360-dark",
@@ -237,11 +249,13 @@
         "src/web/src/app/core/i18n/en.json",
         "src/web/src/app/core/theme.service.ts",
         "src/web/src/app/features/stories/components/feed-chips.ts",
+        "src/web/src/app/features/stories/components/poll-results.ts",
         "src/web/src/app/features/stories/components/sort-select.ts",
         "src/web/src/app/features/stories/components/story-actions.ts",
         "src/web/src/app/features/stories/components/story-comments.ts",
         "src/web/src/app/features/stories/components/story-table.ts",
         "src/web/src/app/features/stories/components/story-title.ts",
+        "src/web/src/app/features/stories/data/poll-shares.ts",
         "src/web/src/app/features/stories/data/saved-list.ts",
         "src/web/src/app/features/stories/data/saved-view.ts",
         "src/web/src/app/features/stories/data/saved.store.ts",
@@ -260,8 +274,8 @@
         "src/web/src/styles.scss",
         "src/web/src/theme-tokens.scss"
       ],
-      "hash": "203fd034d647bb5a5edf14e549a1eb3b11ca96b53e4897460f66a47dac5443fe",
-      "commit": "uncommitted"
+      "hash": "6cfa1678fd74741fd61555785c601bbb0917dfd02f050f43dfa3f2d71ec098cd",
+      "commit": "445dc602a983d0b3461a495e5e4292679f798df5"
     },
     {
       "id": "comments-expanded-360-light",
@@ -274,11 +288,13 @@
         "src/web/src/app/core/i18n/en.json",
         "src/web/src/app/core/theme.service.ts",
         "src/web/src/app/features/stories/components/feed-chips.ts",
+        "src/web/src/app/features/stories/components/poll-results.ts",
         "src/web/src/app/features/stories/components/sort-select.ts",
         "src/web/src/app/features/stories/components/story-actions.ts",
         "src/web/src/app/features/stories/components/story-comments.ts",
         "src/web/src/app/features/stories/components/story-table.ts",
         "src/web/src/app/features/stories/components/story-title.ts",
+        "src/web/src/app/features/stories/data/poll-shares.ts",
         "src/web/src/app/features/stories/data/saved-list.ts",
         "src/web/src/app/features/stories/data/saved-view.ts",
         "src/web/src/app/features/stories/data/saved.store.ts",
@@ -297,8 +313,8 @@
         "src/web/src/styles.scss",
         "src/web/src/theme-tokens.scss"
       ],
-      "hash": "203fd034d647bb5a5edf14e549a1eb3b11ca96b53e4897460f66a47dac5443fe",
-      "commit": "uncommitted"
+      "hash": "6cfa1678fd74741fd61555785c601bbb0917dfd02f050f43dfa3f2d71ec098cd",
+      "commit": "445dc602a983d0b3461a495e5e4292679f798df5"
     },
     {
       "id": "empty-1100-dark",
@@ -328,8 +344,8 @@
         "src/web/src/styles.scss",
         "src/web/src/theme-tokens.scss"
       ],
-      "hash": "b6a71f934a186035bcb02eebc4b6240e5a2319f390baefa8a80b56d22c755dc7",
-      "commit": "uncommitted"
+      "hash": "4abf5fac784b08527c2bc2cfb39fdde38f0ccd53dceb44e9bc4fc6eff8a2be0a",
+      "commit": "445dc602a983d0b3461a495e5e4292679f798df5"
     },
     {
       "id": "empty-1100-light",
@@ -359,8 +375,8 @@
         "src/web/src/styles.scss",
         "src/web/src/theme-tokens.scss"
       ],
-      "hash": "b6a71f934a186035bcb02eebc4b6240e5a2319f390baefa8a80b56d22c755dc7",
-      "commit": "uncommitted"
+      "hash": "4abf5fac784b08527c2bc2cfb39fdde38f0ccd53dceb44e9bc4fc6eff8a2be0a",
+      "commit": "445dc602a983d0b3461a495e5e4292679f798df5"
     },
     {
       "id": "empty-360-dark",
@@ -390,8 +406,8 @@
         "src/web/src/styles.scss",
         "src/web/src/theme-tokens.scss"
       ],
-      "hash": "b6a71f934a186035bcb02eebc4b6240e5a2319f390baefa8a80b56d22c755dc7",
-      "commit": "uncommitted"
+      "hash": "4abf5fac784b08527c2bc2cfb39fdde38f0ccd53dceb44e9bc4fc6eff8a2be0a",
+      "commit": "445dc602a983d0b3461a495e5e4292679f798df5"
     },
     {
       "id": "empty-360-light",
@@ -421,8 +437,8 @@
         "src/web/src/styles.scss",
         "src/web/src/theme-tokens.scss"
       ],
-      "hash": "b6a71f934a186035bcb02eebc4b6240e5a2319f390baefa8a80b56d22c755dc7",
-      "commit": "uncommitted"
+      "hash": "4abf5fac784b08527c2bc2cfb39fdde38f0ccd53dceb44e9bc4fc6eff8a2be0a",
+      "commit": "445dc602a983d0b3461a495e5e4292679f798df5"
     },
     {
       "id": "error-1100-dark",
@@ -452,8 +468,8 @@
         "src/web/src/styles.scss",
         "src/web/src/theme-tokens.scss"
       ],
-      "hash": "e4af76fd24b761598cf400fa3864bc1c314b433f3fc02c71a1754ab30568d204",
-      "commit": "uncommitted"
+      "hash": "419b5017e4e200e7cf04e3186f958af2dc1e498b85d485cd5a63ce6210ab547c",
+      "commit": "445dc602a983d0b3461a495e5e4292679f798df5"
     },
     {
       "id": "error-1100-light",
@@ -483,8 +499,8 @@
         "src/web/src/styles.scss",
         "src/web/src/theme-tokens.scss"
       ],
-      "hash": "e4af76fd24b761598cf400fa3864bc1c314b433f3fc02c71a1754ab30568d204",
-      "commit": "uncommitted"
+      "hash": "419b5017e4e200e7cf04e3186f958af2dc1e498b85d485cd5a63ce6210ab547c",
+      "commit": "445dc602a983d0b3461a495e5e4292679f798df5"
     },
     {
       "id": "error-360-dark",
@@ -514,8 +530,8 @@
         "src/web/src/styles.scss",
         "src/web/src/theme-tokens.scss"
       ],
-      "hash": "e4af76fd24b761598cf400fa3864bc1c314b433f3fc02c71a1754ab30568d204",
-      "commit": "uncommitted"
+      "hash": "419b5017e4e200e7cf04e3186f958af2dc1e498b85d485cd5a63ce6210ab547c",
+      "commit": "445dc602a983d0b3461a495e5e4292679f798df5"
     },
     {
       "id": "error-360-light",
@@ -545,8 +561,8 @@
         "src/web/src/styles.scss",
         "src/web/src/theme-tokens.scss"
       ],
-      "hash": "e4af76fd24b761598cf400fa3864bc1c314b433f3fc02c71a1754ab30568d204",
-      "commit": "uncommitted"
+      "hash": "419b5017e4e200e7cf04e3186f958af2dc1e498b85d485cd5a63ce6210ab547c",
+      "commit": "445dc602a983d0b3461a495e5e4292679f798df5"
     },
     {
       "id": "list-1100-dark",
@@ -559,10 +575,12 @@
         "src/web/src/app/core/i18n/en.json",
         "src/web/src/app/core/theme.service.ts",
         "src/web/src/app/features/stories/components/feed-chips.ts",
+        "src/web/src/app/features/stories/components/poll-results.ts",
         "src/web/src/app/features/stories/components/sort-select.ts",
         "src/web/src/app/features/stories/components/story-actions.ts",
         "src/web/src/app/features/stories/components/story-table.ts",
         "src/web/src/app/features/stories/components/story-title.ts",
+        "src/web/src/app/features/stories/data/poll-shares.ts",
         "src/web/src/app/features/stories/data/saved-list.ts",
         "src/web/src/app/features/stories/data/saved-view.ts",
         "src/web/src/app/features/stories/data/saved.store.ts",
@@ -580,8 +598,8 @@
         "src/web/src/styles.scss",
         "src/web/src/theme-tokens.scss"
       ],
-      "hash": "ac35a8bdf2910608dd281c87bf9b3da49be86cdc74b88bff762b6b005d48d6db",
-      "commit": "uncommitted"
+      "hash": "6545589b1e9023a2f1ed4e9f90d45128a742077f658fcd40f9672016111e3b42",
+      "commit": "445dc602a983d0b3461a495e5e4292679f798df5"
     },
     {
       "id": "list-1100-light",
@@ -594,10 +612,12 @@
         "src/web/src/app/core/i18n/en.json",
         "src/web/src/app/core/theme.service.ts",
         "src/web/src/app/features/stories/components/feed-chips.ts",
+        "src/web/src/app/features/stories/components/poll-results.ts",
         "src/web/src/app/features/stories/components/sort-select.ts",
         "src/web/src/app/features/stories/components/story-actions.ts",
         "src/web/src/app/features/stories/components/story-table.ts",
         "src/web/src/app/features/stories/components/story-title.ts",
+        "src/web/src/app/features/stories/data/poll-shares.ts",
         "src/web/src/app/features/stories/data/saved-list.ts",
         "src/web/src/app/features/stories/data/saved-view.ts",
         "src/web/src/app/features/stories/data/saved.store.ts",
@@ -615,8 +635,8 @@
         "src/web/src/styles.scss",
         "src/web/src/theme-tokens.scss"
       ],
-      "hash": "ac35a8bdf2910608dd281c87bf9b3da49be86cdc74b88bff762b6b005d48d6db",
-      "commit": "uncommitted"
+      "hash": "6545589b1e9023a2f1ed4e9f90d45128a742077f658fcd40f9672016111e3b42",
+      "commit": "445dc602a983d0b3461a495e5e4292679f798df5"
     },
     {
       "id": "list-360-dark",
@@ -629,10 +649,12 @@
         "src/web/src/app/core/i18n/en.json",
         "src/web/src/app/core/theme.service.ts",
         "src/web/src/app/features/stories/components/feed-chips.ts",
+        "src/web/src/app/features/stories/components/poll-results.ts",
         "src/web/src/app/features/stories/components/sort-select.ts",
         "src/web/src/app/features/stories/components/story-actions.ts",
         "src/web/src/app/features/stories/components/story-table.ts",
         "src/web/src/app/features/stories/components/story-title.ts",
+        "src/web/src/app/features/stories/data/poll-shares.ts",
         "src/web/src/app/features/stories/data/saved-list.ts",
         "src/web/src/app/features/stories/data/saved-view.ts",
         "src/web/src/app/features/stories/data/saved.store.ts",
@@ -650,8 +672,8 @@
         "src/web/src/styles.scss",
         "src/web/src/theme-tokens.scss"
       ],
-      "hash": "ac35a8bdf2910608dd281c87bf9b3da49be86cdc74b88bff762b6b005d48d6db",
-      "commit": "uncommitted"
+      "hash": "6545589b1e9023a2f1ed4e9f90d45128a742077f658fcd40f9672016111e3b42",
+      "commit": "445dc602a983d0b3461a495e5e4292679f798df5"
     },
     {
       "id": "list-360-light",
@@ -664,10 +686,12 @@
         "src/web/src/app/core/i18n/en.json",
         "src/web/src/app/core/theme.service.ts",
         "src/web/src/app/features/stories/components/feed-chips.ts",
+        "src/web/src/app/features/stories/components/poll-results.ts",
         "src/web/src/app/features/stories/components/sort-select.ts",
         "src/web/src/app/features/stories/components/story-actions.ts",
         "src/web/src/app/features/stories/components/story-table.ts",
         "src/web/src/app/features/stories/components/story-title.ts",
+        "src/web/src/app/features/stories/data/poll-shares.ts",
         "src/web/src/app/features/stories/data/saved-list.ts",
         "src/web/src/app/features/stories/data/saved-view.ts",
         "src/web/src/app/features/stories/data/saved.store.ts",
@@ -685,8 +709,8 @@
         "src/web/src/styles.scss",
         "src/web/src/theme-tokens.scss"
       ],
-      "hash": "ac35a8bdf2910608dd281c87bf9b3da49be86cdc74b88bff762b6b005d48d6db",
-      "commit": "uncommitted"
+      "hash": "6545589b1e9023a2f1ed4e9f90d45128a742077f658fcd40f9672016111e3b42",
+      "commit": "445dc602a983d0b3461a495e5e4292679f798df5"
     },
     {
       "id": "loading-1100-dark",
@@ -717,8 +741,8 @@
         "src/web/src/styles.scss",
         "src/web/src/theme-tokens.scss"
       ],
-      "hash": "30409c011372846148978b5ecdf3d048f607e997113aee8825f30faab248039e",
-      "commit": "uncommitted"
+      "hash": "cb8cbd00850da8704faf14189d0f1e75168aaa81a10685153e755adfa0b19dc1",
+      "commit": "445dc602a983d0b3461a495e5e4292679f798df5"
     },
     {
       "id": "loading-1100-light",
@@ -749,8 +773,8 @@
         "src/web/src/styles.scss",
         "src/web/src/theme-tokens.scss"
       ],
-      "hash": "30409c011372846148978b5ecdf3d048f607e997113aee8825f30faab248039e",
-      "commit": "uncommitted"
+      "hash": "cb8cbd00850da8704faf14189d0f1e75168aaa81a10685153e755adfa0b19dc1",
+      "commit": "445dc602a983d0b3461a495e5e4292679f798df5"
     },
     {
       "id": "loading-360-dark",
@@ -781,8 +805,8 @@
         "src/web/src/styles.scss",
         "src/web/src/theme-tokens.scss"
       ],
-      "hash": "30409c011372846148978b5ecdf3d048f607e997113aee8825f30faab248039e",
-      "commit": "uncommitted"
+      "hash": "cb8cbd00850da8704faf14189d0f1e75168aaa81a10685153e755adfa0b19dc1",
+      "commit": "445dc602a983d0b3461a495e5e4292679f798df5"
     },
     {
       "id": "loading-360-light",
@@ -813,8 +837,8 @@
         "src/web/src/styles.scss",
         "src/web/src/theme-tokens.scss"
       ],
-      "hash": "30409c011372846148978b5ecdf3d048f607e997113aee8825f30faab248039e",
-      "commit": "uncommitted"
+      "hash": "cb8cbd00850da8704faf14189d0f1e75168aaa81a10685153e755adfa0b19dc1",
+      "commit": "445dc602a983d0b3461a495e5e4292679f798df5"
     },
     {
       "id": "paging-busy-1100-dark",
@@ -827,10 +851,12 @@
         "src/web/src/app/core/i18n/en.json",
         "src/web/src/app/core/theme.service.ts",
         "src/web/src/app/features/stories/components/feed-chips.ts",
+        "src/web/src/app/features/stories/components/poll-results.ts",
         "src/web/src/app/features/stories/components/sort-select.ts",
         "src/web/src/app/features/stories/components/story-actions.ts",
         "src/web/src/app/features/stories/components/story-table.ts",
         "src/web/src/app/features/stories/components/story-title.ts",
+        "src/web/src/app/features/stories/data/poll-shares.ts",
         "src/web/src/app/features/stories/data/saved-list.ts",
         "src/web/src/app/features/stories/data/saved-view.ts",
         "src/web/src/app/features/stories/data/saved.store.ts",
@@ -848,8 +874,8 @@
         "src/web/src/styles.scss",
         "src/web/src/theme-tokens.scss"
       ],
-      "hash": "ac35a8bdf2910608dd281c87bf9b3da49be86cdc74b88bff762b6b005d48d6db",
-      "commit": "uncommitted"
+      "hash": "6545589b1e9023a2f1ed4e9f90d45128a742077f658fcd40f9672016111e3b42",
+      "commit": "445dc602a983d0b3461a495e5e4292679f798df5"
     },
     {
       "id": "paging-busy-1100-light",
@@ -862,10 +888,12 @@
         "src/web/src/app/core/i18n/en.json",
         "src/web/src/app/core/theme.service.ts",
         "src/web/src/app/features/stories/components/feed-chips.ts",
+        "src/web/src/app/features/stories/components/poll-results.ts",
         "src/web/src/app/features/stories/components/sort-select.ts",
         "src/web/src/app/features/stories/components/story-actions.ts",
         "src/web/src/app/features/stories/components/story-table.ts",
         "src/web/src/app/features/stories/components/story-title.ts",
+        "src/web/src/app/features/stories/data/poll-shares.ts",
         "src/web/src/app/features/stories/data/saved-list.ts",
         "src/web/src/app/features/stories/data/saved-view.ts",
         "src/web/src/app/features/stories/data/saved.store.ts",
@@ -883,8 +911,8 @@
         "src/web/src/styles.scss",
         "src/web/src/theme-tokens.scss"
       ],
-      "hash": "ac35a8bdf2910608dd281c87bf9b3da49be86cdc74b88bff762b6b005d48d6db",
-      "commit": "uncommitted"
+      "hash": "6545589b1e9023a2f1ed4e9f90d45128a742077f658fcd40f9672016111e3b42",
+      "commit": "445dc602a983d0b3461a495e5e4292679f798df5"
     },
     {
       "id": "paging-busy-360-dark",
@@ -897,10 +925,12 @@
         "src/web/src/app/core/i18n/en.json",
         "src/web/src/app/core/theme.service.ts",
         "src/web/src/app/features/stories/components/feed-chips.ts",
+        "src/web/src/app/features/stories/components/poll-results.ts",
         "src/web/src/app/features/stories/components/sort-select.ts",
         "src/web/src/app/features/stories/components/story-actions.ts",
         "src/web/src/app/features/stories/components/story-table.ts",
         "src/web/src/app/features/stories/components/story-title.ts",
+        "src/web/src/app/features/stories/data/poll-shares.ts",
         "src/web/src/app/features/stories/data/saved-list.ts",
         "src/web/src/app/features/stories/data/saved-view.ts",
         "src/web/src/app/features/stories/data/saved.store.ts",
@@ -918,8 +948,8 @@
         "src/web/src/styles.scss",
         "src/web/src/theme-tokens.scss"
       ],
-      "hash": "ac35a8bdf2910608dd281c87bf9b3da49be86cdc74b88bff762b6b005d48d6db",
-      "commit": "uncommitted"
+      "hash": "6545589b1e9023a2f1ed4e9f90d45128a742077f658fcd40f9672016111e3b42",
+      "commit": "445dc602a983d0b3461a495e5e4292679f798df5"
     },
     {
       "id": "paging-busy-360-light",
@@ -932,10 +962,12 @@
         "src/web/src/app/core/i18n/en.json",
         "src/web/src/app/core/theme.service.ts",
         "src/web/src/app/features/stories/components/feed-chips.ts",
+        "src/web/src/app/features/stories/components/poll-results.ts",
         "src/web/src/app/features/stories/components/sort-select.ts",
         "src/web/src/app/features/stories/components/story-actions.ts",
         "src/web/src/app/features/stories/components/story-table.ts",
         "src/web/src/app/features/stories/components/story-title.ts",
+        "src/web/src/app/features/stories/data/poll-shares.ts",
         "src/web/src/app/features/stories/data/saved-list.ts",
         "src/web/src/app/features/stories/data/saved-view.ts",
         "src/web/src/app/features/stories/data/saved.store.ts",
@@ -953,8 +985,8 @@
         "src/web/src/styles.scss",
         "src/web/src/theme-tokens.scss"
       ],
-      "hash": "ac35a8bdf2910608dd281c87bf9b3da49be86cdc74b88bff762b6b005d48d6db",
-      "commit": "uncommitted"
+      "hash": "6545589b1e9023a2f1ed4e9f90d45128a742077f658fcd40f9672016111e3b42",
+      "commit": "445dc602a983d0b3461a495e5e4292679f798df5"
     },
     {
       "id": "story-without-link-1100-dark",
@@ -967,10 +999,12 @@
         "src/web/src/app/core/i18n/en.json",
         "src/web/src/app/core/theme.service.ts",
         "src/web/src/app/features/stories/components/feed-chips.ts",
+        "src/web/src/app/features/stories/components/poll-results.ts",
         "src/web/src/app/features/stories/components/sort-select.ts",
         "src/web/src/app/features/stories/components/story-actions.ts",
         "src/web/src/app/features/stories/components/story-table.ts",
         "src/web/src/app/features/stories/components/story-title.ts",
+        "src/web/src/app/features/stories/data/poll-shares.ts",
         "src/web/src/app/features/stories/data/saved-list.ts",
         "src/web/src/app/features/stories/data/saved-view.ts",
         "src/web/src/app/features/stories/data/saved.store.ts",
@@ -988,8 +1022,8 @@
         "src/web/src/styles.scss",
         "src/web/src/theme-tokens.scss"
       ],
-      "hash": "ac35a8bdf2910608dd281c87bf9b3da49be86cdc74b88bff762b6b005d48d6db",
-      "commit": "uncommitted"
+      "hash": "6545589b1e9023a2f1ed4e9f90d45128a742077f658fcd40f9672016111e3b42",
+      "commit": "445dc602a983d0b3461a495e5e4292679f798df5"
     },
     {
       "id": "story-without-link-1100-light",
@@ -1002,10 +1036,12 @@
         "src/web/src/app/core/i18n/en.json",
         "src/web/src/app/core/theme.service.ts",
         "src/web/src/app/features/stories/components/feed-chips.ts",
+        "src/web/src/app/features/stories/components/poll-results.ts",
         "src/web/src/app/features/stories/components/sort-select.ts",
         "src/web/src/app/features/stories/components/story-actions.ts",
         "src/web/src/app/features/stories/components/story-table.ts",
         "src/web/src/app/features/stories/components/story-title.ts",
+        "src/web/src/app/features/stories/data/poll-shares.ts",
         "src/web/src/app/features/stories/data/saved-list.ts",
         "src/web/src/app/features/stories/data/saved-view.ts",
         "src/web/src/app/features/stories/data/saved.store.ts",
@@ -1023,8 +1059,8 @@
         "src/web/src/styles.scss",
         "src/web/src/theme-tokens.scss"
       ],
-      "hash": "ac35a8bdf2910608dd281c87bf9b3da49be86cdc74b88bff762b6b005d48d6db",
-      "commit": "uncommitted"
+      "hash": "6545589b1e9023a2f1ed4e9f90d45128a742077f658fcd40f9672016111e3b42",
+      "commit": "445dc602a983d0b3461a495e5e4292679f798df5"
     },
     {
       "id": "story-without-link-360-dark",
@@ -1037,10 +1073,12 @@
         "src/web/src/app/core/i18n/en.json",
         "src/web/src/app/core/theme.service.ts",
         "src/web/src/app/features/stories/components/feed-chips.ts",
+        "src/web/src/app/features/stories/components/poll-results.ts",
         "src/web/src/app/features/stories/components/sort-select.ts",
         "src/web/src/app/features/stories/components/story-actions.ts",
         "src/web/src/app/features/stories/components/story-table.ts",
         "src/web/src/app/features/stories/components/story-title.ts",
+        "src/web/src/app/features/stories/data/poll-shares.ts",
         "src/web/src/app/features/stories/data/saved-list.ts",
         "src/web/src/app/features/stories/data/saved-view.ts",
         "src/web/src/app/features/stories/data/saved.store.ts",
@@ -1058,8 +1096,8 @@
         "src/web/src/styles.scss",
         "src/web/src/theme-tokens.scss"
       ],
-      "hash": "ac35a8bdf2910608dd281c87bf9b3da49be86cdc74b88bff762b6b005d48d6db",
-      "commit": "uncommitted"
+      "hash": "6545589b1e9023a2f1ed4e9f90d45128a742077f658fcd40f9672016111e3b42",
+      "commit": "445dc602a983d0b3461a495e5e4292679f798df5"
     },
     {
       "id": "story-without-link-360-light",
@@ -1072,10 +1110,12 @@
         "src/web/src/app/core/i18n/en.json",
         "src/web/src/app/core/theme.service.ts",
         "src/web/src/app/features/stories/components/feed-chips.ts",
+        "src/web/src/app/features/stories/components/poll-results.ts",
         "src/web/src/app/features/stories/components/sort-select.ts",
         "src/web/src/app/features/stories/components/story-actions.ts",
         "src/web/src/app/features/stories/components/story-table.ts",
         "src/web/src/app/features/stories/components/story-title.ts",
+        "src/web/src/app/features/stories/data/poll-shares.ts",
         "src/web/src/app/features/stories/data/saved-list.ts",
         "src/web/src/app/features/stories/data/saved-view.ts",
         "src/web/src/app/features/stories/data/saved.store.ts",
@@ -1093,8 +1133,8 @@
         "src/web/src/styles.scss",
         "src/web/src/theme-tokens.scss"
       ],
-      "hash": "ac35a8bdf2910608dd281c87bf9b3da49be86cdc74b88bff762b6b005d48d6db",
-      "commit": "uncommitted"
+      "hash": "6545589b1e9023a2f1ed4e9f90d45128a742077f658fcd40f9672016111e3b42",
+      "commit": "445dc602a983d0b3461a495e5e4292679f798df5"
     }
   ]
 }
