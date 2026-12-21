@@ -15,6 +15,8 @@ const SHELL: string[] = [
   ...component('shared/theme-toggle', 'theme-toggle'),
   ...component('shared/language-switch', 'language-switch'),
   ...component('shared/select', 'select'),
+  ...component('shared/segmented', 'segmented'),
+  ...component('features/stories/components', 'feed-chips'),
   `${APP}/core/theme.service.ts`,
   'src/web/src/styles.scss',
   'src/web/src/theme-tokens.scss',
@@ -68,7 +70,6 @@ export const UNRENDERED: Record<string, string> = {
   [`${APP}/features/stories/data/saved-list.ts`]: 'No page uses it.',
   [`${APP}/features/stories/data/saved.store.ts`]: 'No page uses it.',
   [`${APP}/features/stories/components/empty-state.ts`]: 'The empty page is not captured.',
-  [`${APP}/shared/segmented/segmented.ts`]: 'No page uses it.',
   [`${APP}/testing/fake-storage.ts`]: 'Test helper.',
   [`${APP}/testing/transloco-testing.ts`]: 'Test helper.',
 };
