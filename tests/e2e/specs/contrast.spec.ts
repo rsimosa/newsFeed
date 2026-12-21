@@ -1,5 +1,5 @@
 import { expect, test } from '../fixtures.js';
-import { AppPage } from '../app-page.js';
+import { AppPage, THEME_KEY } from '../app-page.js';
 import type { Page } from '@playwright/test';
 import { blend, parse, wcagContrast } from 'culori';
 
@@ -51,19 +51,27 @@ async function contrastOf(page: Page, selector: string): Promise<number> {
   return wcagContrast(text, background);
 }
 
-test('Text that axe cannot measure has enough contrast @e2e', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  const app = new AppPage(page);
-  await app.open();
-  await app.settle();
-  await app.bookmark(0).click();
-  await expect(app.savedChip).toBeEnabled();
+for (const theme of ['light', 'dark']) {
+  test(`Text that axe cannot measure has enough contrast in the ${theme} theme @e2e`, async ({
+    page,
+  }) => {
+    await page.addInitScript(
+      ([key, value]) => localStorage.setItem(key, value),
+      [THEME_KEY, theme],
+    );
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const app = new AppPage(page);
+    await app.open();
+    await app.settle();
+    await app.bookmark(0).click();
+    await expect(app.savedChip).toBeEnabled();
 
-  const ratios: Record<string, number> = {};
-  for (const { name, selector } of CHECKED) {
-    ratios[name] = await contrastOf(page, selector);
-  }
+    const ratios: Record<string, number> = {};
+    for (const { name, selector } of CHECKED) {
+      ratios[name] = await contrastOf(page, selector);
+    }
 
-  const failing = Object.entries(ratios).filter(([, ratio]) => ratio < MIN_TEXT_RATIO);
-  expect(failing, JSON.stringify(ratios)).toEqual([]);
-});
+    const failing = Object.entries(ratios).filter(([, ratio]) => ratio < MIN_TEXT_RATIO);
+    expect(failing, JSON.stringify(ratios)).toEqual([]);
+  });
+}
