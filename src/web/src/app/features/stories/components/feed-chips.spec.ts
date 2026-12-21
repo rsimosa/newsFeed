@@ -9,9 +9,11 @@ import { StoriesStore } from '../data/stories.store';
 import { FeedChips } from './feed-chips';
 
 const ALL_STORIES_CHIP = 0;
-const JOBS_CHIP = 3;
-const SAVED_CHIP = 4;
-const TRENDING_CHIP = 5;
+const ASK_CHIP = 3;
+const SHOW_CHIP = 4;
+const JOBS_CHIP = 5;
+const SAVED_CHIP = 6;
+const TRENDING_CHIP = 7;
 
 function setup(query: Partial<StoriesQuery> = {}, savedCount = 1) {
   const store = {
@@ -33,7 +35,14 @@ function setup(query: Partial<StoriesQuery> = {}, savedCount = 1) {
   const isOn = (index: number): boolean =>
     chip(index).closest('mat-button-toggle')?.classList.contains('mat-button-toggle-checked') ??
     false;
-  return { fixture, store, chip, isOn };
+  const selectOptions = async (): Promise<HTMLElement[]> => {
+    element.querySelector<HTMLElement>('app-select .mat-mdc-select-trigger')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return Array.from(document.querySelectorAll<HTMLElement>('mat-option'));
+  };
+  return { fixture, store, chip, isOn, selectOptions };
 }
 
 describe('FeedChips', () => {
@@ -42,17 +51,26 @@ describe('FeedChips', () => {
   });
 
   afterEach(() => {
+    document.querySelectorAll('.cdk-overlay-container').forEach((node) => node.replaceChildren());
     vi.unstubAllGlobals();
   });
 
-  it('shows four feed chips and Saved, and turns on the chip of the feed in the query', async () => {
+  it('shows six feed chips and Saved, and turns on the chip of the feed in the query', async () => {
     const { fixture, isOn } = setup({ feed: 'Job' });
     await fixture.whenStable();
     expect(
       Array.from(
         (fixture.nativeElement as HTMLElement).querySelectorAll('.feeds .segmented-label'),
       ).map((node) => node.textContent),
-    ).toEqual([en.chips.all, en.chips.new, en.chips.best, en.chips.jobs, en.chips.saved]);
+    ).toEqual([
+      en.chips.all,
+      en.chips.new,
+      en.chips.best,
+      en.chips.ask,
+      en.chips.show,
+      en.chips.jobs,
+      en.chips.saved,
+    ]);
     expect(isOn(JOBS_CHIP)).toBe(true);
     expect(isOn(ALL_STORIES_CHIP)).toBe(false);
   });
@@ -69,6 +87,16 @@ describe('FeedChips', () => {
     await fixture.whenStable();
     chip(JOBS_CHIP).click();
     expect(store.setFeed).toHaveBeenCalledWith('Job');
+  });
+
+  it.each([
+    [ASK_CHIP, 'Ask'],
+    [SHOW_CHIP, 'Show'],
+  ])('sets the feed of the chip %i, %s', async (index, feed) => {
+    const { fixture, store, chip } = setup();
+    await fixture.whenStable();
+    chip(index).click();
+    expect(store.setFeed).toHaveBeenCalledWith(feed);
   });
 
   it('shows Trending as a button that is pressed when the query has it on', async () => {
@@ -126,7 +154,7 @@ describe('FeedChips', () => {
     expect(store.setFeed).toHaveBeenCalledWith('Job');
   });
 
-  it('gives a short text only to the first chip', async () => {
+  it('gives a short text only to the first, Ask and Show chips', async () => {
     const { fixture } = setup();
     await fixture.whenStable();
     const feeds = (fixture.nativeElement as HTMLElement).querySelector('app-segmented.feeds');
@@ -140,8 +168,67 @@ describe('FeedChips', () => {
     expect(shorts[0]).toBe(en.chips.allShort);
     expect(shorts[0]).not.toBe(labels[0]);
     expect(shorts.length).toBe(labels.length);
+    expect(shorts[ASK_CHIP]).toBe(en.chips.askShort);
+    expect(shorts[SHOW_CHIP]).toBe(en.chips.showShort);
     for (let index = 1; index < labels.length; index++) {
-      expect(shorts[index]).toBe(labels[index]);
+      if (index !== ASK_CHIP && index !== SHOW_CHIP) {
+        expect(shorts[index]).toBe(labels[index]);
+      }
     }
+  });
+
+  it('shows the feeds and Saved with its count in the select, and the current feed as the value', async () => {
+    const { fixture, selectOptions } = setup({ feed: 'Ask' }, 3);
+    await fixture.whenStable();
+    const select = (fixture.nativeElement as HTMLElement).querySelector('app-select mat-select')!;
+    expect(select.getAttribute('aria-label')).toBe(en.chips.label);
+    expect(select.querySelector('.mat-mdc-select-value-text')!.textContent!.trim()).toBe(
+      en.chips.ask,
+    );
+    const options = await selectOptions();
+    expect(options.map((option) => option.textContent!.trim())).toEqual([
+      en.chips.all,
+      en.chips.new,
+      en.chips.best,
+      en.chips.ask,
+      en.chips.show,
+      en.chips.jobs,
+      `${en.chips.saved} (3)`,
+    ]);
+  });
+
+  it('sets the feed that the reader picks in the select', async () => {
+    const { fixture, store, selectOptions } = setup();
+    await fixture.whenStable();
+    const options = await selectOptions();
+    options[SHOW_CHIP].click();
+    expect(store.setFeed).toHaveBeenCalledWith('Show');
+    expect(fixture.componentInstance.showSaved()).toBe(false);
+  });
+
+  it('turns on Saved when the reader picks Saved in the select, and does not set a feed', async () => {
+    const { fixture, store, selectOptions } = setup();
+    await fixture.whenStable();
+    const options = await selectOptions();
+    options[SAVED_CHIP].click();
+    expect(fixture.componentInstance.showSaved()).toBe(true);
+    expect(store.setFeed).not.toHaveBeenCalled();
+  });
+
+  it('turns off the Saved option of the select while nothing is saved', async () => {
+    const { fixture, selectOptions } = setup({}, 0);
+    await fixture.whenStable();
+    const options = await selectOptions();
+    expect(options[SAVED_CHIP].getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('shows Saved as the value of the select while the Saved view is on', async () => {
+    const { fixture } = setup();
+    fixture.componentRef.setInput('showSaved', true);
+    await fixture.whenStable();
+    const value = (fixture.nativeElement as HTMLElement).querySelector(
+      'app-select .mat-mdc-select-value-text',
+    )!;
+    expect(value.textContent).toContain(en.chips.saved);
   });
 });

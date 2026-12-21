@@ -67,7 +67,7 @@ function setup(status: StoriesStatus, result?: StoriesResponse) {
 }
 
 const ALL_STORIES_CHIP = 0;
-const SAVED_CHIP = 4;
+const SAVED_CHIP = 6;
 
 describe('Stories', () => {
   beforeEach(() => {

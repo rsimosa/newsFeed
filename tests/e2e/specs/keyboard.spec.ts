@@ -5,8 +5,8 @@ import type { JSHandle, Page } from '@playwright/test';
 const MAX_STOPS = 120;
 const FOCUS_PAD = 6;
 const VIEWPORTS = [
-  { name: 'a desktop', width: 1280, height: 800 },
-  { name: 'a phone', width: 390, height: 844 },
+  { name: 'a desktop', width: 1280, height: 800, feedStop: 'All stories' },
+  { name: 'a phone', width: 390, height: 844, feedStop: 'Filter stories' },
 ];
 
 interface Stop {
@@ -75,7 +75,7 @@ for (const viewport of VIEWPORTS) {
       'Skip to the list',
       'Language',
       'Dark theme',
-      'All stories',
+      viewport.feedStop,
       'Trending',
       'Search',
       'Sort by',
@@ -144,6 +144,23 @@ test('Escape closes the sort list and the focus stays on the sort @e2e', async (
 
   await expect(page.getByRole('option', { name: 'Newest first' })).toHaveCount(0);
   await expect(app.sort).toBeFocused();
+});
+
+test('The keyboard alone picks Show HN in the feed select on a phone @e2e', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const app = new AppPage(page);
+  await app.open();
+
+  await app.feedSelect.focus();
+  await page.keyboard.press('Enter');
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press('ArrowDown');
+  }
+  await page.keyboard.press('Enter');
+
+  await expect(page).toHaveURL(/feed=show/);
+  await expect(app.feedSelect).toHaveText('Show HN');
+  await expect(app.feedSelect).toBeFocused();
 });
 
 test('The arrow keys move between the chips and Space picks one @e2e', async ({ page }) => {

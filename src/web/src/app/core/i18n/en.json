@@ -71,6 +71,10 @@
     "new": "New",
     "options": "Story options",
     "best": "Best",
+    "ask": "Ask HN",
+    "askShort": "Ask",
+    "show": "Show HN",
+    "showShort": "Show",
     "trending": "Trending",
     "jobs": "Jobs",
     "saved": "Saved"

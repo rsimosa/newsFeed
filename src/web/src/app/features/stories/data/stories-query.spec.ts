@@ -53,6 +53,8 @@ describe('stories query', () => {
     ['top', 'Top'],
     ['new', 'New'],
     ['best', 'Best'],
+    ['ask', 'Ask'],
+    ['show', 'Show'],
     ['job', 'Job'],
   ])('reads the feed %s as %s', (feed, expected) => {
     expect(queryFromParams(convertToParamMap({ feed })).feed).toBe(expected);

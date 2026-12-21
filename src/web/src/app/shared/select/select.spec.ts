@@ -4,7 +4,7 @@ import { Select, SelectOption } from './select';
 const OPTIONS: SelectOption[] = [
   { value: 'a', label: 'Alpha' },
   { value: 'b', label: 'Beta' },
-  { value: 'c', label: 'Gamma' },
+  { value: 'c', label: 'Gamma', disabled: true },
 ];
 
 async function render(inputs: { value?: string; busy?: boolean } = {}) {
@@ -58,6 +58,15 @@ describe('Select', () => {
     const { open, onPick } = await render();
     const options = await open();
     options[0].click();
+    expect(onPick).not.toHaveBeenCalled();
+  });
+
+  it('turns off an option that is disabled, so the reader cannot pick it', async () => {
+    const { open, onPick } = await render();
+    const options = await open();
+    expect(options[2].getAttribute('aria-disabled')).toBe('true');
+    expect(options[1].getAttribute('aria-disabled')).toBe('false');
+    options[2].click();
     expect(onPick).not.toHaveBeenCalled();
   });
 

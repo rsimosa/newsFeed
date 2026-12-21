@@ -1,8 +1,8 @@
 /** A feed of Hacker News. */
-export type Feed = 'Top' | 'New' | 'Best' | 'Job';
+export type Feed = 'Top' | 'New' | 'Best' | 'Ask' | 'Show' | 'Job';
 
 /** The feeds, in the order of the chips. */
-export const FEEDS: Feed[] = ['Top', 'New', 'Best', 'Job'];
+export const FEEDS: Feed[] = ['Top', 'New', 'Best', 'Ask', 'Show', 'Job'];
 
 /** The feed that the page starts with. */
 export const DEFAULT_FEED: Feed = 'Top';

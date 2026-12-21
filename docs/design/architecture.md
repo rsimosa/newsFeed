@@ -348,10 +348,12 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 
 ### Feed chips
 
-- `app-feed-chips` (`features/stories/components`) holds an `app-segmented` with five chips: "All stories" (the `Top` feed), "New", "Best", "Jobs" (the `Job` feed), and "Saved". Each chip has an icon. The chip of the current feed is on.
+- `app-feed-chips` (`features/stories/components`) holds an `app-segmented` with seven chips: "All stories" (the `Top` feed), "New", "Best", "Ask HN" (the `Ask` feed, icon `phosphorQuestion`), "Show HN" (the `Show` feed, icon `phosphorEye`), "Jobs" (the `Job` feed), and "Saved". Each chip has an icon. The chip of the current feed is on.
 - The feed chips hold no state. The URL query is the source. A click calls `StoriesStore.setFeed(feed)`, which navigates to page 1 of the feed.
 - `FEEDS` in `stories.models.ts` lists the feeds in chip order, and `DEFAULT_FEED` is `Top`. `queryFromParams` reads `feed` in lowercase, and an unknown value gives the top feed. `queryToParams` writes `feed` in lowercase and leaves out the default feed. `StoriesApiClient` sends `feed` in each request.
-- Below 600 px, `feed-chips` sets the custom properties of `app-segmented`: the short texts show and the icons hide. The first chip shows "All". `app-stories` puts the chips in its toolbar.
+- `app-feed-chips` also holds an `app-select` with the same feeds and "Saved (n)". The select value is the feed, or `saved` while `showSaved` is on. A pick of `saved` sets `showSaved`. Any other pick sets the feed and clears `showSaved`. The Saved option is disabled (`SelectOption.disabled`, bound to `mat-option [disabled]`) while nothing is saved.
+- Both controls render. CSS hides one with `display: none`: the select below 900 px, the segmented control at 900 px and wider. Only the visible control is in the tab order. The select is 44 px high on a phone.
+- Below 1600 px in Spanish, the chips show short texts. The first, Ask, and Show chips have short texts: "All" or "Todas", "Ask", "Show". `app-stories` puts the chips in its toolbar.
 - `app-feed-chips` holds a second `app-segmented` with `multiple` on and one part, "Trending" (flame icon). It is a button with `aria-pressed`. Below 600 px only the icon shows.
 - The toggle holds no state. The URL query is the source. A click calls `StoriesStore.setTrending(trending)`, which navigates to page 1. A change of feed keeps the toggle.
 - `queryFromParams` reads `trending` as true only for the text `true`. `queryToParams` writes `trending` only when it is on. `StoriesApiClient` sends `trending` only when it is on.

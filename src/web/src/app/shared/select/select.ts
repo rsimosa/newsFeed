@@ -6,6 +6,8 @@ import { MatOption, MatSelect } from '@angular/material/select';
 export interface SelectOption<T extends string = string> {
   value: T;
   label: string;
+  /** True when the reader cannot pick the option. */
+  disabled?: boolean;
 }
 
 /**
@@ -26,7 +28,9 @@ export interface SelectOption<T extends string = string> {
         (selectionChange)="valueChange.emit($event.value)"
       >
         @for (option of options(); track option.value) {
-          <mat-option [value]="option.value">{{ option.label }}</mat-option>
+          <mat-option [value]="option.value" [disabled]="option.disabled === true">{{
+            option.label
+          }}</mat-option>
         }
       </mat-select>
     </mat-form-field>

@@ -5,10 +5,13 @@ const VIEWPORTS = [
   { width: 1100, height: 800 },
 ];
 const THEMES = ['light', 'dark'];
-const STATES = ['list', 'saved', 'toast', 'loading', 'empty', 'error'] as const;
+const STATES = ['list', 'saved', 'toast', 'loading', 'empty', 'error', 'feed-select-open'] as const;
 
 for (const state of STATES) {
   for (const viewport of VIEWPORTS) {
+    if (state === 'feed-select-open' && viewport.width >= 900) {
+      continue;
+    }
     for (const theme of THEMES) {
       const name = `Accessibility: ${state} at ${viewport.width}x${viewport.height} in the ${theme} theme @e2e`;
       test(name, async ({ page }) => {
@@ -25,7 +28,12 @@ for (const state of STATES) {
         } else if (state === 'saved') {
           await app.open();
           await app.bookmark(0).click();
-          await app.savedChip.click();
+          if (viewport.width < 900) {
+            await app.feedSelect.click();
+            await page.getByRole('option', { name: 'Saved (1)' }).click();
+          } else {
+            await app.savedChip.click();
+          }
           await app.rows.first().waitFor();
         } else if (state === 'toast') {
           await app.open();
@@ -39,6 +47,10 @@ for (const state of STATES) {
           });
           await page.goto('/');
           await app.skeletons.waitFor();
+        } else if (state === 'feed-select-open') {
+          await app.open();
+          await app.feedSelect.click();
+          await page.getByRole('option', { name: 'Ask HN', exact: true }).waitFor();
         } else if (state === 'empty') {
           await page.goto('/?search=xyz');
           await page.getByText('No stories match "xyz"').waitFor();

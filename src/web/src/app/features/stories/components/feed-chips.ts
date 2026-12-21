@@ -4,11 +4,14 @@ import { provideIcons } from '@ng-icons/core';
 import {
   phosphorBookmarkSimple,
   phosphorBriefcase,
+  phosphorEye,
   phosphorFireSimple,
+  phosphorQuestion,
   phosphorSparkle,
   phosphorStar,
   phosphorTrophy,
 } from '@ng-icons/phosphor-icons/regular';
+import { Select, SelectOption } from '../../../shared/select/select';
 import { Segmented, SegmentedOption, SegmentedPick } from '../../../shared/segmented/segmented';
 import { FEEDS, Feed } from '../data/stories.models';
 import { SavedStore } from '../data/saved.store';
@@ -18,18 +21,20 @@ const SAVED_ID = 'saved';
 const TRENDING_ID = 'trending';
 
 /**
- * The controls of the stories page: a segmented control with the feeds and Saved, and the Trending
- * toggle beside it. Saved is one more choice in the group, so it replaces the feed. It is off while
+ * The controls of the stories page: the feeds and Saved, and the Trending toggle beside them. The
+ * feeds are a segmented control from 900 px, and a select below that width. CSS hides one of the two. Saved is one more choice in the group, so it replaces the feed. It is off while
  * nothing is saved. Trending narrows the feed or the saved stories.
  */
 @Component({
   selector: 'app-feed-chips',
-  imports: [Segmented],
+  imports: [Segmented, Select],
   providers: [
     provideIcons({
       phosphorBookmarkSimple,
       phosphorBriefcase,
+      phosphorEye,
       phosphorFireSimple,
+      phosphorQuestion,
       phosphorSparkle,
       phosphorStar,
       phosphorTrophy,
@@ -42,6 +47,13 @@ const TRENDING_ID = 'trending';
       [options]="feedOptions()"
       [label]="groupLabel()"
       (pick)="onFeed($event)"
+    />
+    <app-select
+      class="feed-select"
+      [options]="selectOptions()"
+      [value]="selectValue()"
+      [label]="groupLabel()"
+      (valueChange)="onSelect($event)"
     />
     <app-segmented
       class="toggles"
@@ -65,17 +77,25 @@ const TRENDING_ID = 'trending';
       margin-inline-start: auto;
     }
 
+    .feed-select {
+      display: none;
+    }
+
+    @media (max-width: 899px) {
+      .feeds {
+        display: none;
+      }
+
+      .feed-select {
+        display: block;
+        flex: 1 1 0;
+        min-width: 0;
+      }
+    }
+
     @media (max-width: 599px) {
       :host {
         gap: var(--space-2);
-      }
-
-      .feeds {
-        --segmented-padding: 0.375rem;
-        --segmented-text-size: 0.75rem;
-        --segmented-icon-display: none;
-        --segmented-label-display: none;
-        --segmented-short-display: inline;
       }
 
       .toggles {
@@ -90,15 +110,10 @@ const TRENDING_ID = 'trending';
       }
     }
 
-    @media (max-width: 411px) {
-      .feeds:lang(es) {
-        --segmented-padding: 0.1875rem;
-      }
-    }
-
     @media (min-width: 900px) {
       :host {
         justify-content: flex-start;
+        flex-wrap: nowrap;
       }
     }
   `,
@@ -117,17 +132,23 @@ export class FeedChips {
     Top: 'phosphorTrophy',
     New: 'phosphorSparkle',
     Best: 'phosphorStar',
+    Ask: 'phosphorQuestion',
+    Show: 'phosphorEye',
     Job: 'phosphorBriefcase',
   };
   private readonly feedLabels: Record<Feed, Signal<string>> = {
     Top: translateSignal('chips.all'),
     New: translateSignal('chips.new'),
     Best: translateSignal('chips.best'),
+    Ask: translateSignal('chips.ask'),
+    Show: translateSignal('chips.show'),
     Job: translateSignal('chips.jobs'),
   };
 
   private readonly shortLabels: Partial<Record<Feed, Signal<string>>> = {
     Top: translateSignal('chips.allShort'),
+    Ask: translateSignal('chips.askShort'),
+    Show: translateSignal('chips.showShort'),
   };
 
   protected readonly feedOptions = computed<SegmentedOption[]>(() => {
@@ -153,6 +174,24 @@ export class FeedChips {
     return [...feeds, savedOption];
   });
 
+  protected readonly selectOptions = computed<SelectOption[]>(() => {
+    const count = this.saved.count();
+    const feeds = FEEDS.map((feed) => ({ value: feed, label: this.feedLabels[feed]() }));
+    const savedOption = {
+      value: SAVED_ID,
+      label: `${this.savedLabel()} (${count})`,
+      disabled: count === 0 && !this.showSaved(),
+    };
+    return [...feeds, savedOption];
+  });
+
+  protected readonly selectValue = computed<string>(() => {
+    if (this.showSaved()) {
+      return SAVED_ID;
+    }
+    return this.store.query().feed;
+  });
+
   protected readonly toggleOptions = computed<SegmentedOption[]>(() => [
     {
       id: TRENDING_ID,
@@ -173,6 +212,10 @@ export class FeedChips {
     if (feed !== undefined) {
       this.store.setFeed(feed);
     }
+  }
+
+  protected onSelect(value: string): void {
+    this.onFeed({ id: value, selected: true });
   }
 
   protected onToggle(pick: SegmentedPick): void {

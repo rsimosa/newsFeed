@@ -42,6 +42,7 @@ export class AppPage {
   readonly go: Locator;
   readonly language: Locator;
   readonly chips: Locator;
+  readonly feedSelect: Locator;
   readonly trending: Locator;
   readonly search: Locator;
   readonly sort: Locator;
@@ -65,6 +66,7 @@ export class AppPage {
     this.go = this.pager.getByRole('button', { name: 'Go', exact: true });
     this.language = page.getByRole('combobox', { name: 'Language' });
     this.chips = page.getByRole('radiogroup', { name: 'Filter stories' });
+    this.feedSelect = page.getByRole('combobox', { name: 'Filter stories' });
     this.trending = page.getByRole('button', { name: 'Trending' });
     this.search = page.getByRole('searchbox', { name: 'Search' });
     this.sort = page.getByRole('combobox', { name: 'Sort by' });

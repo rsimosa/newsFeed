@@ -4,6 +4,8 @@ import { AppPage, captionText, PAGE_SIZE } from '../app-page.js';
 const FEEDS = [
   { chip: 'New', feed: 'new', list: 'new', total: 45 },
   { chip: 'Best', feed: 'best', list: 'best', total: 20 },
+  { chip: 'Ask HN', feed: 'ask', list: 'ask', total: 12 },
+  { chip: 'Show HN', feed: 'show', list: 'show', total: 12 },
   { chip: 'Jobs', feed: 'job', list: 'job', total: 6 },
 ] as const;
 
@@ -11,10 +13,10 @@ test('The chips show the feeds @e2e', async ({ page }) => {
   const app = new AppPage(page);
   await app.open();
 
-  for (const name of ['All stories', 'New', 'Best', 'Jobs']) {
+  for (const name of ['All stories', 'New', 'Best', 'Ask HN', 'Show HN', 'Jobs']) {
     await expect(app.chip(name)).toBeVisible();
   }
-  await expect(app.chips.getByRole('radio')).toHaveCount(5);
+  await expect(app.chips.getByRole('radio')).toHaveCount(7);
   await expect(app.savedChip).toBeDisabled();
   await expect(app.trending).toBeVisible();
   await expect(app.chip('All stories')).toHaveAttribute('aria-checked', 'true');
@@ -38,6 +40,35 @@ for (const { chip, feed, list, total } of FEEDS) {
     await expect(app.rows.first().locator('a.title')).toContainText(stories[0].title);
   });
 }
+
+test('The reader picks Ask HN in the feed select on a phone @e2e', async ({ page, fakeHn }) => {
+  const stories = await fakeHn.stories('ask');
+  await page.setViewportSize({ width: 360, height: 800 });
+  const app = new AppPage(page);
+  await app.open();
+  await expect(app.chips).toBeHidden();
+
+  await app.feedSelect.click();
+  await page.getByRole('option', { name: 'Ask HN', exact: true }).click();
+
+  await expect(page).toHaveURL(/feed=ask/);
+  await expect(app.feedSelect).toHaveText('Ask HN');
+  await expect(app.caption).toHaveText(captionText(1, PAGE_SIZE, stories.length));
+  await expect(app.rows.first().locator('a.title')).toContainText(stories[0].title);
+});
+
+test('The feed select keeps Saved off while nothing is saved @e2e', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  const app = new AppPage(page);
+  await app.open();
+
+  await app.feedSelect.click();
+
+  await expect(page.getByRole('option', { name: 'Saved (0)' })).toHaveAttribute(
+    'aria-disabled',
+    'true',
+  );
+});
 
 test('A feed link holds the feed @e2e', async ({ page, fakeHn }) => {
   const jobs = await fakeHn.stories('job');

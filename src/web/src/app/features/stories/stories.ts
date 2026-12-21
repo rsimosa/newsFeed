@@ -181,7 +181,8 @@ type View = 'Feed' | 'Saved';
     }
 
     .search {
-      width: 288px;
+      flex: 0 1 288px;
+      min-width: 160px;
     }
 
     .sort {
