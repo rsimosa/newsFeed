@@ -51,6 +51,11 @@ Each manager, accessor, and utility is one folder named for the component, for e
 - A failed load is not stored. A key with no kept value throws.
 - The cache holds at most `Cache:MaxEntries` entries. The value must be above 0, or the app does not start. When the cache is full, it removes the entries that expire first and logs a warning at most once a minute.
 - The cache logs each hit.
+### Registration
+
+- `AddAccessors(services, configuration)` in `NewsFeed.Accessors` is the only place that registers an accessor. It calls `AddUtilities` and registers `IStoriesAccessor` as a singleton `StoriesAccessor`.
+- `Program.cs` calls `AddAccessors` and registers `IFeedManager` as a scoped `FeedManager`.
+- `Api` references the manager interface, the manager service, `NewsFeed.Accessors`, `Common`, and `NewsFeed.Utilities`. It calls the manager only and never calls an accessor.
 
 ## Front end
 
