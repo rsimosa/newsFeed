@@ -68,6 +68,7 @@ The human check is off by default. To turn it on, set `Session__Required=true` b
 
 - Back end: run `scripts/mutation-dotnet.sh`.
 - Front end: run `pnpm mutation` in `src/web`.
+- In CI, mutation runs only when you start the `CI` workflow by hand and set the input `mutation`. A pull request never runs it.
 
 ## Repository layout
 

@@ -2,6 +2,11 @@ name: CI
 
 on:
   workflow_dispatch:
+    inputs:
+      mutation:
+        description: 'Also run the mutation jobs (slow). A pull request never runs them.'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -64,7 +69,7 @@ jobs:
 
   mutation:
     needs: changes
-    if: needs.changes.outputs.backend == 'true'
+    if: github.event_name == 'workflow_dispatch' && inputs.mutation && needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -86,7 +91,7 @@ jobs:
 
   mutation-web:
     needs: changes
-    if: needs.changes.outputs.web == 'true'
+    if: github.event_name == 'workflow_dispatch' && inputs.mutation && needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:

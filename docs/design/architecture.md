@@ -626,7 +626,7 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 - Each class logs through `ILog<T>` with a constant message template. The values are named fields. A string with `$` breaks the named fields.
 - A log field never holds a client address.
 - A catch block never swallows an exception: it logs it, handles it, or lets it go up.
-- CI (`ci.yml`) runs on each PR, each push to `main`, and each Monday at 06:00 UTC. `dotnet`: format check, strict build, tests, and package audit. `web`: lint, format check, tests, build, and package audit. `coverage`: a coverage report in a PR comment and on the `badges` branch. It does not block a PR.
+- CI (`ci.yml`) is meant to run the unit tests and the end-to-end tests on each PR and each push to `main`. `dotnet`: format check, strict build, tests, and package audit. `web`: lint, format check, tests, build, and package audit. `coverage`: a coverage report in a PR comment and on the `badges` branch. It does not block a PR. At this time the triggers are off, so the owner starts a run by hand.
 - The package audit fails the run only on the weekly run. On a PR it does not block. Warnings as errors run in CI only, so a local build on a new SDK does not fail.
 - Dependabot opens weekly update PRs for NuGet, npm, and GitHub Actions.
 - Pre-commit: format and lint on staged files. Pre-push: build and tests.
@@ -713,7 +713,7 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 - Run `pnpm mutation` in `src/web`. `scripts/mutation.sh` runs Stryker for each listed file with the spec of that file. It skips a file with no spec or not in the list. It keeps one cache and one HTML report for each file.
 - Thresholds: break below 60%, warn below 80%, good above 90%.
 - A surviving mutant means a weak test. We fix the test, not the threshold.
-- The CI job `mutation-web` runs on a web change and always uploads the HTML reports.
+- The CI job `mutation-web` runs only when the owner starts `ci.yml` by hand with the input `mutation` set. It uploads the HTML reports. A PR never runs it.
 - The pre-push hook runs `scripts/mutation.sh` on the changed `.ts` files in `src/web/src/app`. A changed spec maps to its source file.
 - `.stryker-cache`, `reports`, and the Stryker temp folder stay out of Git.
 
@@ -725,7 +725,7 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 - `scripts/mutation-dotnet.sh` restores the tool. It runs Stryker once for each row of its list, in `src/backend/<folder>/Tests`. A row names a test folder and a service project. It passes its arguments to Stryker. It writes the reports to `StrykerOutput/<project>`. It runs every row and exits with 1 if one row failed.
 - A project with tests gets a row in the list. A project with no tests gets no row.
 - A surviving mutant means a weak test. We fix the test, not the threshold.
-- The CI job `mutation` runs on a back-end change and always uploads the HTML reports as `mutation-reports`.
+- The CI job `mutation` runs only when the owner starts `ci.yml` by hand with the input `mutation` set. It uploads the HTML reports as `mutation-reports`. A PR never runs it.
 - The pre-push hook runs `scripts/mutation-dotnet.sh "--since:<base commit>"` when a pushed file ends in `.cs`.
 - When `Session:Required` is true, `HumanSessionMiddleware` answers `403` to each request under `/api/v1/stories` that has no valid session cookie, and does not call the next step. A valid cookie is renewed when less than half of its lifetime is left. The session endpoint and the static files need no session. When `Session:Required` is false, the middleware passes every request on and sets no cookie.
 
