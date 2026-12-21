@@ -24,6 +24,7 @@ The owner asks for work. A ticket states the work: one task for each PR. A featu
 | [0002](../adr/0002-hacker-news-lists-not-maxitem.md) | Six lists, not `maxitem.json`          | accepted |
 | [0003](../adr/0003-poll-hacker-news.md)              | Poll Hacker News, no streaming         | accepted |
 | [0004](../adr/0004-no-firebase-query-options.md)     | Fixed paths, no Firebase query options | accepted |
+| [0005](../adr/0005-cache-limit-10000-entries.md)     | Cache limit of 10,000 entries          | accepted |
 
 ## Backlog
 
