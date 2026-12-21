@@ -204,6 +204,9 @@ body {
 
 mat-form-field {
   --mat-form-field-container-text-size: 13px;
+  --mat-form-field-outlined-outline-color: var(--color-outline-variant);
+  --mat-form-field-outlined-hover-outline-color: var(--color-outline);
+  --mat-form-field-outlined-container-shape: var(--radius);
 }
 
 @media (max-width: 899px) {
