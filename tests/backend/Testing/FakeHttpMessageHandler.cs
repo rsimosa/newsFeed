@@ -29,6 +29,89 @@ public sealed class FakeHttpMessageHandler(Func<HttpRequestMessage, Cancellation
     }
 
     /// <summary>
+    /// Creates a handler that answers a story list and the items of the stories.
+    /// </summary>
+    /// <param name="listBody">The JSON body of the story list.</param>
+    /// <param name="itemBody">The function that builds the JSON body of an item from its number, or null for a normal story.</param>
+    /// <param name="updatesBody">The function that builds the answer to updates.json, or null for no updates.</param>
+    /// <returns>The handler.</returns>
+    public static FakeHttpMessageHandler Feed(string listBody, Func<long, string>? itemBody = null, Func<HttpResponseMessage>? updatesBody = null)
+    {
+        return new FakeHttpMessageHandler((request, _) =>
+        {
+            if (IsUpdates(request))
+            {
+                if (updatesBody is null)
+                {
+                    return Task.FromResult(Reply(System.Net.HttpStatusCode.OK, NoUpdates));
+                }
+
+                return Task.FromResult(updatesBody());
+            }
+
+            if (!IsItem(request))
+            {
+                return Task.FromResult(Reply(System.Net.HttpStatusCode.OK, listBody));
+            }
+
+            var id = ItemId(request);
+            var body = ItemJson(id);
+            if (itemBody is not null)
+            {
+                body = itemBody(id);
+            }
+
+            return Task.FromResult(Reply(System.Net.HttpStatusCode.OK, body));
+        });
+    }
+
+    /// <summary>
+    /// The body of updates.json when no item changed.
+    /// </summary>
+    public const string NoUpdates = """{"items":[],"profiles":[]}""";
+
+    /// <summary>
+    /// Tells whether a request is for updates.json.
+    /// </summary>
+    /// <param name="request">The request.</param>
+    /// <returns>True for an updates request.</returns>
+    public static bool IsUpdates(HttpRequestMessage request)
+    {
+        return request.RequestUri!.AbsolutePath.EndsWith("/updates.json", StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Tells whether a request is for one item.
+    /// </summary>
+    /// <param name="request">The request.</param>
+    /// <returns>True for an item request.</returns>
+    public static bool IsItem(HttpRequestMessage request)
+    {
+        return request.RequestUri!.AbsolutePath.Contains("/item/", StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Gets the item number of an item request.
+    /// </summary>
+    /// <param name="request">The request.</param>
+    /// <returns>The item number.</returns>
+    public static long ItemId(HttpRequestMessage request)
+    {
+        return long.Parse(request.RequestUri!.Segments[^1].Replace(".json", ""), System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>
+    /// Builds the JSON body of a normal story.
+    /// </summary>
+    /// <param name="id">The item number.</param>
+    /// <param name="title">The title.</param>
+    /// <returns>The JSON body.</returns>
+    public static string ItemJson(long id, string title = "Title")
+    {
+        return $$"""{"id":{{id}},"type":"story","by":"ann","time":1700000000,"title":"{{title}}"}""";
+    }
+
+    /// <summary>
     /// Builds an answer with a status code and a text body.
     /// </summary>
     /// <param name="status">The status code.</param>
