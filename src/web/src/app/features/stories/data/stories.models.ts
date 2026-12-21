@@ -65,3 +65,17 @@ export const PAGE_SIZE = 10;
 
 /** The state of a stories request: waiting, done, or failed. */
 export type StoriesStatus = 'loading' | 'loaded' | 'error';
+
+/** What the user asks for: one page of stories. */
+export interface StoriesQuery {
+  /** The number of the page, starting at 1. */
+  page: number;
+  /** The number of stories on a full page. The URL cannot set it. */
+  pageSize: number;
+}
+
+/** The query that the page uses when the URL has no query string. */
+export const DEFAULT_QUERY: StoriesQuery = {
+  page: 1,
+  pageSize: PAGE_SIZE,
+};
