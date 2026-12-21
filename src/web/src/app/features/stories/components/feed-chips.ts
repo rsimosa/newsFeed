@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, inject, Signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, model, Signal } from '@angular/core';
 import { translateSignal } from '@jsverse/transloco';
 import { provideIcons } from '@ng-icons/core';
 import {
+  phosphorBookmarkSimple,
   phosphorBriefcase,
   phosphorFireSimple,
   phosphorSparkle,
@@ -10,19 +11,23 @@ import {
 } from '@ng-icons/phosphor-icons/regular';
 import { Segmented, SegmentedOption, SegmentedPick } from '../../../shared/segmented/segmented';
 import { FEEDS, Feed } from '../data/stories.models';
+import { SavedStore } from '../data/saved.store';
 import { StoriesStore } from '../data/stories.store';
 
+const SAVED_ID = 'saved';
 const TRENDING_ID = 'trending';
 
 /**
- * The controls of the stories page: a segmented control with one chip for each feed, and the
- * Trending toggle beside it. They hold no state. The URL query is the source of what is on.
+ * The controls of the stories page: a segmented control with the feeds and Saved, and the Trending
+ * toggle beside it. Saved is one more choice in the group, so it replaces the feed. It is off while
+ * nothing is saved. Trending narrows the feed or the saved stories.
  */
 @Component({
   selector: 'app-feed-chips',
   imports: [Segmented],
   providers: [
     provideIcons({
+      phosphorBookmarkSimple,
       phosphorBriefcase,
       phosphorFireSimple,
       phosphorSparkle,
@@ -72,9 +77,13 @@ const TRENDING_ID = 'trending';
 })
 export class FeedChips {
   private readonly store = inject(StoriesStore);
+  private readonly saved = inject(SavedStore);
 
+  /** True while the list shows only the saved stories. */
+  readonly showSaved = model(false);
   protected readonly groupLabel = translateSignal('chips.label');
   protected readonly togglesLabel = translateSignal('chips.options');
+  private readonly savedLabel = translateSignal('chips.saved');
   private readonly trendingLabel = translateSignal('chips.trending');
   private readonly feedIcons: Record<Feed, string> = {
     Top: 'phosphorTrophy',
@@ -94,15 +103,26 @@ export class FeedChips {
   };
 
   protected readonly feedOptions = computed<SegmentedOption[]>(() => {
-    const current = this.store.query().feed;
-    return FEEDS.map((feed) => ({
+    const query = this.store.query();
+    const saved = this.showSaved();
+    const feeds = FEEDS.map((feed) => ({
       id: feed,
       label: this.feedLabels[feed](),
       icon: this.feedIcons[feed],
-      selected: current === feed,
+      selected: !saved && query.feed === feed,
       showLabel: true,
       shortLabel: this.shortLabels[feed]?.(),
     }));
+    const savedOption = {
+      id: SAVED_ID,
+      label: this.savedLabel(),
+      icon: 'phosphorBookmarkSimple',
+      selected: saved,
+      count: this.saved.count(),
+      showLabel: true,
+      disabled: this.saved.count() === 0 && !saved,
+    };
+    return [...feeds, savedOption];
   });
 
   protected readonly toggleOptions = computed<SegmentedOption[]>(() => [
@@ -116,6 +136,11 @@ export class FeedChips {
   ]);
 
   protected onFeed(pick: SegmentedPick): void {
+    if (pick.id === SAVED_ID) {
+      this.showSaved.set(true);
+      return;
+    }
+    this.showSaved.set(false);
     const feed = FEEDS.find((candidate) => candidate === pick.id);
     if (feed !== undefined) {
       this.store.setFeed(feed);
