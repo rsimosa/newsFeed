@@ -286,6 +286,7 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 | `core/i18n/`                               | `language.service`, `transloco-bundled-loader`, `en.json`, `es.json` |
 | `core/human-check/`                        | `human-check`, `human-check.interceptor`                             |
 | `app.ts`, `app.config.ts`, `app.routes.ts` | The shell (the router outlet), the providers, and the routes         |
+| `features/stories/data/`                   | `updated-time`: the age of the data as text                          |
 
 ### App shell
 
@@ -293,6 +294,7 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - The brand is the icon `phosphorLinkSimple` and the text of the key `app.brand`.
 - The skip link moves the focus to the element with the id `stories-list`. A plain fragment link would leave the page, because of the base `href`.
 - The skip link shows only when it has the focus.
+- The header shows `<span class="updated">` with the key `header.updated` when `StoriesStore.updatedAt` has a value.
 
 ### Names
 
@@ -325,10 +327,13 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 ### Stories store
 
 - `StoriesStore` (`features/stories/data`) is provided in root. It holds an `rxResource` whose stream calls `StoriesApiClient.stories(query)`. It loads when the store is created and when the URL query changes.
-- It exposes six read-only signals: `query`, `result` (the last `StoriesResponse`), `status` (`StoriesStatus`), `refreshing`, `isEmpty`, and `error`.
+- It exposes eight read-only signals: `query`, `result` (the last `StoriesResponse`), `status` (`StoriesStatus`), `refreshing`, `isEmpty`, `error`, `updatedAt`, and `isStale`.
 - `status` is `error` after a failed call, `loading` while no result exists, and `loaded` otherwise. `isEmpty` is true when the status is `loaded` and the page has no stories.
 - `error` is the `ApiError` that `toApiError` gives, or `undefined`. `retry()` loads again and clears the error.
 - Components read state from the store and never call the API client.
+- `updatedAt` and `isStale` read the last loaded page and keep their value while the next page loads.
+- `UpdatedTime` (`features/stories/data`) is provided in root. Its signal `time` is empty when there is no `updatedAt`. Otherwise it is `formatRelativeTime` of `updatedAt` in the active language. A clock signal updates each second. The reference time is the later of now and `updatedAt`, so a server clock that runs ahead shows 0 sec.
+- `app-stories` shows `<p class="stale" role="status">` with the icon `phosphorWarningCircle` and the key `header.stale` when `isStale` is true. The icon has `aria-hidden`.
 
 ### List state in the URL
 
