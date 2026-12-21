@@ -112,3 +112,51 @@ body {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.state-host {
+  display: grid;
+  min-height: var(--state-min-height, 240px);
+  place-items: center;
+}
+
+.state {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  max-width: 100%;
+  padding: var(--space-6) var(--space-4);
+  overflow-wrap: anywhere;
+  text-align: center;
+  animation: state-fade-in 220ms ease;
+}
+
+.state-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 9999px;
+  background: var(--color-surface-container);
+  color: var(--color-on-surface-variant);
+  font-size: 28px;
+}
+
+.state-message {
+  margin: 0;
+  color: var(--color-on-surface);
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+}
+
+.state-hint {
+  margin: 0;
+  color: var(--color-on-surface-variant);
+}
+
+@keyframes state-fade-in {
+  from {
+    opacity: 0;
+  }
+}
