@@ -197,6 +197,14 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - `humanCheckInterceptor` waits for `HumanCheck.ensure()` before each call to `/api/v1/`. It does not guard `/api/v1/session` or any other path.
 - When `ensure()` fails, the call fails with that error and the app sends no call to the API.
 - The code reads no field of the session answer.
+### Language
+
+- `LanguageService` (`core/i18n`) holds the active language. The first language is the saved one, then the browser language when the app has a file for it, then English.
+- The choice is saved in `localStorage` under the key `newsfeed.language`. `setLanguage` writes it. A saved value that is not a language of the app is ignored.
+- `readStored` and `writeStored` (`core/stored-value`) read and write `localStorage`. A blocked storage gives `null` on read and a write does nothing.
+- `app-select` (`shared/select`) wraps `mat-select`. Its inputs are `options`, `value`, `label`, and `busy`. Its output is `valueChange`. It holds no state.
+- `app-language-switch` (`shared/language-switch`) is an `app-select` of the two languages. Each language shows in its own language. The label is the key `language.label`. The header holds it.
+- The mutation run of `language.service.ts` also runs `language-switch.spec.ts`.
 
 ## Crosscutting rules
 
