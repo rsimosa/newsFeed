@@ -57,6 +57,8 @@ export const UNRENDERED: Record<string, string> = {
   [`${APP}/features/stories/data/stories-api-client.ts`]: 'HTTP client.',
   [`${APP}/features/stories/data/stories.models.ts`]: 'Types.',
   [`${APP}/features/stories/data/stories.store.ts`]: 'State, no markup.',
+  [`${APP}/features/stories/data/saved-list.ts`]: 'No page uses it.',
+  [`${APP}/features/stories/data/saved.store.ts`]: 'No page uses it.',
   [`${APP}/features/stories/components/empty-state.ts`]: 'The empty page is not captured.',
   [`${APP}/shared/segmented/segmented.ts`]: 'No page uses it.',
   [`${APP}/testing/fake-storage.ts`]: 'Test helper.',
