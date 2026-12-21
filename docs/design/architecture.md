@@ -146,6 +146,7 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 | ------------------------------------------ | -------------------------------------------------------------------- |
 | `core/http/`                               | `api-client`, `api-config`, `api-error`                              |
 | `core/i18n/`                               | `language.service`, `transloco-bundled-loader`, `en.json`, `es.json` |
+| `core/human-check/`                        | `human-check`, `human-check.interceptor`                             |
 | `app.ts`, `app.config.ts`, `app.routes.ts` | The shell (the router outlet), the providers, and the routes         |
 
 ### App shell
@@ -189,6 +190,13 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - `status` is `error` after a failed call, `loading` while no result exists, and `loaded` otherwise. `isEmpty` is true when the status is `loaded` and the page has no stories.
 - `error` is the `ApiError` that `toApiError` gives, or `undefined`. `retry()` loads again and clears the error.
 - Components read state from the store and never call the API client.
+
+### Human check
+
+- `HumanCheck` (`core/human-check`) sends `GET /api/v1/session` once and keeps the answer. A later call does not ask again. A failed call is not kept, so the next call asks again.
+- `humanCheckInterceptor` waits for `HumanCheck.ensure()` before each call to `/api/v1/`. It does not guard `/api/v1/session` or any other path.
+- When `ensure()` fails, the call fails with that error and the app sends no call to the API.
+- The code reads no field of the session answer.
 
 ## Crosscutting rules
 
