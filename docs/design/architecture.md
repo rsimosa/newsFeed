@@ -82,10 +82,27 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - `AddAccessors` registers the options, the keyed client, and `HackerNewsHttpClient`.
 ### Human session middleware
 
-`HumanSessionMiddleware` in `Api` handles `GET /api/v1/session`. The path match ignores the case and a final slash. It passes every other request to the next step. `UseHumanSession` adds it after `UseApi` and before `MapApi`.
+`HumanSessionMiddleware` in `Api` handles `GET` and `POST /api/v1/session`. The path match ignores the case and a final slash. It passes every other request to the next step. `UseHumanSession` adds it after `UseApi` and before `MapApi`.
 
-- The answer is a `SessionResponse` as JSON with `Cache-Control: no-store`: `Required` false, `SiteKey` empty, `ScriptUrl` empty, and `Active` true. The web app reads it to learn that no human check is required.
-- The endpoint is public. It holds no secret and sets no cookie.
+- The answer to `GET` is a `SessionResponse` as JSON with `Cache-Control: no-store`. `Required` is the setting `Session:Required`. `SiteKey` and `ScriptUrl` come from `HumanVerification` when `Required` is true, and are empty when it is false. `Active` is true when no session is required or the cookie is valid. The web app reads it to learn whether a human check is required.
+- The endpoint is public. It holds no secret. `GET` sets no cookie.
+- `POST` reads a `SessionRequest` with `ChallengeToken`. A body that is not JSON, has no JSON content type, or is empty gives 400 problem details, with no call to the verification service.
+- When `Required` is true, `POST` gives the token and the client address to `IHumanVerifier.VerifyAsync`. A token that does not pass gives 403 problem details and no cookie. A token that passes gives 204 and a cookie from `SessionCookie.Open`.
+- When `Required` is false, `POST` gives 204, sets no cookie, and does not call the verification service.
+- A `NewsFeedException` from the verifier gives 503 with `Retry-After: 5`, through `NewsFeedExceptionHandler`.
+- A method other than `GET` and `POST` gives 405 with `Allow: GET, POST`.
+
+### Session cookie
+
+`SessionCookie` in `Api` has `Open`, `IsValid`, and `Renew`. `AddHumanSession` registers it as a singleton, with `SessionPolicyOptions`. `Program.cs` calls `AddHumanSession`.
+
+- The cookie `nf_session` holds the issue time, the expiry time, and an HMAC-SHA256 of both. The key is `Session:SigningKey`. The cookie is `HttpOnly` and `SameSite=Strict`, has `Path=/api`, and has `Secure` on HTTPS. `Max-Age` is the time that is left.
+- `IsValid` is true when `Required` is false, or when the cookie has a correct signature and has not expired. A broken cookie gives false and never throws.
+- `Renew` sets a new cookie when `Required` is true, the cookie is valid, and less than half of `Lifetime` is left. The new expiry is the earlier of now plus `Lifetime` and the issue time plus `AbsoluteLifetime`.
+- The section `Session` has `Required` (false by default), `Lifetime` (24 hours by default), `AbsoluteLifetime` (7 days by default), and `SigningKey`.
+- `Lifetime` must be above zero. `AbsoluteLifetime` must be above `Lifetime`. `SigningKey` must have at least 32 characters when `Required` is true. The app does not start when a setting is not valid.
+- When `Required` is false and `SigningKey` is empty, the app makes a random key at start.
+- Every instance needs the same `SigningKey`. A new key ends all sessions.
 
 ### Human verification
 
@@ -314,6 +331,8 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - The workflow `.github/workflows/smoke.yml` runs the project `smoke` each day at 05:00 UTC, and by hand (`workflow_dispatch`) with the required input `url`. It has the permission `contents: read`, holds no key, and needs no Azure credential.
 - The URL comes from the input `url`, or from the repository variable `SMOKE_URL`. When the URL is empty, the workflow prints a notice and skips every other step. Otherwise it installs the packages of `tests/e2e` and Chromium, and runs the project with `E2E_BASE_URL` set to the URL.
 - The workflow uploads `playwright-report` and `test-results` as artifacts, also when the test fails.
+- The repository holds no signing key and no secret key. The keys of a running app come from the release pipeline.
+- The session cookie `nf_session` is `HttpOnly` and `SameSite=Strict`, and is limited to `/api`. A script cannot read it.
 
 ### Resilience of web service calls
 
@@ -344,3 +363,11 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - A surviving mutant means a weak test. We fix the test, not the threshold.
 - The CI job `mutation` runs on a back-end change and always uploads the HTML reports as `mutation-reports`.
 - The pre-push hook runs `scripts/mutation-dotnet.sh "--since:<base commit>"` when a pushed file ends in `.cs`.
+
+## Runtime view
+
+Each flow has one sequence diagram. Open the file in Excalidraw.
+
+| Flow                         | Diagram                                                                |
+| ---------------------------- | ---------------------------------------------------------------------- |
+| Open a session (human check) | [04-open-a-session.excalidraw](sequences/04-open-a-session.excalidraw) |
