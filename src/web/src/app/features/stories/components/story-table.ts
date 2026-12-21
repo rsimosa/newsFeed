@@ -7,6 +7,7 @@ import {
   linkedSignal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { phosphorArrowFatUp, phosphorChatCircle } from '@ng-icons/phosphor-icons/regular';
@@ -39,122 +40,141 @@ function domainOf(url: string | null): string {
 
 /**
  * The stories as a table: rank, title with its domain, points, comments, age, and actions.
- * Below 900px each row is a card.
+ * While busy, a progress bar runs. Below 900px each row is a card.
  */
 @Component({
   selector: 'app-story-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatTableModule, NgIcon, StoryActions, StoryComments, StoryTitle, TranslocoPipe],
+  imports: [
+    MatProgressBar,
+    MatTableModule,
+    NgIcon,
+    StoryActions,
+    StoryComments,
+    StoryTitle,
+    TranslocoPipe,
+  ],
   providers: [provideIcons({ phosphorArrowFatUp, phosphorChatCircle })],
   template: `
-    <table mat-table multiTemplateDataRows [dataSource]="rows()" [trackBy]="trackRow">
-      <caption id="story-table-caption">
-        {{
-          caption()
-        }}
-      </caption>
+    <div class="wrap">
+      @if (busy()) {
+        <mat-progress-bar class="progress" mode="indeterminate" aria-hidden="true" />
+      }
+      <table
+        mat-table
+        multiTemplateDataRows
+        [dataSource]="rows()"
+        [trackBy]="trackRow"
+        [attr.aria-busy]="busy() || null"
+      >
+        <caption id="story-table-caption">
+          {{
+            caption()
+          }}
+        </caption>
 
-      <ng-container matColumnDef="rank">
-        <th mat-header-cell *matHeaderCellDef scope="col" class="c-rank">{{ rankLabel() }}</th>
-        <td mat-cell *matCellDef="let row" class="c-rank">{{ row.rank }}</td>
-      </ng-container>
+        <ng-container matColumnDef="rank">
+          <th mat-header-cell *matHeaderCellDef scope="col" class="c-rank">{{ rankLabel() }}</th>
+          <td mat-cell *matCellDef="let row" class="c-rank">{{ row.rank }}</td>
+        </ng-container>
 
-      <ng-container matColumnDef="story">
-        <th mat-header-cell *matHeaderCellDef scope="col" class="c-story">{{ storyLabel() }}</th>
-        <td mat-cell *matCellDef="let row" class="c-story">
-          <app-story-title
-            [title]="row.story.title"
-            [link]="row.link"
-            [author]="row.story.author"
-            [rank]="row.rank"
-            [domain]="row.domain"
-            [age]="row.age"
-          />
-        </td>
-      </ng-container>
+        <ng-container matColumnDef="story">
+          <th mat-header-cell *matHeaderCellDef scope="col" class="c-story">{{ storyLabel() }}</th>
+          <td mat-cell *matCellDef="let row" class="c-story">
+            <app-story-title
+              [title]="row.story.title"
+              [link]="row.link"
+              [author]="row.story.author"
+              [rank]="row.rank"
+              [domain]="row.domain"
+              [age]="row.age"
+            />
+          </td>
+        </ng-container>
 
-      <ng-container matColumnDef="points">
-        <th mat-header-cell *matHeaderCellDef scope="col" class="c-points num">
-          {{ pointsLabel() }}
-        </th>
-        <td mat-cell *matCellDef="let row" class="c-points num">
-          <span class="points"
-            ><ng-icon name="phosphorArrowFatUp" aria-hidden="true" /><span
-              class="visually-hidden"
-              >{{ pointsLabel() }}</span
-            >{{ row.story.points }}</span
-          >
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="comments">
-        <th mat-header-cell *matHeaderCellDef scope="col" class="c-comments num">
-          {{ commentsLabel() }}
-        </th>
-        <td mat-cell *matCellDef="let row" class="c-comments num">
-          <a
-            class="comments"
-            [href]="row.story.discussionUrl"
-            [attr.aria-label]="row.commentsKey | transloco: { count: row.story.commentCount }"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <ng-icon name="phosphorChatCircle" aria-hidden="true" />
-            {{ row.story.commentCount }}
-          </a>
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="posted">
-        <th mat-header-cell *matHeaderCellDef scope="col" class="c-posted num">
-          {{ postedLabel() }}
-        </th>
-        <td mat-cell *matCellDef="let row" class="c-posted num">{{ row.age }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="actions">
-        <th mat-header-cell *matHeaderCellDef scope="col" class="c-actions num">
-          {{ actionsLabel() }}
-        </th>
-        <td mat-cell *matCellDef="let row" class="c-actions num">
-          <app-story-actions
-            [story]="row.story"
-            [detailsId]="row.detailsId"
-            [open]="expanded().has(row.story.id)"
-            (toggled)="toggle(row.story.id)"
-          />
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="details">
-        <td mat-cell *matCellDef="let row" [attr.colspan]="columns.length" class="details-cell">
-          @if (expanded().has(row.story.id) || closing().has(row.story.id)) {
-            <div
-              class="reveal"
-              [class.closing]="!expanded().has(row.story.id)"
-              (transitionend)="finishCloseOnFade(row.story.id, $event)"
+        <ng-container matColumnDef="points">
+          <th mat-header-cell *matHeaderCellDef scope="col" class="c-points num">
+            {{ pointsLabel() }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="c-points num">
+            <span class="points"
+              ><ng-icon name="phosphorArrowFatUp" aria-hidden="true" /><span
+                class="visually-hidden"
+                >{{ pointsLabel() }}</span
+              >{{ row.story.points }}</span
             >
-              <div class="clip">
-                <app-story-comments
-                  [storyId]="row.story.id"
-                  [discussionUrl]="row.story.discussionUrl"
-                />
-              </div>
-            </div>
-          }
-        </td>
-      </ng-container>
+          </td>
+        </ng-container>
 
-      <tr mat-header-row class="head" *matHeaderRowDef="columns"></tr>
-      <tr mat-row *matRowDef="let row; columns: columns" class="row"></tr>
-      <tr
-        mat-row
-        *matRowDef="let row; columns: ['details']"
-        class="details"
-        [id]="row.detailsId"
-        [class.open]="expanded().has(row.story.id) || closing().has(row.story.id)"
-      ></tr>
-    </table>
+        <ng-container matColumnDef="comments">
+          <th mat-header-cell *matHeaderCellDef scope="col" class="c-comments num">
+            {{ commentsLabel() }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="c-comments num">
+            <a
+              class="comments"
+              [href]="row.story.discussionUrl"
+              [attr.aria-label]="row.commentsKey | transloco: { count: row.story.commentCount }"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <ng-icon name="phosphorChatCircle" aria-hidden="true" />
+              {{ row.story.commentCount }}
+            </a>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="posted">
+          <th mat-header-cell *matHeaderCellDef scope="col" class="c-posted num">
+            {{ postedLabel() }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="c-posted num">{{ row.age }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef scope="col" class="c-actions num">
+            {{ actionsLabel() }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="c-actions num">
+            <app-story-actions
+              [story]="row.story"
+              [detailsId]="row.detailsId"
+              [open]="expanded().has(row.story.id)"
+              (toggled)="toggle(row.story.id)"
+            />
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="details">
+          <td mat-cell *matCellDef="let row" [attr.colspan]="columns.length" class="details-cell">
+            @if (expanded().has(row.story.id) || closing().has(row.story.id)) {
+              <div
+                class="reveal"
+                [class.closing]="!expanded().has(row.story.id)"
+                (transitionend)="finishCloseOnFade(row.story.id, $event)"
+              >
+                <div class="clip">
+                  <app-story-comments
+                    [storyId]="row.story.id"
+                    [discussionUrl]="row.story.discussionUrl"
+                  />
+                </div>
+              </div>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row class="head" *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns" class="row"></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: ['details']"
+          class="details"
+          [id]="row.detailsId"
+          [class.open]="expanded().has(row.story.id) || closing().has(row.story.id)"
+        ></tr>
+      </table>
+    </div>
   `,
   styles: `
     :host {
@@ -170,6 +190,11 @@ function domainOf(url: string | null): string {
       --mat-icon-button-state-layer-size: 32px;
       --mat-icon-button-icon-size: 18px;
       --mat-icon-button-icon-color: var(--color-on-surface-variant);
+    }
+
+    .wrap {
+      position: relative;
+      overflow: hidden;
     }
 
     table {
@@ -235,6 +260,7 @@ function domainOf(url: string | null): string {
     .row {
       height: var(--row-height);
       border-bottom: 1px solid var(--color-outline-variant);
+      transition: opacity 180ms ease;
     }
 
     td {
@@ -328,6 +354,14 @@ function domainOf(url: string | null): string {
       }
     }
 
+    .progress {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline: 0;
+      --mat-progress-bar-track-height: 3px;
+      --mat-progress-bar-active-indicator-height: 3px;
+    }
+
     @media (hover: hover) and (pointer: fine) {
       .row:hover {
         background: color-mix(in srgb, var(--color-primary) 4%, transparent);
@@ -346,6 +380,12 @@ function domainOf(url: string | null): string {
 
       .c-actions {
         width: 164px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .progress {
+        opacity: 0.4;
       }
     }
 
@@ -425,6 +465,9 @@ export class StoryTable {
 
   /** The caption text, for example "Showing 1-10 of 45 stories". */
   readonly caption = input.required<string>();
+
+  /** True while new data loads. */
+  readonly busy = input(false);
 
   protected readonly rankLabel = translateSignal('table.rank');
   protected readonly storyLabel = translateSignal('table.story');
