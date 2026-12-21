@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+need() {
+  command -v "$1" >/dev/null 2>&1 || { echo "pre-commit: $1 is not installed. $2" >&2; exit 1; }
+}
+
+staged() {
+  git diff --cached --name-only --diff-filter=ACMR -- "$@"
+}
+
+cs_files="$(staged '*.cs')"
+web_files="$(staged 'src/web/*.ts' 'src/web/*.html' 'src/web/*.css' 'src/web/*.json' | sed 's#^src/web/##')"
+
+if [ -n "$cs_files" ]; then
+  need dotnet "Install the .NET SDK from global.json."
+  echo "$cs_files" | xargs dotnet format --no-restore --verify-no-changes --include
+fi
+
+if [ -n "$web_files" ]; then
+  need pnpm "Run: corepack enable"
+  echo "$web_files" | (cd src/web && xargs pnpm exec prettier --check)
+  lint_files="$(echo "$web_files" | grep -E '\.(ts|html)$' || true)"
+  if [ -n "$lint_files" ]; then
+    echo "$lint_files" | (cd src/web && xargs pnpm exec eslint)
+  fi
+fi
