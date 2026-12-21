@@ -81,12 +81,14 @@ export const SORTS = ['rank', 'points', 'comments', 'newest'] as const;
 /** The order of the stories. */
 export type SortOrder = (typeof SORTS)[number];
 
-/** What the user asks for: one page of stories from a feed, with an order and a link filter. */
+/** What the user asks for: one page of stories from a feed, with search, order, and filters. */
 export interface StoriesQuery {
   /** The number of the page, starting at 1. */
   page: number;
   /** The number of stories on a full page. The URL cannot set it. */
   pageSize: number;
+  /** The text to search for. Empty means no search. */
+  search: string;
   /** The order of the stories. */
   sort: SortOrder;
   /** True to keep only the stories that have a link. */
@@ -101,6 +103,7 @@ export interface StoriesQuery {
 export const DEFAULT_QUERY: StoriesQuery = {
   page: 1,
   pageSize: PAGE_SIZE,
+  search: '',
   sort: 'rank',
   hasLink: false,
   feed: DEFAULT_FEED,

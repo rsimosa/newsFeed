@@ -9,6 +9,9 @@ import {
   StoriesQuery,
 } from './stories.models';
 
+/** The most characters of a search text. */
+export const SEARCH_MAX_LENGTH = 100;
+
 const POSITIVE_INTEGER = /^[1-9]\d*$/;
 
 function pageFrom(value: string | null): number {
@@ -36,6 +39,7 @@ export function queryFromParams(params: Pick<ParamMap, 'get'>): StoriesQuery {
   return {
     page: pageFrom(params.get('page')),
     pageSize: DEFAULT_QUERY.pageSize,
+    search: (params.get('search') ?? DEFAULT_QUERY.search).slice(0, SEARCH_MAX_LENGTH),
     sort: sortFrom(params.get('sort')),
     hasLink: params.get('hasLink') === 'true',
     feed: feedFrom(params.get('feed')),
@@ -54,11 +58,13 @@ function unlessDefault<T>(value: T, defaultValue: T): string | undefined {
 /**
  * Writes a stories query as URL query parameters.
  * A value that equals the default is undefined, so the default URL has no query string.
- * The feed is lowercase in the URL. Trending and the link filter are in the URL only when they are on.
+ * The feed is lowercase in the URL. The search text is in the URL only when it is not empty.
+ * Trending and the link filter are in the URL only when they are on.
  */
 export function queryToParams(query: StoriesQuery): Record<string, string | undefined> {
   return {
     page: unlessDefault(query.page, DEFAULT_QUERY.page),
+    search: unlessDefault(query.search, DEFAULT_QUERY.search),
     sort: unlessDefault(query.sort, DEFAULT_QUERY.sort),
     hasLink: unlessDefault(query.hasLink, DEFAULT_QUERY.hasLink),
     feed: unlessDefault(query.feed, DEFAULT_FEED)?.toLowerCase(),

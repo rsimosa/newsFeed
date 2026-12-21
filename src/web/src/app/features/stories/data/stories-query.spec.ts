@@ -1,5 +1,5 @@
 import { convertToParamMap } from '@angular/router';
-import { queryFromParams, queryToParams } from './stories-query';
+import { queryFromParams, queryToParams, SEARCH_MAX_LENGTH } from './stories-query';
 import { DEFAULT_QUERY, StoriesQuery } from './stories.models';
 
 describe('stories query', () => {
@@ -11,6 +11,7 @@ describe('stories query', () => {
     expect(queryFromParams(convertToParamMap({ page: '2' }))).toEqual({
       page: 2,
       pageSize: 10,
+      search: '',
       sort: 'rank',
       hasLink: false,
       feed: 'Top',
@@ -44,12 +45,28 @@ describe('stories query', () => {
 
   it('omits every default value', () => {
     expect(queryToParams(DEFAULT_QUERY)).toEqual({
+      search: undefined,
       page: undefined,
       sort: undefined,
       hasLink: undefined,
       feed: undefined,
       trending: undefined,
     });
+  });
+
+  it('reads the search text', () => {
+    expect(queryFromParams(convertToParamMap({ search: 'rust' })).search).toBe('rust');
+  });
+
+  it('cuts a search longer than the API limit', () => {
+    const search = 'x'.repeat(SEARCH_MAX_LENGTH + 20);
+    expect(queryFromParams(convertToParamMap({ search })).search).toBe(
+      'x'.repeat(SEARCH_MAX_LENGTH),
+    );
+  });
+
+  it('omits an empty search from the URL', () => {
+    expect(queryToParams({ ...DEFAULT_QUERY, search: '' })['search']).toBeUndefined();
   });
 
   it('reads trending true only for the text true', () => {
@@ -72,10 +89,11 @@ describe('stories query', () => {
     expect(queryFromParams(convertToParamMap({ hasLink: '1' })).hasLink).toBe(false);
   });
 
-  it('round trips a page, a sort, the link filter, a feed, and Trending', () => {
+  it('round trips a search, a page, a sort, the link filter, a feed, and Trending', () => {
     const query: StoriesQuery = {
       page: 3,
       pageSize: 10,
+      search: 'go',
       sort: 'comments',
       hasLink: true,
       feed: 'Job',
@@ -83,6 +101,7 @@ describe('stories query', () => {
     };
     const params = queryToParams(query);
     expect(params).toEqual({
+      search: 'go',
       page: '3',
       sort: 'comments',
       hasLink: 'true',

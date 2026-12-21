@@ -263,6 +263,14 @@ describe('StoriesApiClient', () => {
     http.expectOne(`/api/v1/stories?page=1&pageSize=10&sort=${expected}&feed=Top`).flush(RESPONSE);
   });
 
+  it('sends search only when it is not empty', () => {
+    api.stories({ ...DEFAULT_QUERY, search: 'rust' }).subscribe();
+
+    http
+      .expectOne('/api/v1/stories?page=1&pageSize=10&sort=Rank&feed=Top&search=rust')
+      .flush(RESPONSE);
+  });
+
   it('sends hasLink only when it is on', () => {
     api.stories({ ...DEFAULT_QUERY, hasLink: true }).subscribe();
 
