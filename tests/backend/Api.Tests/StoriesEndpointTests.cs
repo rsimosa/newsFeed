@@ -3,6 +3,7 @@ using System.Text.Json;
 using NewsFeed.Common;
 using NewsFeed.Managers;
 using NSubstitute;
+using NSubstitute.ExceptionExtensions;
 
 namespace NewsFeed.Api.Tests;
 
@@ -101,5 +102,87 @@ public sealed class StoriesEndpointTests : IDisposable
         var item = body.RootElement.GetProperty("items").EnumerateArray().Single();
         Assert.Equal("9", item.GetProperty("id").GetString());
         Assert.Equal("Nice", item.GetProperty("text").GetString());
+    }
+
+    /// <summary>
+    /// The page and the page size of the query string reach the manager, and the defaults are page 1 and 10 stories.
+    /// </summary>
+    /// <param name="query">The query string.</param>
+    /// <param name="page">The expected page number.</param>
+    /// <param name="pageSize">The expected page size.</param>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Theory]
+    [InlineData("", 1, 10)]
+    [InlineData("?page=7", 7, 10)]
+    [InlineData("?pageSize=50", 1, 50)]
+    [InlineData("?page=3&pageSize=5", 3, 5)]
+    public async Task PageParametersReachTheManager(string query, int page, int pageSize)
+    {
+        factory.Manager.GetStoriesAsync(Arg.Any<GetStoriesCriteria>()).Returns(EmptyPage(page, pageSize, 60));
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync("/api/v1/stories" + query);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        await factory.Manager.Received(1).GetStoriesAsync(Arg.Is<GetStoriesCriteria>(criteria => criteria.Query.Page == page && criteria.Query.PageSize == pageSize));
+    }
+
+    /// <summary>
+    /// A page after the last page has no stories and still has the total and the page count.
+    /// </summary>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Fact]
+    public async Task PageAfterTheLastPageKeepsTheTotals()
+    {
+        factory.Manager.GetStoriesAsync(Arg.Any<GetStoriesCriteria>()).Returns(EmptyPage(7, 10, 60));
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync("/api/v1/stories?page=7");
+        using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+
+        var root = body.RootElement;
+        Assert.Empty(root.GetProperty("items").EnumerateArray());
+        Assert.Equal(60, root.GetProperty("total").GetInt32());
+        Assert.Equal(7, root.GetProperty("page").GetInt32());
+        Assert.Equal(10, root.GetProperty("pageSize").GetInt32());
+        Assert.Equal(6, root.GetProperty("pageCount").GetInt32());
+    }
+
+    /// <summary>
+    /// A page size that the manager rejects gives 400 with a problem document that names the field.
+    /// </summary>
+    /// <param name="size">The page size.</param>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(51)]
+    public async Task PageSizeOutsideTheLimitsReturnsProblem(int size)
+    {
+        var errors = new Dictionary<string, string[]> { ["pageSize"] = ["The page size must be between 1 and 50."] };
+        factory.Manager.GetStoriesAsync(Arg.Any<GetStoriesCriteria>()).ThrowsAsync(new RequestNotValidException(errors));
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync("/api/v1/stories?pageSize=" + size);
+        using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        Assert.True(body.RootElement.GetProperty("errors").TryGetProperty("pageSize", out _));
+    }
+
+    private static GetStoriesResult EmptyPage(int page, int pageSize, int total)
+    {
+        return new GetStoriesResult
+        {
+            Page = new StoriesPage
+            {
+                Stories = [],
+                Total = total,
+                PageCount = (total + pageSize - 1) / pageSize,
+                Page = page,
+                PageSize = pageSize,
+                UpdatedAt = Time,
+            },
+        };
     }
 }
