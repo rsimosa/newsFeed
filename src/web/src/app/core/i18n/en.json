@@ -26,6 +26,13 @@
     "empty": "No comments to show yet.",
     "readAll": "Read the full discussion"
   },
+  "filter": {
+    "label": "Sort by",
+    "newest": "Newest first",
+    "rank": "Top ranked",
+    "points": "Most points",
+    "comments": "Most discussed"
+  },
   "paging": {
     "label": "Pages",
     "first": "First",

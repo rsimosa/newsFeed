@@ -26,6 +26,13 @@
     "empty": "Aún no hay comentarios que mostrar.",
     "readAll": "Leer la discusión completa"
   },
+  "filter": {
+    "label": "Ordenar por",
+    "newest": "Más recientes primero",
+    "rank": "Mejor clasificadas",
+    "points": "Más puntos",
+    "comments": "Más comentadas"
+  },
   "paging": {
     "label": "Páginas",
     "first": "Primera",
