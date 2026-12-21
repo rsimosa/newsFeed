@@ -74,6 +74,11 @@ import { AuthorStore } from './data/author.store';
             <span>{{ stale() }}</span>
           </p>
         }
+      } @else if (store.status() === 'loading') {
+        <div class="profile-wait" aria-hidden="true">
+          <span class="bar wide"></span>
+          <span class="bar"></span>
+        </div>
       }
       <app-search-field
         class="search"
@@ -187,6 +192,25 @@ import { AuthorStore } from './data/author.store';
     .cap-note {
       margin: 0;
       color: var(--color-on-surface-variant);
+    }
+
+    .profile-wait {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .profile-wait .bar {
+      display: block;
+      width: 40%;
+      height: 24px;
+      border-radius: var(--radius);
+      background: var(--color-surface-container);
+    }
+
+    .profile-wait .wide {
+      width: 70%;
     }
 
     .about {

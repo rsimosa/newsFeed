@@ -244,6 +244,21 @@ describe('AuthorPage', () => {
     expect(live.textContent).toBe('Loading author');
   });
 
+  it('shows a placeholder for the profile while it loads and none after', async () => {
+    const waiting = await setup({ profile: NEVER, settle: false });
+    expect(waiting.element.querySelector('.profile-wait')).not.toBeNull();
+    expect(waiting.element.querySelector('p.meta')).toBeNull();
+    TestBed.resetTestingModule();
+    const loaded = await setup();
+    expect(loaded.element.querySelector('.profile-wait')).toBeNull();
+    expect(loaded.element.querySelector('p.meta')).not.toBeNull();
+  });
+
+  it('shows no placeholder when the profile failed', async () => {
+    const { element } = await setup({ profile: unavailable() });
+    expect(element.querySelector('.profile-wait')).toBeNull();
+  });
+
   it('clears the busy mark and the loading text when the data has loaded', async () => {
     const { element } = await setup();
     expect(element.querySelector('.card')!.getAttribute('aria-busy')).toBe('false');
