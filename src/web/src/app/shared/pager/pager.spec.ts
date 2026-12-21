@@ -61,6 +61,70 @@ describe('Pager', () => {
     expect(input().max).toBe('3');
   });
 
+  describe('the jump sheet', () => {
+    const pill = (): HTMLButtonElement => element.querySelector('button.compact')!;
+    const sheet = (): Element | null => element.querySelector('.go-group.open');
+
+    it('opens from the status button, with the input focused', async () => {
+      render(2, 5);
+      expect(pill().getAttribute('aria-expanded')).toBe('false');
+      expect(sheet()).toBeNull();
+      pill().click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(pill().getAttribute('aria-expanded')).toBe('true');
+      expect(sheet()).not.toBeNull();
+      expect(document.activeElement).toBe(input());
+    });
+
+    it('closes on Escape and returns the focus to the status button', () => {
+      render(2, 5);
+      pill().click();
+      fixture.detectChanges();
+      const focus = vi.spyOn(pill(), 'focus');
+      input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      fixture.detectChanges();
+      expect(sheet()).toBeNull();
+      expect(focus).toHaveBeenCalledTimes(1);
+    });
+
+    it('closes after a page is typed, and asks for that page', () => {
+      render(2, 5);
+      pill().click();
+      fixture.detectChanges();
+      go('4');
+      fixture.detectChanges();
+      expect(emitted).toEqual([4]);
+      expect(sheet()).toBeNull();
+    });
+
+    it('does not let the Enter key press the status button after the sheet closes', () => {
+      render(2, 5);
+      pill().click();
+      fixture.detectChanges();
+      input().value = '3';
+      const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+      input().dispatchEvent(enter);
+      expect(enter.defaultPrevented).toBe(true);
+      expect(emitted).toEqual([3]);
+    });
+
+    it('is disabled before the first page loads', () => {
+      render(0, 0);
+      expect(pill().disabled).toBe(true);
+    });
+
+    it('is disabled when there is only one page', () => {
+      render(1, 1);
+      expect(pill().disabled).toBe(true);
+    });
+
+    it('is enabled when there is more than one page', () => {
+      render(1, 2);
+      expect(pill().disabled).toBe(false);
+    });
+  });
+
   it('shows an icon and a text label on First, Previous, Next and Last', () => {
     render(2, 3);
     const icons = {
@@ -185,6 +249,12 @@ describe('Pager', () => {
     render(0, 0);
     rerender(0, 0);
     expect(live()).toBe('');
+    expect(element.querySelector('.compact')!.textContent?.trim()).toBe('');
+  });
+
+  it('shows the short status in the compact text', () => {
+    render(2, 3);
+    expect(element.querySelector('.compact')!.textContent?.trim()).toBe('2 / 3');
   });
 
   it('stays silent when pageCount is 0 after a change', () => {

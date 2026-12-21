@@ -44,6 +44,7 @@
     "page": "Página {{page}}",
     "goTo": "Ir a la página",
     "go": "Ir",
+    "short": "{{page}} / {{pageCount}}",
     "status": "Página {{page}} de {{pageCount}}",
     "summary": "Página {{page}} de {{pageCount}}, {{total}} enlaces en total"
   },

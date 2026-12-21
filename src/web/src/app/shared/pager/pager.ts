@@ -22,6 +22,7 @@ import {
   phosphorCaretDoubleRight,
   phosphorCaretLeft,
   phosphorCaretRight,
+  phosphorCaretUp,
 } from '@ng-icons/phosphor-icons/regular';
 import { pageWindow } from './page-window';
 
@@ -39,6 +40,7 @@ import { pageWindow } from './page-window';
       phosphorCaretDoubleRight,
       phosphorCaretLeft,
       phosphorCaretRight,
+      phosphorCaretUp,
     }),
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,7 +56,7 @@ import { pageWindow } from './page-window';
           <button
             matButton="outlined"
             type="button"
-            class="control"
+            class="control wide"
             [disabled]="atStart()"
             (click)="goToPage(1)"
           >
@@ -71,7 +73,23 @@ import { pageWindow } from './page-window';
             <ng-icon name="phosphorCaretLeft" aria-hidden="true" />
             <span class="label">{{ previous() }}</span>
           </button>
-          <ol class="pages">
+          <button
+            matButton="outlined"
+            type="button"
+            class="control compact"
+            aria-haspopup="dialog"
+            aria-controls="jump-sheet"
+            [attr.aria-expanded]="jumpOpen()"
+            [attr.aria-label]="shortStatus() + ', ' + goTo()"
+            [disabled]="!hasManyPages()"
+            (click)="toggleJump()"
+          >
+            @if (hasPages()) {
+              {{ shortStatus() }}
+            }
+            <ng-icon name="phosphorCaretUp" aria-hidden="true" />
+          </button>
+          <ol class="pages wide">
             @for (item of items(); track $index) {
               <li>
                 @if (item === 'ellipsis') {
@@ -104,7 +122,7 @@ import { pageWindow } from './page-window';
           <button
             matButton="outlined"
             type="button"
-            class="control"
+            class="control wide"
             [disabled]="atEnd()"
             (click)="goToPage(pageCount())"
           >
@@ -112,7 +130,14 @@ import { pageWindow } from './page-window';
             <ng-icon name="phosphorCaretDoubleRight" aria-hidden="true" />
           </button>
         </div>
-        <div class="go-group" role="group" [attr.aria-label]="goTo()">
+        <div
+          id="jump-sheet"
+          class="go-group"
+          role="group"
+          [class.open]="jumpOpen()"
+          [attr.aria-label]="goTo()"
+          (keydown.escape)="closeJump()"
+        >
           <mat-form-field class="go-to" appearance="outline" subscriptSizing="dynamic">
             <input
               #goInput
@@ -222,6 +247,14 @@ import { pageWindow } from './page-window';
       --mat-form-field-container-text-size: 13px;
     }
 
+    .compact {
+      display: none;
+      color: var(--color-on-surface-variant);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
     .pager[aria-busy='true'] .control {
       cursor: progress;
     }
@@ -248,13 +281,78 @@ import { pageWindow } from './page-window';
         clip-path: inset(50%);
         white-space: nowrap;
       }
+    }
 
+    @media (max-width: 1199px) {
       .summary {
         display: none;
       }
 
       .pager {
         justify-content: flex-end;
+      }
+    }
+
+    @media (max-width: 899px) {
+      .control {
+        --mat-button-outlined-container-height: 44px;
+        --mat-button-filled-container-height: 44px;
+        min-width: 44px;
+      }
+
+      .go-to {
+        --mat-form-field-container-height: 44px;
+        --mat-form-field-container-vertical-padding: 10px;
+      }
+
+      .pages.wide,
+      .summary {
+        display: none;
+      }
+
+      .compact {
+        display: inline-flex;
+        flex: 1 1 auto;
+        max-width: 200px;
+        font-family: var(--font-mono);
+      }
+
+      .pager {
+        position: relative;
+      }
+
+      .go-group {
+        display: none;
+      }
+
+      .go-group.open {
+        display: flex;
+        position: absolute;
+        inset-inline: 0;
+        bottom: calc(100% + var(--space-2));
+        justify-content: center;
+        padding: var(--space-3);
+        border: 1px solid var(--color-outline-variant);
+        border-radius: var(--radius-lg);
+        background: var(--color-surface-lowest);
+        box-shadow: 0 4px 16px color-mix(in srgb, var(--color-on-surface) 14%, transparent);
+      }
+
+      .pager,
+      .controls {
+        flex: 1 1 auto;
+        min-width: 0;
+        gap: var(--space-2);
+      }
+
+      .nav-group {
+        flex: 1 1 auto;
+        min-width: 0;
+        justify-content: space-between;
+      }
+
+      .go-group {
+        flex: none;
       }
     }
   `,
@@ -264,6 +362,7 @@ export class Pager {
   readonly page = input(0);
   /** The number of pages. Zero means no page has loaded. */
   readonly pageCount = input(0);
+  /** The number of stories on all pages. */
   /** The text above the buttons, for example the page and the total. The parent writes it, so the pager holds no copy about stories. */
   readonly summary = input('');
   /** True while a page loads. The buttons stay enabled. */
@@ -277,10 +376,13 @@ export class Pager {
   private readonly injector = inject(Injector);
   private readonly announce = signal(false);
 
+  protected readonly jumpOpen = signal(false);
+
   protected readonly items = computed(() => pageWindow(this.page(), this.pageCount()));
   protected readonly atStart = computed(() => this.page() <= 1);
   protected readonly atEnd = computed(() => this.page() >= this.pageCount());
   protected readonly hasPages = computed(() => this.page() >= 1 && this.pageCount() >= 1);
+  protected readonly hasManyPages = computed(() => this.pageCount() > 1);
   protected readonly navLabel = translateSignal('paging.label');
   protected readonly first = translateSignal('paging.first');
   protected readonly previous = translateSignal('paging.previous');
@@ -289,6 +391,10 @@ export class Pager {
   protected readonly goTo = translateSignal('paging.goTo');
   protected readonly go = translateSignal('paging.go');
   protected readonly status = translateSignal('paging.status', {
+    page: this.page,
+    pageCount: this.pageCount,
+  });
+  protected readonly shortStatus = translateSignal('paging.short', {
     page: this.page,
     pageCount: this.pageCount,
   });
@@ -312,11 +418,30 @@ export class Pager {
     this.pageChange.emit(page);
   }
 
+  /** Opens or closes the jump sheet of the phone layout. Opening moves the focus to the input. */
+  protected toggleJump(): void {
+    this.jumpOpen.update((open) => !open);
+    if (this.jumpOpen()) {
+      afterNextRender(() => this.host.querySelector<HTMLInputElement>('.go-group input')?.focus(), {
+        injector: this.injector,
+      });
+    }
+  }
+
+  /** Closes the jump sheet and returns the focus to the button that opened it. */
+  protected closeJump(): void {
+    if (this.jumpOpen()) {
+      this.jumpOpen.set(false);
+      this.host.querySelector<HTMLButtonElement>('button.compact')?.focus();
+    }
+  }
+
   /** Asks for the typed page, kept inside 1 to pageCount. An empty or invalid value does nothing. */
   protected submit(value: number): void {
     if (!Number.isFinite(value) || this.pageCount() < 1) {
       return;
     }
+    this.closeJump();
     const target = Math.min(Math.max(Math.trunc(value), 1), this.pageCount());
     this.requested = target !== this.page();
     this.pageChange.emit(target);
