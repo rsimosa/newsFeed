@@ -1,20 +1,39 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { phosphorCaretDown } from '@ng-icons/phosphor-icons/regular';
+import { phosphorBookmarkSimple, phosphorCaretDown } from '@ng-icons/phosphor-icons/regular';
+import { phosphorBookmarkSimpleFill } from '@ng-icons/phosphor-icons/fill';
 import { translateSignal } from '@jsverse/transloco';
+import { SavedStore } from '../data/saved.store';
 import { StoryItem } from '../data/stories.models';
 
 /**
- * The comments arrow of a story row: it shows or hides the comments.
- * Below 900px the arrow takes the grid area of the card that the table defines.
+ * The buttons of a story row: save or unsave the story, and show or hide the comments.
+ * Below 900px the buttons take the grid areas of the card that the table defines.
  */
 @Component({
   selector: 'app-story-actions',
   imports: [MatIconButton, NgIcon],
-  providers: [provideIcons({ phosphorCaretDown })],
+  providers: [
+    provideIcons({ phosphorBookmarkSimple, phosphorBookmarkSimpleFill, phosphorCaretDown }),
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    @let isSaved = savedStore.isSaved(story().id);
+    <button
+      matIconButton
+      type="button"
+      class="bookmark"
+      [class.saved]="isSaved"
+      [attr.aria-pressed]="isSaved"
+      [attr.aria-label]="isSaved ? unsaveLabel() : saveLabel()"
+      (click)="savedStore.toggle(story())"
+    >
+      <ng-icon
+        [name]="isSaved ? 'phosphorBookmarkSimpleFill' : 'phosphorBookmarkSimple'"
+        aria-hidden="true"
+      />
+    </button>
     <button
       matIconButton
       type="button"
@@ -44,6 +63,10 @@ import { StoryItem } from '../data/stories.models';
       transform: rotate(180deg);
     }
 
+    .bookmark.saved {
+      --mat-icon-button-icon-color: var(--color-primary);
+    }
+
     @media (prefers-reduced-motion: no-preference) {
       .expand ng-icon {
         transition: transform 200ms var(--ease-out);
@@ -51,7 +74,8 @@ import { StoryItem } from '../data/stories.models';
     }
 
     @media (pointer: coarse) {
-      .expand {
+      .expand,
+      .bookmark {
         --mat-icon-button-state-layer-size: 44px;
       }
     }
@@ -61,6 +85,10 @@ import { StoryItem } from '../data/stories.models';
         display: contents;
       }
 
+      .bookmark {
+        grid-area: bookmark;
+      }
+
       .expand {
         grid-area: expand;
       }
@@ -68,12 +96,16 @@ import { StoryItem } from '../data/stories.models';
   `,
 })
 export class StoryActions {
+  protected readonly savedStore = inject(SavedStore);
+
   readonly story = input.required<StoryItem>();
   readonly detailsId = input.required<string>();
   readonly open = input.required<boolean>();
 
   readonly toggled = output();
 
+  protected readonly saveLabel = translateSignal('table.save');
+  protected readonly unsaveLabel = translateSignal('table.unsave');
   protected readonly showCommentsLabel = translateSignal('table.showComments');
   protected readonly hideCommentsLabel = translateSignal('table.hideComments');
 }

@@ -374,11 +374,11 @@ function domainOf(url: string | null): string {
 
       .row {
         display: grid;
-        grid-template-columns: auto auto 1fr auto;
+        grid-template-columns: auto auto 1fr auto auto;
         grid-template-areas:
-          'title title title title'
-          'meta meta meta meta'
-          'points comments . expand';
+          'title title title title title'
+          'meta meta meta meta meta'
+          'points comments . bookmark expand';
         align-items: center;
         gap: var(--space-2);
         height: auto;

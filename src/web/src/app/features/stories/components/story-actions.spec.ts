@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { fakeStorage } from '../../../testing/fake-storage';
 import { translocoTesting } from '../../../testing/transloco-testing';
 import { StoryItem } from '../data/stories.models';
 import { StoryActions } from './story-actions';
@@ -28,6 +29,14 @@ async function render(item: StoryItem, open = false) {
 }
 
 describe('StoryActions', () => {
+  beforeEach(() => {
+    vi.stubGlobal('localStorage', fakeStorage());
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it('names the comments button after its state and links it to the details row', async () => {
     const { element } = await render(story, true);
     const button = element.querySelector('button.expand')!;
@@ -42,6 +51,28 @@ describe('StoryActions', () => {
     fixture.componentInstance.toggled.subscribe(toggled);
     element.querySelector<HTMLButtonElement>('button.expand')!.click();
     expect(toggled).toHaveBeenCalledTimes(1);
+  });
+
+  it('puts the bookmark button before the comments button', async () => {
+    const { element } = await render(story);
+    const classes = [...element.querySelectorAll('button')].map((b) => b.className);
+    expect(classes.findIndex((c) => c.includes('bookmark'))).toBeLessThan(
+      classes.findIndex((c) => c.includes('expand')),
+    );
+  });
+
+  it('saves and unsaves the story with the bookmark button', async () => {
+    const { fixture, element } = await render(story);
+    const bookmark = element.querySelector<HTMLButtonElement>('button.bookmark')!;
+    expect(bookmark.getAttribute('aria-pressed')).toBe('false');
+    expect(bookmark.getAttribute('aria-label')).toBe('Save link');
+    bookmark.click();
+    fixture.detectChanges();
+    expect(bookmark.getAttribute('aria-pressed')).toBe('true');
+    expect(bookmark.getAttribute('aria-label')).toBe('Remove bookmark');
+    bookmark.click();
+    fixture.detectChanges();
+    expect(bookmark.getAttribute('aria-pressed')).toBe('false');
   });
 
   it.each([
