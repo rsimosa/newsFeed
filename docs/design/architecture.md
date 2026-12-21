@@ -14,6 +14,23 @@ Sections follow the arc42 template (https://docs.arc42.org/home/), reduced to wh
 | `Api.Tests` | The tests of the API over HTTP, with `WebApplicationFactory`                   | `Api`   |
 | `Common`    | Enums, constants, DTOs, `CriteriaBase` and the exceptions shared by all layers | Nothing |
 
+### Component layout
+
+Each manager, accessor, and utility is one folder named for the component:
+
+- `Interface` holds the `.csproj` and `I<Component>.cs` only.
+- `Contracts` holds the criteria and results of the component, one type for each file. The Interface project compiles this folder, so a caller references only the Interface project.
+- `Service` holds the `.csproj`. The base file `<Class>.cs` has the constructor, the fields, and only the helpers that two or more operations share. `Handlers` has one partial file for each interface method, named `<Class>.<Operation>.cs`. A helper that one operation uses stays in that file. Other classes (options, mapper, rules) sit at the root or in a named folder.
+
+### Data types
+
+- Inside the app, every service operation takes one **criteria** object and returns one **result** record. A criteria class inherits `CriteriaBase`, which carries the `CancellationToken`, so a method has no token parameter.
+- Each layer has its own criteria and result types. A private helper takes plain parameters.
+
+| Role    | Criteria                                    | Result                                  |
+| ------- | ------------------------------------------- | --------------------------------------- |
+| Manager | `GetStoriesCriteria`, `GetCommentsCriteria` | `GetStoriesResult`, `GetCommentsResult` |
+
 ## Front end
 
 ### Libraries (checked 2026-12-16)
