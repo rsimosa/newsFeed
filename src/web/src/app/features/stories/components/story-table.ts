@@ -239,6 +239,10 @@ function domainOf(url: string | null): string {
         overflow: visible;
       }
 
+      .head {
+        display: none;
+      }
+
       .row {
         display: grid;
         grid-template-columns: auto auto 1fr;
