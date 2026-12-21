@@ -87,6 +87,18 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - The answer is a `SessionResponse` as JSON with `Cache-Control: no-store`: `Required` false, `SiteKey` empty, `ScriptUrl` empty, and `Active` true. The web app reads it to learn that no human check is required.
 - The endpoint is public. It holds no secret and sets no cookie.
 
+### Human verification
+
+`IHumanVerifier` in `Api` has `VerifyAsync(VerifyHumanCriteria)` and returns a `bool`. The interface hides which service makes the challenge. `TurnstileVerifier` implements it for Cloudflare Turnstile. `AddHumanVerification` registers it as a singleton.
+
+- `VerifyHumanCriteria` derives from `CriteriaBase` and has `ChallengeToken` and `RemoteIp`. `TurnstileRequest` and `TurnstileResponse` are the body of `siteverify` and its answer.
+- `TurnstileVerifier` posts the request with the keyed `IHttpClient` named `Turnstile`. It does not retry the POST. It sends `remoteip` only when the address is known.
+- A token that is empty or longer than 2048 characters gives `false` with no call to the service. A token that the service refuses gives `false`.
+- A service that does not answer, or answers with an empty body, gives a `NewsFeedException`. It never counts as a pass. A cancel by the caller stays a cancel.
+- The section `HumanVerification` has `SiteKey`, `SecretKey`, `VerifyUrl`, and `ScriptUrl`. `VerifyUrl` is an absolute https address that ends with a slash. Plain http is allowed for a loopback host only. `ScriptUrl` is an absolute https address.
+- `SiteKey` and `SecretKey` are required only when `Session:Required` is true. The repository holds no key. The app does not start when a setting is not valid.
+- The log never holds a client address or a key.
+
 ## Data and cache
 
 ### The cache
