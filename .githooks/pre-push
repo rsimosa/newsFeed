@@ -22,7 +22,7 @@ $(git diff --name-only "$base" "$local_sha")"
   since="$base"
 done
 
-(cd backend && dotnet build -v q && dotnet test unit.slnf --no-build -v q)
+(cd backend && dotnet build -v q && dotnet test tests/unit.slnf --no-build -v q)
 pnpm --dir webapp test
 
 web_files="$(echo "$changed" | grep -E '^webapp/src/app/.*\.ts$' | sed -e 's#^webapp/##' -e 's#\.spec\.ts$#.ts#' | sort -u || true)"

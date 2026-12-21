@@ -1,6 +1,6 @@
 {
   "solution": {
-    "path": "NewsFeed.sln",
+    "path": "../NewsFeed.sln",
     "projects": [
       "src/Accessors/Extensions/NewsFeed.Accessors.csproj",
       "src/Accessors/HackerNewsClient/NewsFeed.Accessors.HackerNewsClient.csproj",

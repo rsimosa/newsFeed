@@ -52,7 +52,7 @@ The human check is off by default. To turn it on, set `Session__Required=true` b
 
 ## Test
 
-- Back end, unit tests: run `dotnet test unit.slnf` in `backend`. These tests do not start the real app. The pre-push hook runs this command.
+- Back end, unit tests: run `dotnet test tests/unit.slnf` in `backend`. These tests do not start the real app. The pre-push hook runs this command.
 - Back end, integration tests: run `dotnet test tests/Api.IntegrationTests` in `backend`. These tests start the real app.
 - Front end: run `pnpm test` in `webapp`.
 - End to end: run `pnpm test` in `webapp/tests/e2e`. The run builds the web app when a source file is newer than the build.
