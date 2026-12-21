@@ -31,3 +31,7 @@ Sections follow the arc42 template (https://docs.arc42.org/home/), reduced to wh
 
 - `kebab-case` files, `PascalCase` classes, and a TSDoc summary on each exported class, function, and service.
 - All commands use pnpm. Never use npm or yarn.
+
+## Crosscutting rules
+
+- Pre-commit: format and lint on staged files. Pre-push: build and tests.
