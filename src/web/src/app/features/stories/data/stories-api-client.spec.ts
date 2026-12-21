@@ -257,4 +257,78 @@ describe('StoriesApiClient', () => {
 
     http.expectOne('/api/v1/stories?page=1&pageSize=10&feed=Top&trending=true').flush(RESPONSE);
   });
+
+  describe('comments', () => {
+    const COMMENTS_URL = '/api/v1/stories/1/comments';
+    const FIVE_MINUTES = 300_000;
+    const body = {
+      items: [{ id: '9', author: 'ann', time: '2026-06-01T11:00:00Z', text: 'hi' }],
+    };
+
+    function loadComments(id = '1'): { count: number | undefined } {
+      const seen: { count: number | undefined } = { count: undefined };
+      api.comments(id).subscribe((value) => (seen.count = value.items.length));
+      return seen;
+    }
+
+    it('gets the comments of a story', () => {
+      const seen = loadComments();
+      const req = http.expectOne(COMMENTS_URL);
+      expect(req.request.method).toBe('GET');
+      req.flush(body);
+      expect(seen.count).toBe(1);
+    });
+
+    it('serves a second call within five minutes from the cache', () => {
+      loadComments();
+      http.expectOne(COMMENTS_URL).flush(body);
+      vi.setSystemTime(BASE + FIVE_MINUTES - 1_000);
+      const again = loadComments();
+      http.expectNone(COMMENTS_URL);
+      expect(again.count).toBe(1);
+    });
+
+    it('asks again at exactly five minutes', () => {
+      loadComments();
+      http.expectOne(COMMENTS_URL).flush(body);
+      vi.setSystemTime(BASE + FIVE_MINUTES);
+      loadComments();
+      http.expectOne(COMMENTS_URL).flush(body);
+    });
+
+    it('does not cache an error and does not retry it', () => {
+      api.comments('1').subscribe({ error: () => undefined });
+      http.expectOne(COMMENTS_URL).flush(null, { status: 503, statusText: 'x' });
+      http.expectNone(COMMENTS_URL);
+      loadComments();
+      http.expectOne(COMMENTS_URL).flush(body);
+    });
+
+    it('moves a refreshed story to the newest place', () => {
+      for (let n = 1; n <= 40; n++) {
+        loadComments(`${n}`);
+        http.expectOne(`/api/v1/stories/${n}/comments`).flush(body);
+      }
+      vi.setSystemTime(BASE + FIVE_MINUTES + 1_000);
+      loadComments('1');
+      http.expectOne(COMMENTS_URL).flush(body);
+      loadComments('41');
+      http.expectOne('/api/v1/stories/41/comments').flush(body);
+      loadComments('1');
+      http.expectNone(COMMENTS_URL);
+    });
+
+    it('keeps at most 40 stories and drops the oldest', () => {
+      for (let n = 1; n <= 41; n++) {
+        loadComments(`${n}`);
+        http.expectOne(`/api/v1/stories/${n}/comments`).flush(body);
+      }
+      loadComments('41');
+      http.expectNone('/api/v1/stories/41/comments');
+      loadComments('2');
+      http.expectNone('/api/v1/stories/2/comments');
+      loadComments('1');
+      http.expectOne(COMMENTS_URL).flush(body);
+    });
+  });
 });

@@ -2,16 +2,22 @@ import { HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable, of, tap } from 'rxjs';
 import { ApiClient } from '../../../core/http/api-client';
-import { StoriesQuery, StoriesResponse } from './stories.models';
+import { CommentsResponse, StoriesQuery, StoriesResponse } from './stories.models';
 
 const FRESH_FOR_MS = 300_000;
 const MIN_KEEP_MS = 5_000;
 const MAX_ENTRIES = 40;
 const STORAGE_KEY = 'newsfeed.pages';
+const COMMENTS_FRESH_FOR_MS = 300_000;
 
 interface CachedPage {
   expiresAt: number;
   response: StoriesResponse;
+}
+
+interface CachedComments {
+  expiresAt: number;
+  response: CommentsResponse;
 }
 
 function loadPages(): Map<string, CachedPage> {
@@ -31,6 +37,7 @@ function loadPages(): Map<string, CachedPage> {
 export class StoriesApiClient {
   private readonly api = inject(ApiClient);
   private readonly pages = loadPages();
+  private readonly commentsByStory = new Map<string, CachedComments>();
 
   /** Gets one page of stories of a feed. A page that the cache holds comes without a request. The parameter trending is sent only when it filters. */
   stories(query: StoriesQuery): Observable<StoriesResponse> {
@@ -83,6 +90,28 @@ export class StoriesApiClient {
       return true;
     } catch {
       return false;
+    }
+  }
+
+  /** Gets the first comments of a story. They stay cached for five minutes. A failed request is not cached. */
+  comments(storyId: string): Observable<CommentsResponse> {
+    const cached = this.commentsByStory.get(storyId);
+    if (cached !== undefined && cached.expiresAt > Date.now()) {
+      return of(cached.response);
+    }
+    return this.api
+      .get<CommentsResponse>(`/stories/${encodeURIComponent(storyId)}/comments`, 0)
+      .pipe(tap((response) => this.keepComments(storyId, response)));
+  }
+
+  private keepComments(storyId: string, response: CommentsResponse): void {
+    this.commentsByStory.delete(storyId);
+    this.commentsByStory.set(storyId, { expiresAt: Date.now() + COMMENTS_FRESH_FOR_MS, response });
+    for (const oldKey of this.commentsByStory.keys()) {
+      if (this.commentsByStory.size <= MAX_ENTRIES) {
+        break;
+      }
+      this.commentsByStory.delete(oldKey);
     }
   }
 }
