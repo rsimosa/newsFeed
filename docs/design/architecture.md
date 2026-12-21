@@ -71,6 +71,10 @@ Each manager, accessor, and utility is one folder named for the component, for e
 
 ## Crosscutting rules
 
+- `ILog<T>` has `Information`, `Warning`, and `Failure` (the Error level). The template stays a template, so the values are named fields in the log. An exception goes as an exception, not as text in the message. `AddUtilities()` registers `ILog<>` as a singleton.
+- Each class logs through `ILog<T>` with a constant message template. The values are named fields. A string with `$` breaks the named fields.
+- A log field never holds a client address.
+- A catch block never swallows an exception: it logs it, handles it, or lets it go up.
 - CI (`ci.yml`) runs on each PR, each push to `main`, and each Monday at 06:00 UTC. `dotnet`: format check, strict build, tests, and package audit. `web`: lint, format check, tests, build, and package audit. `coverage`: a coverage report in a PR comment and on the `badges` branch. It does not block a PR.
 - The package audit fails the run only on the weekly run. On a PR it does not block. Warnings as errors run in CI only, so a local build on a new SDK does not fail.
 - Dependabot opens weekly update PRs for NuGet, npm, and GitHub Actions.
