@@ -77,7 +77,7 @@ type View = 'Feed' | 'Saved';
           [maxLength]="searchMaxLength"
           (valueChange)="store.setSearch($event)"
         />
-        <app-sort-select class="sort" [busy]="store.refreshing()" />
+        <app-sort-select class="sort" [busy]="isBusy()" />
       </div>
     </div>
     <div class="card">
@@ -106,7 +106,7 @@ type View = 'Feed' | 'Saved';
             [page]="page()"
             [pageCount]="pageCount()"
             [summary]="pagerSummary()"
-            [busy]="store.refreshing()"
+            [busy]="isBusy()"
             (pageChange)="onPageChange($event)"
           />
         </div>
@@ -303,16 +303,16 @@ export class Stories {
   });
   protected readonly pageCount = computed(() => this.listing()?.pageCount ?? 0);
   private readonly total = computed(() => this.listing()?.total ?? 0);
+  protected readonly isBusy = computed(() => !this.isSaved() && this.store.refreshing());
   private readonly isSlow = signal(false);
   private readonly watchSlow = effect((onCleanup) => {
-    if (!this.store.refreshing()) {
+    if (!this.isBusy()) {
       this.isSlow.set(false);
       return;
     }
     const timer = setTimeout(() => this.isSlow.set(true), SLOW_AFTER_MS);
     onCleanup(() => clearTimeout(timer));
   });
-  protected readonly isBusy = computed(() => !this.isSaved() && this.store.refreshing());
   protected readonly showSkeleton = computed(
     () => !this.isSaved() && (this.store.status() === 'loading' || this.isSlow()),
   );

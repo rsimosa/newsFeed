@@ -289,6 +289,17 @@ describe('Stories', () => {
       );
     });
 
+    it('keeps the pager idle while the feed refreshes', async () => {
+      const { fixture, store, element } = setup('loaded', response);
+      TestBed.inject(SavedStore).toggle(saved);
+      await fixture.whenStable();
+      chip(element, SAVED_CHIP).click();
+      await fixture.whenStable();
+      store.refreshing.set(true);
+      await fixture.whenStable();
+      expect(element.querySelector('nav')!.getAttribute('aria-busy')).toBe('false');
+    });
+
     it('shows the feed again and resumes the store when a feed chip is clicked', async () => {
       const { fixture, store, element } = setup('loaded', response);
       TestBed.inject(SavedStore).toggle(saved);
