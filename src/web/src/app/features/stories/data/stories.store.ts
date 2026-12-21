@@ -1,15 +1,19 @@
 import { computed, inject, Injectable, linkedSignal, signal } from '@angular/core';
-import { rxResource, toSignal } from '@angular/core/rxjs-interop';
+import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
+import { debounceTime, filter, Subject } from 'rxjs';
 import { StoriesApiClient } from './stories-api-client';
 import { ApiError, toApiError } from '../../../core/http/api-error';
 import { queryFromParams, queryToParams } from './stories-query';
 import { Feed, SortOrder, StoriesQuery, StoriesResponse, StoriesStatus } from './stories.models';
 
+const SEARCH_DEBOUNCE_MS = 300;
+
 /**
  * Holds the stories list state. The URL query is the source of truth: each change goes
  * through a navigation, and the new URL loads the data. A new query cancels the request in flight.
- * Navigation adds a history entry, so Back returns to the previous page.
+ * Navigation adds a history entry, so Back returns to the previous page. The debounced typing
+ * replaces the entry instead, so a burst of keystrokes does not fill the history.
  */
 @Injectable({ providedIn: 'root' })
 export class StoriesStore {
@@ -18,6 +22,7 @@ export class StoriesStore {
   private readonly params = toSignal(inject(ActivatedRoute).queryParamMap, {
     requireSync: true,
   });
+  private readonly typed = new Subject<string>();
   private readonly resource = rxResource({
     params: () => {
       if (this.paused()) {
@@ -33,6 +38,9 @@ export class StoriesStore {
 
   /** The current query, read from the URL. */
   readonly query = computed<StoriesQuery>(() => queryFromParams(this.params()));
+
+  /** The text in the search box. It follows the URL when the URL changes. */
+  readonly searchText = linkedSignal(() => this.query().search);
 
   /**
    * The last page of stories that loaded. It stays while a new query loads, so the table keeps
@@ -91,6 +99,27 @@ export class StoriesStore {
     }
     return toApiError(this.resource.error());
   });
+
+  constructor() {
+    this.typed
+      .pipe(
+        debounceTime(SEARCH_DEBOUNCE_MS),
+        filter((text) => text !== this.query().search),
+        takeUntilDestroyed(),
+      )
+      .subscribe((text) => {
+        void this.router.navigate([], {
+          queryParams: queryToParams({ ...this.query(), search: text, page: 1 }),
+          replaceUrl: true,
+        });
+      });
+  }
+
+  /** Shows the text at once. After 300 ms without typing, it searches and goes to page 1. */
+  setSearch(text: string): void {
+    this.searchText.set(text);
+    this.typed.next(text);
+  }
 
   /** Changes the feed and goes to page 1. The navigation adds a history entry. */
   setFeed(feed: Feed): void {

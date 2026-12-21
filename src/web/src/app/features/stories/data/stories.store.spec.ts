@@ -155,6 +155,7 @@ describe('StoriesStore', () => {
     expect(store.query()).toEqual({
       page: 3,
       pageSize: 10,
+      search: '',
       sort: 'rank',
       hasLink: false,
       feed: 'Top',
@@ -177,6 +178,65 @@ describe('StoriesStore', () => {
     TestBed.tick();
     request().flush(page('y', 2));
     await settle();
+  });
+
+  it('reads the search from the URL, shows it, and sends it to the API', async () => {
+    const store = await start('/?search=rust&page=2');
+    expect(store.searchText()).toBe('rust');
+    http
+      .expectOne('/api/v1/stories?page=2&pageSize=10&sort=Rank&feed=Top&search=rust')
+      .flush(page('x', 2));
+    await settle();
+    expect(store.result()?.page).toBe(2);
+  });
+
+  it('shows the new search when the URL changes', async () => {
+    const store = await start('/?search=a');
+    request().flush(page('x'));
+    await settle();
+    await go('/?search=b');
+    expect(store.searchText()).toBe('b');
+    request().flush(page('y'));
+    await settle();
+  });
+
+  it('searches once after 300 ms, resets the page, and replaces the history entry', async () => {
+    const store = await start('/?page=4');
+    request().flush(page('x', 4));
+    await settle();
+    const navigate = vi.spyOn(router, 'navigate');
+    vi.useFakeTimers();
+    store.setSearch('r');
+    vi.advanceTimersByTime(100);
+    store.setSearch('ru');
+    vi.advanceTimersByTime(100);
+    store.setSearch('rust');
+    expect(store.searchText()).toBe('rust');
+    vi.advanceTimersByTime(299);
+    expect(router.url).toBe('/?page=4');
+    vi.advanceTimersByTime(1);
+    await vi.waitFor(() => expect(router.url).toBe('/?search=rust'));
+    vi.useRealTimers();
+    TestBed.tick();
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(navigate.mock.calls[0][1]?.replaceUrl).toBe(true);
+    expect(store.query().page).toBe(1);
+    http
+      .expectOne('/api/v1/stories?page=1&pageSize=10&sort=Rank&feed=Top&search=rust')
+      .flush(page('rust'));
+    await settle();
+  });
+
+  it('does not navigate when the typed text equals the URL search', async () => {
+    const store = await start('/?search=rust');
+    request().flush(page('x'));
+    await settle();
+    const navigate = vi.spyOn(router, 'navigate');
+    vi.useFakeTimers();
+    store.setSearch('rust');
+    vi.advanceTimersByTime(300);
+    vi.useRealTimers();
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('cancels the request in flight when the page changes', async () => {
@@ -211,6 +271,7 @@ describe('StoriesStore', () => {
     expect(store.query()).toEqual({
       page: 1,
       pageSize: 10,
+      search: '',
       sort: 'rank',
       hasLink: false,
       feed: 'Job',
