@@ -4,11 +4,31 @@ updates:
     directory: /backend
     schedule:
       interval: weekly
+    # One pull request for all the minor and patch updates.
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+    # The project targets .NET 10 (LTS). The 11.x packages need .NET 11.
+    ignore:
+      - dependency-name: "Microsoft.AspNetCore.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: npm
     directory: /webapp
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+    # Angular does not support TypeScript 7 yet. The build fails with it.
+    ignore:
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
