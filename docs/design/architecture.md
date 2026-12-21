@@ -82,7 +82,7 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - `AddAccessors` registers the options, the keyed client, and `HackerNewsHttpClient`.
 ### Human session middleware
 
-`HumanSessionMiddleware` in `Api` handles `GET` and `POST /api/v1/session`. The path match ignores the case and a final slash. It passes every other request to the next step. `UseHumanSession` adds it after `UseApi` and before `MapApi`.
+`HumanSessionMiddleware` in `Api` handles `GET` and `POST /api/v1/session`. The path match ignores the case and a final slash. It passes every request that is not for the session or the stories to the next step. `UseHumanSession` adds it after `UseApi` and before `MapApi`.
 
 - The answer to `GET` is a `SessionResponse` as JSON with `Cache-Control: no-store`. `Required` is the setting `Session:Required`. `SiteKey` and `ScriptUrl` come from `HumanVerification` when `Required` is true, and are empty when it is false. `Active` is true when no session is required or the cookie is valid. The web app reads it to learn whether a human check is required.
 - The endpoint is public. It holds no secret. `GET` sets no cookie.
@@ -166,6 +166,10 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 | Any other file                                                                               | No header                            |
 
 - `UseStaticFiles` and `MapFallbackToFile` both use `StaticAssetCache.Apply`.
+
+### Session answers
+
+- A stories or comments request with no valid session cookie gets `403` problem details with no `ETag`. The body holds no detail about the cookie. The answer of `GET /api/v1/session` has `Cache-Control: no-store`.
 
 ## Front end
 
@@ -391,6 +395,7 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - A surviving mutant means a weak test. We fix the test, not the threshold.
 - The CI job `mutation` runs on a back-end change and always uploads the HTML reports as `mutation-reports`.
 - The pre-push hook runs `scripts/mutation-dotnet.sh "--since:<base commit>"` when a pushed file ends in `.cs`.
+- When `Session:Required` is true, `HumanSessionMiddleware` answers `403` to each request under `/api/v1/stories` that has no valid session cookie, and does not call the next step. A valid cookie is renewed when less than half of its lifetime is left. The session endpoint and the static files need no session. When `Session:Required` is false, the middleware passes every request on and sets no cookie.
 
 ## Runtime view
 
