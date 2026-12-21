@@ -1,0 +1,14 @@
+{
+  "name": "newsfeed-fake-hn",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A fake Hacker News API server for the end-to-end tests.",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
