@@ -229,6 +229,11 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - A rejected call gets 429, `Retry-After` in seconds (at least 1), `Cache-Control: no-store`, a problem details body, and the security headers. The log entry is "Rate limit exceeded for {Category} requests." The log, the answer, and the options never hold a client address.
 - The app stops at start when a limit is zero or less. The message starts with "RateLimit options are not valid".
 - The forwarded headers read `X-Forwarded-For` and `X-Forwarded-Proto` with a limit of one hop. The client address after the forwarded headers is the partition key.
+- `deploy/main.bicep` describes the hosting: one Linux App Service plan and one web app on it. The plan tier is a parameter and allows `F1` (the default) and `B1`. The runtime is a parameter with the default `DOTNETCORE|10.0`.
+- The web app allows HTTPS only, TLS 1.2 or later, no FTPS, and HTTP/2. `alwaysOn` is off. The health check path is `/health`.
+- The plan name and the web app name start with the `namePrefix` parameter (3 to 20 characters). The web app name adds a suffix from the resource group id.
+- One web app serves the API and the built web app from one origin. The template adds no second site and no proxy. It needs no database and no storage account.
+- The app setting `RateLimit__PermitPerMinute` comes from a parameter. The outputs are `url` and `siteName`.
 
 ### Mutation tests
 
