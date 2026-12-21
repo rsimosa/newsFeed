@@ -177,3 +177,23 @@ body {
     display: block;
   }
 }
+
+@media (max-width: 899px) {
+  mat-form-field {
+    --mat-form-field-container-height: 44px;
+    --mat-form-field-container-vertical-padding: 10px;
+  }
+}
+
+.select-field {
+  --mat-form-field-container-height: 36px;
+  --mat-form-field-container-vertical-padding: 6px;
+  width: 9.5rem;
+}
+
+@media (max-width: 899px) {
+  .select-field {
+    --mat-form-field-container-height: 44px;
+    --mat-form-field-container-vertical-padding: 10px;
+  }
+}
