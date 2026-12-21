@@ -240,6 +240,9 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - The plan name and the web app name start with the `namePrefix` parameter (3 to 20 characters). The web app name adds a suffix from the resource group id.
 - One web app serves the API and the built web app from one origin. The template adds no second site and no proxy. It needs no database and no storage account.
 - The app setting `RateLimit__PermitPerMinute` comes from a parameter. The outputs are `url` and `siteName`.
+- The workflow `.github/workflows/deploy.yml` starts by hand (`workflow_dispatch`) in the GitHub environment `production`. Only one deploy runs at a time, and a new run does not cancel a running one.
+- The workflow logs in to Azure with OIDC. It reads the variables `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_RESOURCE_GROUP`, and `AZURE_LOCATION`. GitHub holds no Azure key.
+- The workflow makes the resource group and deploys `deploy/main.bicep`. It builds the web app, publishes the API, and copies the web build into `wwwroot` of the output. Then it deploys the zip, waits for `/health` (8 tries, 15 seconds apart), and runs the smoke test on the URL.
 
 ### Mutation tests
 
