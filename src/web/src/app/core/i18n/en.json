@@ -1,5 +1,9 @@
 {
+  "list": {
+    "skip": "Skip to the list"
+  },
   "app": {
-    "title": "NewsFeed: top Hacker News stories"
+    "title": "NewsFeed: top Hacker News stories",
+    "brand": "NewsFeed"
   }
 }
