@@ -1,5 +1,7 @@
-import { expect, test } from '../fixtures.js';
+import { expect, test, type FakeItem } from '../fixtures.js';
 import { AppPage, PAGE_SIZE } from '../app-page.js';
+
+const PHONE = { width: 390, height: 844 };
 
 test('The sort select has four options @e2e', async ({ page }) => {
   const app = new AppPage(page);
@@ -16,23 +18,40 @@ test('The sort select has four options @e2e', async ({ page }) => {
   await expect(app.sort.locator('.mat-mdc-select-value-text')).toHaveText('Top ranked');
 });
 
-test('The reader sorts by points @e2e', async ({ page, fakeHn }) => {
-  const stories = await fakeHn.stories();
-  const best = stories.reduce((a, b) => (a.score >= b.score ? a : b));
-  const app = new AppPage(page);
-  await app.open();
-  await expect(app.rows).toHaveCount(PAGE_SIZE);
+const SORTS = [
+  {
+    label: 'Most points',
+    param: 'points',
+    cell: 'td.c-points',
+    top: (stories: FakeItem[]) => stories.reduce((a, b) => (a.score >= b.score ? a : b)),
+  },
+  {
+    label: 'Most discussed',
+    param: 'comments',
+    cell: 'a.comments',
+    top: (stories: FakeItem[]) =>
+      stories.reduce((a, b) => ((a.descendants ?? 0) >= (b.descendants ?? 0) ? a : b)),
+  },
+];
 
-  await app.chooseSort('Most points');
+for (const { label, param, cell, top } of SORTS) {
+  test(`The reader sorts by ${param} @e2e`, async ({ page, fakeHn }) => {
+    const best = top(await fakeHn.stories());
+    const app = new AppPage(page);
+    await app.open();
+    await expect(app.rows).toHaveCount(PAGE_SIZE);
 
-  await expect(page).toHaveURL(/sort=points/);
-  await expect(app.sort).toHaveText('Most points');
-  await expect(app.rows.first()).toContainText(best.title);
-  const points = await app.rows
-    .locator('td.c-points')
-    .evaluateAll((cells) => cells.map((cell) => Number(cell.textContent?.replace(/\D/g, ''))));
-  expect(points).toEqual([...points].sort((a, b) => b - a));
-});
+    await app.chooseSort(label);
+
+    await expect(page).toHaveURL(new RegExp(`sort=${param}`));
+    await expect(app.sort).toHaveText(label);
+    await expect(app.rows.first()).toContainText(best.title);
+    const counts = await app.rows
+      .locator(cell)
+      .evaluateAll((cells) => cells.map((item) => Number(item.textContent?.replace(/\D/g, ''))));
+    expect(counts).toEqual([...counts].sort((a, b) => b - a));
+  });
+}
 
 test('The reader sorts by newest and back to rank @e2e', async ({ page, fakeHn }) => {
   const stories = await fakeHn.stories();
@@ -52,6 +71,21 @@ test('The reader sorts by newest and back to rank @e2e', async ({ page, fakeHn }
   await expect(app.rows.first()).toContainText(stories[0].title);
 });
 
+test('The reader changes the sort on a phone @e2e', async ({ page, fakeHn }) => {
+  const stories = await fakeHn.stories();
+  const newest = stories.reduce((a, b) => (a.time >= b.time ? a : b));
+  await page.setViewportSize(PHONE);
+  const app = new AppPage(page);
+  await app.open();
+  await expect(app.rows).toHaveCount(PAGE_SIZE);
+
+  await app.chooseSort('Newest first');
+
+  await expect(app.rows.first()).toContainText(newest.title);
+  await expect(app.sort).toHaveText('Newest first');
+  await expect(page).toHaveURL(/sort=newest/);
+});
+
 test('A link holds the link filter @e2e', async ({ page, fakeHn }) => {
   const withLink = (await fakeHn.stories()).filter((story) => story.url !== undefined).length;
   const app = new AppPage(page);
@@ -59,4 +93,17 @@ test('A link holds the link filter @e2e', async ({ page, fakeHn }) => {
 
   await expect(app.caption).toContainText(`of ${withLink} stories`);
   await expect(app.rows.locator('.domain', { hasText: 'news.ycombinator.com' })).toHaveCount(0);
+});
+
+test('The rank counts the rows of the sorted page @e2e', async ({ page, fakeHn }) => {
+  const stories = await fakeHn.stories('new');
+  const app = new AppPage(page);
+  await app.open();
+  await expect(app.rows).toHaveCount(PAGE_SIZE);
+
+  await app.chooseSort('Newest first');
+
+  await expect(app.rows.first()).toContainText(stories[0].title);
+  await expect(app.rows.first().locator('td.c-rank')).toHaveText('01');
+  await expect(app.rows.last().locator('td.c-rank')).toHaveText('10');
 });
