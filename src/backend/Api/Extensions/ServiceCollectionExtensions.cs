@@ -1,3 +1,6 @@
+using System.IO.Compression;
+using Microsoft.AspNetCore.ResponseCompression;
+
 namespace NewsFeed.Api;
 
 /// <summary>
@@ -6,7 +9,7 @@ namespace NewsFeed.Api;
 public static class ServiceCollectionExtensions
 {
     /// <summary>
-    /// Adds the controllers, the OpenAPI document v1, the problem answers, and the exception handlers.
+    /// Adds the controllers, the OpenAPI document v1, the problem answers, the exception handlers, and the response compression.
     /// </summary>
     /// <param name="services">The service collection.</param>
     /// <returns>The service collection.</returns>
@@ -18,6 +21,14 @@ public static class ServiceCollectionExtensions
         services.AddExceptionHandler<RequestNotValidExceptionHandler>();
         services.AddExceptionHandler<NewsFeedExceptionHandler>();
         services.AddExceptionHandler<UnhandledExceptionHandler>();
+        services.AddResponseCompression(options =>
+        {
+            options.EnableForHttps = true;
+            options.Providers.Add<BrotliCompressionProvider>();
+            options.Providers.Add<GzipCompressionProvider>();
+            options.MimeTypes = ResponseCompressionDefaults.MimeTypes.Append("application/problem+json");
+        });
+        services.Configure<BrotliCompressionProviderOptions>(options => options.Level = CompressionLevel.Fastest);
         return services;
     }
 }
