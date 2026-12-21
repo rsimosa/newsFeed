@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { AppPage } from '../app-page.js';
 import { watchCsp } from '../csp.js';
 
 test.describe('live site', { tag: '@smoke' }, () => {
@@ -17,5 +18,19 @@ test.describe('live site', { tag: '@smoke' }, () => {
     await page.goto('/');
     await expect(page.locator('app-root')).toBeVisible();
     expect(violations, 'Content Security Policy violations').toEqual([]);
+  });
+
+  test('lists at least one story', async ({ page }) => {
+    const app = new AppPage(page);
+    await app.open();
+    await expect(app.rows.first()).toBeVisible();
+    expect(await app.rows.count()).toBeGreaterThan(0);
+  });
+
+  test('has no accessibility violation', async ({ page }) => {
+    const app = new AppPage(page);
+    await app.open();
+    await expect(app.rows.first()).toBeVisible();
+    await app.expectNoAxeViolations();
   });
 });
