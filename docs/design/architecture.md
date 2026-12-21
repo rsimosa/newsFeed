@@ -384,11 +384,11 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - The stored value is untrusted input. A value that is not valid JSON or not an array gives an empty list. The store keeps an entry only when each field of `StoryItem` has the right type, and drops the other entries.
 - `arrangeSaved` (`saved-list.ts`) filters the saved stories by search text (title or address), Trending (the value at the time of saving), and hasLink. It sorts by rank (the order of saving), points, comments, or newest, and numbers the ranks from 1.
 - `savedPageCount` is at least 1. `savedPage` cuts one page of `PAGE_SIZE` stories.
-- `SavedView` (`saved-view.ts`) is provided in root. It reads the query of `StoriesStore` (sort, Trending, hasLink) and gives the `page` and the `listing` (one page of the saved stories). It makes no API call. `goToPage` sets the page. A new query goes back to page 1.
+- `SavedView` (`saved-view.ts`) is provided in root. It reads the query of `StoriesStore` (search, sort, Trending, hasLink) and gives the `page` and the `listing` (one page of the saved stories). It makes no API call. `goToPage` sets the page. A new query goes back to page 1.
 - The bookmark button of `app-story-actions` calls `SavedStore.toggle`. It is a native button with `aria-pressed` from `isSaved`. Its name is "Save link" or "Remove bookmark" from the keys `table.save` and `table.unsave`.
 - "Saved" is the fifth chip of `app-feed-chips`, with the count of `SavedStore`. It is off while nothing is saved. The model `showSaved` holds the choice. A click on a feed chip leaves the Saved view.
 - `app-stories` shows the Saved view with the `SavedView` listing. The view stops `StoriesStore` from loading while it shows (`paused`). The page sets this in the click handler. The URL does not hold the Saved view.
-- `app-empty-state` says "Nothing saved yet. Use the bookmark on a story." when nothing is saved, and "No saved stories match these filters." when the filters hide every saved story.
+- `app-empty-state` says "Nothing saved yet. Use the bookmark on a story." when nothing is saved, and "No saved stories match these filters." when the filters hide every saved story. With a search text, it shows the search message and "Clear search" in place of these two messages.
 
 ### Human check
 
