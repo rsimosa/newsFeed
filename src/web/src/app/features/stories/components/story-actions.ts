@@ -6,6 +6,7 @@ import { phosphorBookmarkSimpleFill } from '@ng-icons/phosphor-icons/fill';
 import { translateSignal } from '@jsverse/transloco';
 import { SavedStore } from '../data/saved.store';
 import { StoryItem } from '../data/stories.models';
+import { Toast } from '../../../shared/toast/toast';
 
 /**
  * The buttons of a story row: save or unsave the story, and show or hide the comments.
@@ -27,7 +28,7 @@ import { StoryItem } from '../data/stories.models';
       [class.saved]="isSaved"
       [attr.aria-pressed]="isSaved"
       [attr.aria-label]="isSaved ? unsaveLabel() : saveLabel()"
-      (click)="savedStore.toggle(story())"
+      (click)="toggleSaved()"
     >
       <ng-icon
         [name]="isSaved ? 'phosphorBookmarkSimpleFill' : 'phosphorBookmarkSimple'"
@@ -97,6 +98,7 @@ import { StoryItem } from '../data/stories.models';
 })
 export class StoryActions {
   protected readonly savedStore = inject(SavedStore);
+  private readonly toast = inject(Toast);
 
   readonly story = input.required<StoryItem>();
   readonly detailsId = input.required<string>();
@@ -108,4 +110,14 @@ export class StoryActions {
   protected readonly unsaveLabel = translateSignal('table.unsave');
   protected readonly showCommentsLabel = translateSignal('table.showComments');
   protected readonly hideCommentsLabel = translateSignal('table.hideComments');
+
+  /** Saves or removes the story and tells the reader with a toast. */
+  protected toggleSaved(): void {
+    const saved = this.savedStore.toggle(this.story());
+    if (saved) {
+      this.toast.show('toast.saved', 'success');
+    } else {
+      this.toast.show('toast.removed');
+    }
+  }
 }
