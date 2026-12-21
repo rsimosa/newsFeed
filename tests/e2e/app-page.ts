@@ -1,12 +1,16 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 /** The axe rule sets that the target covers: WCAG 2.0 to 2.2 at levels A and AA. */
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
-/** The actions of the app page. */
+/** The locators and actions of the app page. */
 export class AppPage {
-  constructor(readonly page: Page) {}
+  readonly language: Locator;
+
+  constructor(readonly page: Page) {
+    this.language = page.getByRole('combobox', { name: 'Language' });
+  }
 
   /** Opens a path and waits until the app shell shows. */
   async open(path = '/'): Promise<void> {
