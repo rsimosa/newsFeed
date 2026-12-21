@@ -23,6 +23,17 @@ Sections follow the arc42 template (https://docs.arc42.org/home/), reduced to wh
 | `IFeedManager`     | Managers  | `FeedManager`     |
 | `IStoriesAccessor` | Accessors | `StoriesAccessor` |
 
+### Controllers
+
+`StoriesController` in `Api` has the route `api/v1/stories` and takes `IFeedManager`. It maps and calls. It holds no rule and never calls an accessor.
+
+| Route                              | Calls                                          | Answer                                       |
+| ---------------------------------- | ---------------------------------------------- | -------------------------------------------- |
+| `GET /api/v1/stories`              | `StoriesMapper.ToQuery`, then `GetStoriesAsync`  | 200 with `StoriesMapper.ToResponse`          |
+| `GET /api/v1/stories/{id}/comments` | `GetCommentsAsync` with the `long` id          | 200 with `StoriesMapper.ToCommentsResponse`  |
+
+Each route passes the request cancellation token in the criteria. An error from the manager gives the default 500 answer.
+
 ### Component layout
 
 Each manager, accessor, and utility is one folder named for the component, for example `Accessors/Stories`:
