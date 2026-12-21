@@ -20,6 +20,7 @@ import { StoryTable } from './components/story-table';
 import { StoryTableSkeleton } from './components/story-table-skeleton';
 import { StoryListing } from './data/saved-list';
 import { SavedView } from './data/saved-view';
+import { PAGE_SIZE } from './data/stories.models';
 import { SEARCH_MAX_LENGTH } from './data/stories-query';
 import { StoriesStore } from './data/stories.store';
 import { UpdatedTime } from './data/updated-time';
@@ -46,6 +47,7 @@ type View = 'Feed' | 'Saved';
   ],
   providers: [provideIcons({ phosphorWarningCircle })],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[style.--page-size]': 'pageSize' },
   template: `
     @if (showLoadingScreen()) {
       <app-loading-screen animate.leave="screen-leave" />
@@ -79,7 +81,7 @@ type View = 'Feed' | 'Saved';
       </div>
     </div>
     <div class="card">
-      <div id="stories-list" tabindex="-1">
+      <div id="stories-list" tabindex="-1" [class.compact]="showError() || isSaved()">
         @if (showSkeleton()) {
           <app-story-table-skeleton />
         } @else if (showError()) {
@@ -117,6 +119,7 @@ type View = 'Feed' | 'Saved';
       gap: 24px;
       --row-height: 72px;
       --head-height: 41px;
+      --list-min-height: calc(var(--head-height) + var(--page-size) * var(--row-height));
     }
 
     @media (max-width: 899px) {
@@ -124,6 +127,7 @@ type View = 'Feed' | 'Saved';
         gap: 16px;
         --row-height: 150px;
         --head-height: 0px;
+        --list-min-height: 15rem;
       }
     }
 
@@ -197,6 +201,14 @@ type View = 'Feed' | 'Saved';
 
     #stories-list:focus {
       outline: none;
+    }
+
+    #stories-list {
+      min-height: var(--list-min-height);
+    }
+
+    #stories-list.compact {
+      min-height: 0;
     }
 
     @media (max-width: 1199px) {
@@ -291,6 +303,7 @@ export class Stories {
   protected readonly showSkeleton = computed(
     () => !this.isSaved() && (this.store.status() === 'loading' || this.isSlow()),
   );
+  protected readonly pageSize = PAGE_SIZE;
   protected readonly showError = computed(() => !this.isSaved() && this.store.status() === 'error');
   protected readonly showEmpty = computed(() => {
     if (this.isSaved()) {

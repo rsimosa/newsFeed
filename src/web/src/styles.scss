@@ -122,7 +122,7 @@ body {
 
 .state-host {
   display: grid;
-  min-height: var(--state-min-height, 240px);
+  min-height: var(--state-min-height, var(--list-min-height));
   place-items: center;
 }
 
