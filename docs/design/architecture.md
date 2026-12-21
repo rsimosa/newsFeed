@@ -8,10 +8,11 @@ Sections follow the arc42 template (https://docs.arc42.org/home/), reduced to wh
 
 ### Projects
 
-| Project     | Holds                                                           | Calls   |
-| ----------- | --------------------------------------------------------------- | ------- |
-| `Api`       | `Program.cs`, the composition root, and the route `GET /health` | Nothing |
-| `Api.Tests` | The tests of the API over HTTP, with `WebApplicationFactory`    | `Api`   |
+| Project     | Holds                                                                          | Calls   |
+| ----------- | ------------------------------------------------------------------------------ | ------- |
+| `Api`       | `Program.cs`, the composition root, and the route `GET /health`                | Nothing |
+| `Api.Tests` | The tests of the API over HTTP, with `WebApplicationFactory`                   | `Api`   |
+| `Common`    | Enums, constants, DTOs, `CriteriaBase` and the exceptions shared by all layers | Nothing |
 
 ## Front end
 
