@@ -81,6 +81,8 @@
     "retry": "Reintentar"
   },
   "empty": {
+    "noLink": "No hay historias con enlace.",
+    "showAll": "Mostrar todas las historias",
     "none": "Aún no hay historias."
   }
 }

@@ -81,6 +81,8 @@
     "retry": "Retry"
   },
   "empty": {
+    "noLink": "No stories with a link.",
+    "showAll": "Show all stories",
     "none": "No stories yet."
   }
 }

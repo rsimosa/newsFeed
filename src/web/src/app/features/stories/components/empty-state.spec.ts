@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ApplicationRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { fakeStorage } from '../../../testing/fake-storage';
 import { translocoTesting } from '../../../testing/transloco-testing';
 import { StoriesResponse } from '../data/stories.models';
@@ -23,7 +23,8 @@ describe('EmptyState', () => {
   let fixture: ComponentFixture<EmptyState>;
   let element: HTMLElement;
 
-  async function open(response: StoriesResponse): Promise<void> {
+  async function open(response: StoriesResponse, url = '/'): Promise<void> {
+    await TestBed.inject(Router).navigateByUrl(url);
     fixture = TestBed.createComponent(EmptyState);
     element = fixture.nativeElement as HTMLElement;
     fixture.detectChanges();
@@ -36,7 +37,11 @@ describe('EmptyState', () => {
     vi.stubGlobal('sessionStorage', fakeStorage());
     TestBed.configureTestingModule({
       imports: [translocoTesting],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideRouter([{ path: '**', children: [] }]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
     });
     http = TestBed.inject(HttpTestingController);
   });
@@ -72,5 +77,17 @@ describe('EmptyState', () => {
     await open(NO_STORIES);
     expect(element.querySelector('.state')?.textContent).toContain('No stories yet.');
     expect(element.querySelector('button')).toBeNull();
+  });
+
+  it('offers Show all stories when the link filter is on', async () => {
+    await open(NO_STORIES, '/?hasLink=true');
+    expect(element.querySelector('.state')?.textContent).toContain('No stories with a link.');
+    const button = element.querySelector('button')!;
+    expect(button.textContent!.trim()).toBe('Show all stories');
+    button.click();
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).not.toContain('hasLink'));
+    TestBed.tick();
+    http.expectOne(() => true).flush(NO_STORIES);
+    await TestBed.inject(ApplicationRef).whenStable();
   });
 });
