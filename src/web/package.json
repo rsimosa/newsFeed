@@ -8,7 +8,7 @@
     "format:check": "prettier --check .",
     "test": "ng test --watch=false",
     "test:coverage": "ng test --watch=false --coverage --coverage-reporters=json-summary --coverage-reporters=text-summary",
-    "build": "ng build",
+    "build": "ng build && node scripts/preload-fonts.mjs",
     "tokens": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/generate-tokens.ts && prettier --write src/theme-tokens.scss"
   },
   "private": true,
