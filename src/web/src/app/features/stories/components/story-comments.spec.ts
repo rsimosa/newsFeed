@@ -61,6 +61,29 @@ describe('StoryComments', () => {
     http.expectOne(URL_PATH).flush(TWO);
   });
 
+  it('disables the link to the full discussion while the comments load', async () => {
+    const { element } = await render();
+    const link = element.querySelector<HTMLAnchorElement>('a.all')!;
+    expect(link.getAttribute('aria-disabled')).toBe('true');
+    expect(link.getAttribute('tabindex')).toBe('-1');
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    link.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
+    http.expectOne(URL_PATH).flush(TWO);
+  });
+
+  it('makes the link to the full discussion active when the comments show', async () => {
+    const { fixture, element } = await render();
+    http.expectOne(URL_PATH).flush(TWO);
+    await fixture.whenStable();
+    const link = element.querySelector<HTMLAnchorElement>('a.all')!;
+    expect(link.getAttribute('aria-disabled')).toBeNull();
+    expect(link.getAttribute('tabindex')).not.toBe('-1');
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    link.addEventListener('click', (e) => e.preventDefault(), { once: true });
+    link.dispatchEvent(click);
+  });
+
   it('shows each comment with the author, the age, and the text', async () => {
     const { fixture, element } = await render();
     http.expectOne(URL_PATH).flush(TWO);
@@ -129,7 +152,7 @@ describe('StoryComments', () => {
     expect(element.querySelector('button.retry')).toBeNull();
   });
 
-  it('always links to the full discussion in a new tab', async () => {
+  it('links to the full discussion in a new tab when the load ends', async () => {
     const { fixture, element } = await render();
     http.expectOne(URL_PATH).flush(null, { status: 503, statusText: 'x' });
     await fixture.whenStable();

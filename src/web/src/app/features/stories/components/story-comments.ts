@@ -8,8 +8,8 @@ import { StoriesApiClient } from '../data/stories-api-client';
 
 /**
  * The first comments of one story: three skeleton lines while they load, the comments, a short
- * text when there are none, or an error text with a Retry button. It always links to the full
- * discussion.
+ * text when there are none, or an error text with a Retry button. The link to the full
+ * discussion is disabled while the comments load.
  */
 @Component({
   selector: 'app-story-comments',
@@ -64,6 +64,7 @@ import { StoriesApiClient } from '../data/stories-api-client';
         matButton="outlined"
         class="all"
         [href]="discussionUrl()"
+        [disabled]="state() === 'loading'"
         target="_blank"
         rel="noopener noreferrer"
         >{{ readAll() }}</a
