@@ -34,6 +34,12 @@ Sections follow the arc42 template (https://docs.arc42.org/home/), reduced to wh
 - The app loads no font from another host.
 - After `ng build`, a preload link for the two body fonts is added to the built `index.html`.
 
+### Dev server
+
+- In development the app runs on port 4200 and the API runs on port 5056. The script `start` runs `ng serve --ssl --proxy-config proxy.conf.json`.
+- `src/web/proxy.conf.json` sends `/api` and `/health` to `http://localhost:5056`, so the browser sends no cross-origin call.
+- The dev server uses a self-signed certificate that Angular creates.
+
 ### Folder structure
 
 | Folder                                     | Content                                                      |
