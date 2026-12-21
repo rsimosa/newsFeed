@@ -73,6 +73,33 @@ internal static partial class Mapper
         };
     }
 
+    /// <summary>
+    /// Maps a user to an author profile.
+    /// </summary>
+    /// <param name="user">The user, or null.</param>
+    /// <param name="maxItems">The largest number of recent item numbers to keep.</param>
+    /// <param name="fetchedAt">The time of the load.</param>
+    /// <returns>The profile, or null when the user is null or has no id.</returns>
+    public static AuthorProfile? MapAuthor(HnUserResponse? user, int maxItems, DateTimeOffset fetchedAt)
+    {
+        if (user is null || string.IsNullOrWhiteSpace(user.Id))
+        {
+            return null;
+        }
+
+        var submitted = user.Submitted ?? [];
+        return new AuthorProfile
+        {
+            Id = user.Id,
+            Created = DateTimeOffset.FromUnixTimeSeconds(user.Created),
+            Karma = user.Karma,
+            About = FromHtml(user.About, StoriesLimits.MaxAboutLength),
+            SubmittedCount = submitted.Length,
+            RecentIds = submitted.Take(maxItems).ToList(),
+            FetchedAt = fetchedAt,
+        };
+    }
+
     private static string? ValidUrl(string? url, int maxLength)
     {
         if (url is null || url.Length > maxLength)

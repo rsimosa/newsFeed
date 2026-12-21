@@ -49,10 +49,10 @@ Each manager, accessor, and utility is one folder named for the component, for e
 - At an edge (the browser), the types are named **Request** and **Response**: `StoriesRequest`.
 - Each layer has its own criteria and result types. A private helper takes plain parameters.
 
-| Role     | Criteria                                             | Result                                           |
-| -------- | ---------------------------------------------------- | ------------------------------------------------ |
-| Manager  | `GetStoriesCriteria`, `GetCommentsCriteria`          | `GetStoriesResult`, `GetCommentsResult`          |
-| Accessor | `GetFeedStoriesCriteria`, `GetStoryCommentsCriteria` | `GetFeedStoriesResult`, `GetStoryCommentsResult` |
+| Role     | Criteria                                                                                                         | Result                                                                                                   |
+| -------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Manager  | `GetStoriesCriteria`, `GetCommentsCriteria`                                                                      | `GetStoriesResult`, `GetCommentsResult`                                                                  |
+| Accessor | `GetFeedStoriesCriteria`, `GetStoryCommentsCriteria`, `GetAuthorProfileCriteria`, `GetAuthorStoriesPageCriteria` | `GetFeedStoriesResult`, `GetStoryCommentsResult`, `GetAuthorProfileResult`, `GetAuthorStoriesPageResult` |
 
 ### OpenAPI document
 
@@ -76,8 +76,8 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 
 `HackerNewsHttpClient` in `Accessors/HackerNewsClient` is the only class that knows the paths of the Hacker News API. It has no interface of its own, because `IHttpClient` names the behavior that every client has. The project has the folders `Contracts`, `HttpClient`, and `Tests`.
 
-- `GetIdsAsync` reads a story list from the path that the caller gives. `GetItemAsync` reads `item/<id>.json`. `GetUpdatesAsync` reads `updates.json`. Each call takes the largest answer in bytes and a cancellation token.
-- The contracts are `HnItemResponse` and `HnUpdatesResponse`. A list is a bare `long[]`.
+- `GetIdsAsync` reads a story list from the path that the caller gives. `GetItemAsync` reads `item/<id>.json`. `GetUserAsync` reads `user/<id>.json` and escapes the id with `Uri.EscapeDataString`. `GetUpdatesAsync` reads `updates.json`. Each call takes the largest answer in bytes and a cancellation token.
+- The contracts are `HnItemResponse`, `HnUserResponse` and `HnUpdatesResponse`. A list is a bare `long[]`.
 - `HackerNewsHttpClient.ClientName` is the key of the keyed `IHttpClient` that the class uses.
 - `HackerNewsOptions` binds the section `HackerNews`. The key `HackerNews:BaseUrl` must be an absolute HTTPS address that ends with a slash. HTTP is allowed only for a loopback host. A wrong address stops the app at the start.
 - `AddAccessors` registers the options, the keyed client, and `HackerNewsHttpClient`.
@@ -175,7 +175,7 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - When the snapshot is not fresh, the accessor loads it again. Callers that arrive during the load share it.
 - When the load fails and an old snapshot is kept, the accessor returns it with `IsStale` true. When no snapshot is kept, it throws `NewsFeedException`.
 - Each feed has its own cache entry and its own load, so a failed feed does not fail another feed. The feeds are `Top`, `New`, `Best`, `Ask`, `Show`, and `Job`. They read `topstories.json`, `newstories.json`, `beststories.json`, `askstories.json`, `showstories.json`, and `jobstories.json`. A feed value that `FeedKind` does not define makes the accessor throw `ArgumentOutOfRangeException`. `FeedManager` rejects such a value before the call, with an error on the field `feed`.
-- `StoriesOptions` binds the section `Stories`. The keys are `DiscussionUrlPrefix`, `FreshFor`, `MaxStories`, `MaxConcurrency`, `MaxTitleLength`, `MaxUrlLength`, `MaxListBytes`, and `MaxItemBytes`. `DiscussionUrlPrefix` must be an absolute https address, and every other value must be above 0. The app does not start when a value is not valid.
+- `StoriesOptions` binds the section `Stories`. The keys are `DiscussionUrlPrefix`, `FreshFor`, `MaxStories`, `MaxConcurrency`, `MaxTitleLength`, `MaxUrlLength`, `MaxListBytes`, `MaxItemBytes`, `MaxAuthorItems`, and `MaxUserBytes`. `DiscussionUrlPrefix` must be an absolute https address, and every other value must be above 0. The app does not start when a value is not valid.
 
 ### The load of the top feed
 
@@ -195,7 +195,28 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - After the load of the list of ids and before the load of the items, the accessor reads `updates` through the cache. The cache runs the fetch once in 10 seconds for all callers and all feeds.
 - The fetch calls `GetUpdatesAsync` with `Stories:MaxListBytes`. It removes `item:{id}` for each id in `items`. The next load fetches only those items again.
 - When `updates.json` fails or holds invalid JSON, the fetch logs the warning `The list of updated items could not be read. Cached items are kept.` and returns an empty list. The feed still loads. A cancel by the caller is not caught.
-- The `profiles` field is not read.
+- The fetch also removes `author:{id}` and `author-stories:{id}` for each name in `profiles`. The field is optional, so an answer without it still parses.
+
+### The author profile and stories
+
+| Key                   | Fresh for | Content                                                                                                                     |
+| --------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `author:{id}`         | 10 min    | `AuthorProfile?`. Null when Hacker News answers `null` for an unknown user.                                                 |
+| `author-stories:{id}` | 10 min    | `StoriesSnapshot?`: the stories among the first `Stories:MaxAuthorItems` ids of `submitted`. Null when the profile is null. |
+
+- `StoriesAccessor.GetAuthorAsync` reads `updates`, then `author:{id}`. `GetAuthorStoriesAsync` reads `author-stories:{id}` and returns the page of the query. Each method is in its own handler file.
+- The `{id}` keeps the case of the request, because Hacker News user names are case-sensitive. A null profile is cached for 10 minutes, so a bad name does not cause a loop of requests.
+- The profile load calls `GetUserAsync` with `Stories:MaxUserBytes` and `Mapper.MapAuthor`. The profile keeps the first `Stories:MaxAuthorItems` (100) ids as `RecentIds` and the length of the whole list as `SubmittedCount`.
+- The load of the stories:
+  1. Read `updates` through the cache, then read `author:{id}`. When the profile is null, the snapshot is null and no item is read.
+  2. Read each id of `RecentIds` through the same item cache and the same private method as a feed (`item:{id}`, 15 min), at most `Stories:MaxConcurrency` (8) requests at the same time. A comment, a poll option, a deleted item and a dead item give no story, and the cache keeps that null.
+  3. Keep the stories in the order of `submitted`. Rank them from 1. Set `FetchedAt` to the time of the load.
+  4. Log the miss with the author, the stories, the item requests, and the duration. The log never holds a client address.
+- The load throws `NewsFeedException` only when every item request failed (`LoadStats.ItemFailures` equals the number of ids). An author with only comments gets an empty page. The feed load keeps its own rule: it throws when no story loads.
+- The page comes from `StoriesQueryRules.GetPage` with `Trending` false, `OnlyWithLink` false, and `Sort` `Rank`. The accessor sets `IsTrending` to false on each story, because a trending rule compares a story with its feed.
+- When Hacker News fails and a value is kept, the accessor returns it with `IsStale` true. A list load that finds a stale profile throws, so the cache serves the kept list as stale. With no kept value, it logs a warning and throws `NewsFeedException` with the message "The author is not available.". A cancel by the caller is not caught.
+- `Mapper.MapAuthor` gives null for a null user and for a user with no id. It turns `about` into plain text with the rules of a comment and cuts it to `StoriesLimits.MaxAboutLength` (2000) characters.
+- The cap of 100 items keeps the cache small: one author adds at most 102 keys, and `Cache:MaxEntries` is 10000. An author with more than 100 items shows only the stories among the newest 100 items.
 
 ### The comments of a story
 

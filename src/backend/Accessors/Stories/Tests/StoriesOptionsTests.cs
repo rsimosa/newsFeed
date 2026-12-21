@@ -44,6 +44,8 @@ public class StoriesOptionsTests
 
         Assert.Equal(TimeSpan.FromMinutes(5), options.FreshFor);
         Assert.Equal(8, options.MaxConcurrency);
+        Assert.Equal(100, options.MaxAuthorItems);
+        Assert.Equal(2097152, options.MaxUserBytes);
     }
 
     /// <summary>
@@ -60,6 +62,8 @@ public class StoriesOptionsTests
     [InlineData("MaxUrlLength", "0", "every other value must be above zero")]
     [InlineData("MaxListBytes", "0", "every other value must be above zero")]
     [InlineData("MaxItemBytes", "-1", "every other value must be above zero")]
+    [InlineData("MaxAuthorItems", "0", "every other value must be above zero")]
+    [InlineData("MaxUserBytes", "0", "every other value must be above zero")]
     [InlineData("DiscussionUrlPrefix", "", "DiscussionUrlPrefix must be an absolute https URL")]
     [InlineData("DiscussionUrlPrefix", "item?id=", "DiscussionUrlPrefix must be an absolute https URL")]
     [InlineData("DiscussionUrlPrefix", "http://news.ycombinator.com/item?id=", "DiscussionUrlPrefix must be an absolute https URL")]

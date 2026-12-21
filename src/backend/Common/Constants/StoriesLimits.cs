@@ -44,4 +44,14 @@ public static class StoriesLimits
     /// The largest story identifier, 12 digits.
     /// </summary>
     public const double MaxStoryId = 999_999_999_999;
+
+    /// <summary>
+    /// The largest number of characters in the about text of an author.
+    /// </summary>
+    public const int MaxAboutLength = 2000;
+
+    /// <summary>
+    /// The largest number of characters in the id of an author.
+    /// </summary>
+    public const int MaxAuthorIdLength = 15;
 }

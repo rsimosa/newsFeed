@@ -52,7 +52,9 @@ public static class ServiceCollectionExtensions
             && options.MaxTitleLength > 0
             && options.MaxUrlLength > 0
             && options.MaxListBytes > 0
-            && options.MaxItemBytes > 0;
+            && options.MaxItemBytes > 0
+            && options.MaxAuthorItems > 0
+            && options.MaxUserBytes > 0;
     }
 
     private static bool IsAllowedScheme(Uri baseUrl)

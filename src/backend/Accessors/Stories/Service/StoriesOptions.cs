@@ -49,4 +49,14 @@ public class StoriesOptions
     /// The largest answer for one item in bytes.
     /// </summary>
     public int MaxItemBytes { get; set; } = 262144;
+
+    /// <summary>
+    /// The number of the newest items of an author that the accessor reads to find the stories of the author.
+    /// </summary>
+    public int MaxAuthorItems { get; set; } = 100;
+
+    /// <summary>
+    /// The largest answer for one user in bytes.
+    /// </summary>
+    public int MaxUserBytes { get; set; } = 2097152;
 }

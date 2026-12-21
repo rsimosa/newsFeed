@@ -14,6 +14,7 @@ public sealed partial class StoriesAccessor : IStoriesAccessor
 
     private static readonly TimeSpan ItemFreshFor = TimeSpan.FromMinutes(15);
     private static readonly TimeSpan UpdatesFreshFor = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan AuthorFreshFor = TimeSpan.FromMinutes(10);
 
     private readonly HackerNewsHttpClient client;
     private readonly ICacheUtility cache;
@@ -47,11 +48,22 @@ public sealed partial class StoriesAccessor : IStoriesAccessor
     {
         public int ItemRequests;
         public int CommentFailures;
+        public int ItemFailures;
     }
 
     private static string ItemKey(long id)
     {
         return $"item:{id}";
+    }
+
+    private static string AuthorKey(string id)
+    {
+        return $"author:{id}";
+    }
+
+    private static string AuthorStoriesKey(string id)
+    {
+        return $"author-stories:{id}";
     }
 
     /// <summary>
@@ -119,13 +131,7 @@ public sealed partial class StoriesAccessor : IStoriesAccessor
         var stats = new LoadStats();
         var ids = await client.GetIdsAsync(listPath, settings.MaxListBytes, cancellationToken)
             ?? throw new NewsFeedException("The story list is empty.");
-        await cache.GetOrUpdateAsync(new UpdateCacheCriteria<IReadOnlyList<long>>
-        {
-            Key = UpdatesKey,
-            Fetch = LoadUpdatesAsync,
-            FreshFor = UpdatesFreshFor,
-            Cancellation = cancellationToken,
-        });
+        await ReadUpdatesAsync(cancellationToken);
         var stories = await GetStoriesAsync(ids.Take(settings.MaxStories).ToArray(), stats, cancellationToken);
         var ranked = stories
             .Select((story, index) => story with { Rank = index + 1 })
@@ -139,7 +145,30 @@ public sealed partial class StoriesAccessor : IStoriesAccessor
         return snapshot;
     }
 
+    private Task<CacheResult<IReadOnlyList<long>>> ReadUpdatesAsync(CancellationToken cancellationToken)
+    {
+        return cache.GetOrUpdateAsync(new UpdateCacheCriteria<IReadOnlyList<long>>
+        {
+            Key = UpdatesKey,
+            Fetch = LoadUpdatesAsync,
+            FreshFor = UpdatesFreshFor,
+            Cancellation = cancellationToken,
+        });
+    }
+
     private async Task<IReadOnlyList<Story>> GetStoriesAsync(long[] ids, LoadStats stats, CancellationToken cancellationToken)
+    {
+        var stories = await ReadStoriesAsync(ids, stats, cancellationToken);
+        var loaded = stories.OfType<Story>().ToList();
+        if (ids.Length > 0 && loaded.Count == 0)
+        {
+            throw new NewsFeedException("No story of the feed could be loaded.");
+        }
+
+        return loaded;
+    }
+
+    private async Task<Story?[]> ReadStoriesAsync(long[] ids, LoadStats stats, CancellationToken cancellationToken)
     {
         var stories = new Story?[ids.Length];
         var parallel = new ParallelOptions
@@ -153,13 +182,7 @@ public sealed partial class StoriesAccessor : IStoriesAccessor
             parallel,
             async (index, token) => stories[index] = await GetStoryAsync(ids[index], stats, token));
 
-        var loaded = stories.OfType<Story>().ToList();
-        if (ids.Length > 0 && loaded.Count == 0)
-        {
-            throw new NewsFeedException("No story of the feed could be loaded.");
-        }
-
-        return loaded;
+        return stories;
     }
 
     private async Task<Story?> GetStoryAsync(long id, LoadStats stats, CancellationToken cancellationToken)
@@ -178,6 +201,7 @@ public sealed partial class StoriesAccessor : IStoriesAccessor
         catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
             log.Warning(exception, "Story {Id} could not be loaded and is left out.", id);
+            Interlocked.Increment(ref stats.ItemFailures);
             return null;
         }
     }
@@ -197,6 +221,12 @@ public sealed partial class StoriesAccessor : IStoriesAccessor
             foreach (var id in changed)
             {
                 cache.Remove(new RemoveCacheCriteria { Key = ItemKey(id) });
+            }
+
+            foreach (var author in updates?.Profiles ?? [])
+            {
+                cache.Remove(new RemoveCacheCriteria { Key = AuthorKey(author) });
+                cache.Remove(new RemoveCacheCriteria { Key = AuthorStoriesKey(author) });
             }
 
             return changed;

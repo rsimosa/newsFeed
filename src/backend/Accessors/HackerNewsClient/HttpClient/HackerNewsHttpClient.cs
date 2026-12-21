@@ -4,7 +4,7 @@ using NewsFeed.Utilities;
 namespace NewsFeed.Accessors;
 
 /// <summary>
-/// Reads the lists, the items, and the updates of the Hacker News API.
+/// Reads the lists, the items, the users, and the updates of the Hacker News API.
 /// </summary>
 /// <param name="http">The client that sends the requests to Hacker News.</param>
 public sealed class HackerNewsHttpClient([FromKeyedServices(HackerNewsHttpClient.ClientName)] IHttpClient http)
@@ -59,5 +59,22 @@ public sealed class HackerNewsHttpClient([FromKeyedServices(HackerNewsHttpClient
     public Task<HnItemResponse?> GetItemAsync(long id, int maxBytes, CancellationToken cancellationToken)
     {
         return http.GetAsync<HnItemResponse>(new HttpGetRequest { Path = $"item/{id}.json", MaxBytes = maxBytes, Cancellation = cancellationToken });
+    }
+
+    /// <summary>
+    /// Reads one user.
+    /// </summary>
+    /// <param name="id">The user name. The method escapes it for the path.</param>
+    /// <param name="maxBytes">The largest answer in bytes.</param>
+    /// <param name="cancellationToken">A token that cancels the request.</param>
+    /// <returns>The user, or null when the answer is the JSON value null.</returns>
+    public Task<HnUserResponse?> GetUserAsync(string id, int maxBytes, CancellationToken cancellationToken)
+    {
+        return http.GetAsync<HnUserResponse>(new HttpGetRequest
+        {
+            Path = $"user/{Uri.EscapeDataString(id)}.json",
+            MaxBytes = maxBytes,
+            Cancellation = cancellationToken,
+        });
     }
 }
