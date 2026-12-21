@@ -88,6 +88,7 @@ function domainOf(url: string | null): string {
               [rank]="row.rank"
               [domain]="row.domain"
               [age]="row.age"
+              [trending]="row.story.isTrending"
             />
           </td>
         </ng-container>

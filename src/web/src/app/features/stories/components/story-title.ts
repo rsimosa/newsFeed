@@ -1,14 +1,31 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { phosphorFire } from '@ng-icons/phosphor-icons/regular';
 import { translateSignal } from '@jsverse/transloco';
 
 /**
- * The story cell: the title link, the domain, the author, and the age.
+ * The story cell: the title link, the hot flame, the domain, the author, and the age.
  * Below 900px the parts take the grid areas of the card that the table defines.
  */
 @Component({
   selector: 'app-story-title',
+  imports: [NgIcon, NgTemplateOutlet],
+  providers: [provideIcons({ phosphorFire })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    <ng-template #flame>
+      <span class="hot" role="img" [attr.aria-label]="hotLabel()">
+        <ng-icon name="phosphorFire" aria-hidden="true" />
+      </span>
+    </ng-template>
+    <ng-template #inlineFlame>
+      @if (trending()) {
+        <span class="hot hot-inline" role="img" [attr.aria-label]="hotLabel()"
+          ><ng-icon name="phosphorFire" aria-hidden="true"
+        /></span>
+      }
+    </ng-template>
     <div class="title-line">
       <span class="rank-inline">{{ rank() }}</span>
       <a
@@ -17,8 +34,14 @@ import { translateSignal } from '@jsverse/transloco';
         [attr.title]="title()"
         target="_blank"
         rel="noopener noreferrer"
-        >{{ title() }}<span class="visually-hidden">{{ openLink() }}</span></a
+        >{{ title() }}<ng-container [ngTemplateOutlet]="inlineFlame" /><span
+          class="visually-hidden"
+          >{{ openLink() }}</span
+        ></a
       >
+      @if (trending()) {
+        <ng-container [ngTemplateOutlet]="flame" />
+      }
     </div>
     <div class="meta by-line">
       <a
@@ -65,6 +88,19 @@ import { translateSignal } from '@jsverse/transloco';
       transition: color 180ms ease;
     }
 
+    .title .hot-inline {
+      display: none;
+    }
+
+    .hot {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      color: var(--color-secondary);
+      font-size: 18px;
+      line-height: 1;
+    }
+
     .meta {
       overflow: hidden;
       margin-top: 2px;
@@ -103,6 +139,17 @@ import { translateSignal } from '@jsverse/transloco';
     @media (max-width: 899px) {
       :host {
         display: contents;
+      }
+
+      .title-line > .hot {
+        display: none;
+      }
+
+      .title .hot-inline {
+        display: inline-flex;
+        margin-inline-start: var(--space-1);
+        vertical-align: middle;
+        translate: 0 -1px;
       }
 
       .title-line {
@@ -144,7 +191,9 @@ export class StoryTitle {
   readonly rank = input.required<string>();
   readonly domain = input.required<string>();
   readonly age = input.required<string>();
+  readonly trending = input.required<boolean>();
 
   protected readonly openLink = translateSignal('table.openLink');
+  protected readonly hotLabel = translateSignal('table.hot');
   protected readonly by = translateSignal('table.by', { author: this.author });
 }

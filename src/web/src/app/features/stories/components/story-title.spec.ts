@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { translocoTesting } from '../../../testing/transloco-testing';
 import { StoryTitle } from './story-title';
 
-async function render(): Promise<HTMLElement> {
+async function render(trending: boolean): Promise<HTMLElement> {
   TestBed.configureTestingModule({ imports: [translocoTesting] });
   const fixture = TestBed.createComponent(StoryTitle);
   const values = {
@@ -12,6 +12,7 @@ async function render(): Promise<HTMLElement> {
     rank: '01',
     domain: 'example.com',
     age: '12 min. ago',
+    trending,
   };
   for (const [name, value] of Object.entries(values)) {
     fixture.componentRef.setInput(name, value);
@@ -22,14 +23,14 @@ async function render(): Promise<HTMLElement> {
 
 describe('StoryTitle', () => {
   it('links the title to the story in a new tab', async () => {
-    const link = (await render()).querySelector<HTMLAnchorElement>('a.title')!;
+    const link = (await render(false)).querySelector<HTMLAnchorElement>('a.title')!;
     expect(link.getAttribute('href')).toBe('https://example.com/post');
     expect(link.target).toBe('_blank');
     expect(link.rel).toBe('noopener noreferrer');
   });
 
   it('shows the domain as a link to the story', async () => {
-    const element = await render();
+    const element = await render(false);
     const domain = element.querySelector<HTMLAnchorElement>('a.domain')!;
     expect(domain.textContent).toBe('example.com');
     expect(domain.getAttribute('href')).toBe('https://example.com/post');
@@ -38,13 +39,22 @@ describe('StoryTitle', () => {
   });
 
   it('shows the rank before the title', async () => {
-    const element = await render();
+    const element = await render(false);
     expect(element.querySelector('.rank-inline')!.textContent).toBe('01');
   });
 
   it('shows the author and the age', async () => {
-    const element = await render();
+    const element = await render(false);
     expect(element.querySelector('.by-line')!.textContent).toContain('by @pg');
     expect(element.querySelector('.age-line')!.textContent).toContain('12 min. ago');
+  });
+
+  it.each([
+    ['shows the hot flame with a name for a trending story', true, 2, 'Hot'],
+    ['shows no flame for a story that does not trend', false, 0, null],
+  ])('%s', async (_name, trending, count, label) => {
+    const flames = (await render(trending)).querySelectorAll('.hot');
+    expect(flames).toHaveLength(count);
+    expect(flames[0]?.getAttribute('aria-label') ?? null).toBe(label);
   });
 });

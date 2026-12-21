@@ -110,6 +110,13 @@ describe('StoryTable', () => {
     expect(link.textContent).toContain(String(commentCount));
   });
 
+  it('marks a trending story as hot', async () => {
+    const { element } = await render([{ ...withUrl, isTrending: true }, withoutUrl]);
+    const rows = element.querySelectorAll('tbody tr.row');
+    expect(rows[0].querySelector('.hot')!.getAttribute('aria-label')).toBe('Hot');
+    expect(rows[1].querySelector('.hot')).toBeNull();
+  });
+
   it('measures the age again when the stories change', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     try {
