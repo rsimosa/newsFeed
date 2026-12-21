@@ -17,6 +17,7 @@ const SHELL: string[] = [
   ...component('shared/select', 'select'),
   ...component('shared/segmented', 'segmented'),
   ...component('features/stories/components', 'feed-chips'),
+  ...component('features/stories/components', 'sort-select'),
   `${APP}/core/theme.service.ts`,
   'src/web/src/styles.scss',
   'src/web/src/theme-tokens.scss',
