@@ -65,13 +65,11 @@ const TRENDING_ID = 'trending';
       margin-inline-start: auto;
     }
 
-    @media (max-width: 899px) {
+    @media (max-width: 599px) {
       :host {
         gap: var(--space-2);
       }
-    }
 
-    @media (max-width: 599px) {
       .feeds {
         --segmented-padding: 0.375rem;
         --segmented-text-size: 0.75rem;
@@ -89,6 +87,12 @@ const TRENDING_ID = 'trending';
       .feeds:lang(es) {
         --segmented-label-display: none;
         --segmented-short-display: inline;
+      }
+    }
+
+    @media (max-width: 411px) {
+      .feeds:lang(es) {
+        --segmented-padding: 0.1875rem;
       }
     }
 
