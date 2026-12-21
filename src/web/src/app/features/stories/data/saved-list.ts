@@ -3,12 +3,13 @@ import { PAGE_SIZE, StoryItem } from './stories.models';
 /** The orders that the user can pick for the saved stories. */
 export type SortOrder = 'rank' | 'points' | 'comments' | 'newest';
 
-/** What narrows and orders the saved stories: search text, order, Trending and the link filter. */
+/** What narrows and orders the saved stories: search text, order, Trending, the link filter and the type. */
 export interface SavedFilter {
   search: string;
   sort: SortOrder;
   trending: boolean;
   hasLink: boolean;
+  type: 'Poll' | null;
 }
 
 /** One page of saved stories to show. */
@@ -51,8 +52,15 @@ function passesLink(story: StoryItem, hasLink: boolean): boolean {
   return (story.url ?? '') !== '';
 }
 
+function passesType(story: StoryItem, type: SavedFilter['type']): boolean {
+  if (type === null) {
+    return true;
+  }
+  return story.type === type;
+}
+
 /**
- * Filters the saved stories by the search text, Trending and the link filter.
+ * Filters the saved stories by the search text, Trending, the link filter and the type.
  * Then it sorts them and numbers them from 1 in that order.
  * Trending is the value at the time of saving.
  * The rank sort keeps the order of saving. Ties keep the order of saving.
@@ -63,7 +71,8 @@ export function arrangeSaved(stories: StoryItem[], filter: SavedFilter): StoryIt
     (story) =>
       (text === '' || matches(story, text)) &&
       passesTrending(story, filter.trending) &&
-      passesLink(story, filter.hasLink),
+      passesLink(story, filter.hasLink) &&
+      passesType(story, filter.type),
   );
   const comparator = comparatorFor(filter.sort);
   if (comparator !== undefined) {

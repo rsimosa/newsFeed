@@ -26,6 +26,8 @@ export interface SegmentedOption {
   count?: number;
   selected: boolean;
   disabled?: boolean;
+  /** A hint that shows on hover, for example why the part is disabled. */
+  title?: string;
   /** Whether the label shows as text, or only the icon shows. */
   showLabel?: boolean;
   /** A shorter text that shows in place of the label on a phone. It must start with the same word as the label. */
@@ -67,6 +69,7 @@ export interface SegmentedPick {
           [checked]="option.selected"
           [disabled]="option.disabled === true"
           [aria-label]="nameOf(option)"
+          [attr.title]="option.title ?? null"
           [disableRipple]="true"
           (change)="onChange(option, $event.source.checked)"
         >

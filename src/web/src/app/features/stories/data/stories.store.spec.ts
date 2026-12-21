@@ -231,6 +231,7 @@ describe('StoriesStore', () => {
       hasLink: false,
       feed: 'Top',
       trending: false,
+      type: null,
     });
     expect(store.searchText()).toBe('rust');
     request('rust').flush(page('rust'));
@@ -247,6 +248,7 @@ describe('StoriesStore', () => {
       hasLink: true,
       feed: 'Top',
       trending: false,
+      type: null,
     });
     expect(store.searchText()).toBe('rust');
     http.expectOne(() => true).flush(page('x', 2));
@@ -314,6 +316,7 @@ describe('StoriesStore', () => {
     ['link filter', (store: StoriesStore) => store.setHasLink(true), '/?hasLink=true'],
     ['feed', (store: StoriesStore) => store.setFeed('Job'), '/?feed=job'],
     ['trending', (store: StoriesStore) => store.setTrending(true), '/?trending=true'],
+    ['type', (store: StoriesStore) => store.setType('Poll'), '/?type=poll'],
   ])('resets the page when the %s changes', async (_name, change, url) => {
     const store = await start('/?page=3');
     http.expectOne(() => true).flush(page('x', 3));
@@ -369,6 +372,7 @@ describe('StoriesStore', () => {
       hasLink: false,
       feed: 'Top',
       trending: false,
+      type: null,
     });
     const req = http.expectOne('/api/v1/stories?page=3&pageSize=10&sort=Rank&feed=Top');
     req.flush(page('x', 3));
@@ -473,6 +477,7 @@ describe('StoriesStore', () => {
       hasLink: false,
       feed: 'Job',
       trending: false,
+      type: null,
     });
     http.expectOne('/api/v1/stories?page=1&pageSize=10&sort=Rank&feed=Job').flush(page('y'));
     await settle();
@@ -500,6 +505,51 @@ describe('StoriesStore', () => {
     await vi.waitFor(() => expect(router.url).toBe('/?feed=job'));
     TestBed.tick();
     http.expectOne('/api/v1/stories?page=1&pageSize=10&sort=Rank&feed=Job').flush(page('w'));
+    await settle();
+  });
+
+  it('writes type=poll, sends type=Poll, and drops the type when the feed becomes Job', async () => {
+    const store = await start('/?page=3');
+    request().flush(page('x', 3));
+    await settle();
+    store.setType('Poll');
+    await vi.waitFor(() => expect(router.url).toBe('/?type=poll'));
+    TestBed.tick();
+    http
+      .expectOne('/api/v1/stories?page=1&pageSize=10&sort=Rank&feed=Top&type=Poll')
+      .flush(page('y'));
+    await settle();
+    store.setFeed('Job');
+    await vi.waitFor(() => expect(router.url).toBe('/?feed=job'));
+    TestBed.tick();
+    expect(store.query().type).toBeNull();
+    http.expectOne('/api/v1/stories?page=1&pageSize=10&sort=Rank&feed=Job').flush(page('z'));
+    await settle();
+    store.setFeed('Top');
+    await vi.waitFor(() => expect(router.url).toBe('/'));
+    TestBed.tick();
+    http.expectOne('/api/v1/stories?page=1&pageSize=10&sort=Rank&feed=Top').flush(page('w'));
+    await settle();
+  });
+
+  it('removes the type from the URL when the feed is Job', async () => {
+    await start('/?feed=job&type=poll');
+    await vi.waitFor(() => expect(router.url).toBe('/?feed=job'));
+    TestBed.tick();
+    const [first, second] = http.match('/api/v1/stories?page=1&pageSize=10&sort=Rank&feed=Job');
+    expect(first.cancelled).toBe(true);
+    second.flush(page('x'));
+    await settle();
+  });
+
+  it('turns the type filter off with null', async () => {
+    const store = await start('/?type=poll');
+    request().flush(page('x'));
+    await settle();
+    store.setType(null);
+    await vi.waitFor(() => expect(router.url).toBe('/'));
+    TestBed.tick();
+    http.expectOne('/api/v1/stories?page=1&pageSize=10&sort=Rank&feed=Top').flush(page('y'));
     await settle();
   });
 

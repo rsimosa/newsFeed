@@ -42,10 +42,10 @@ test('buildStories is deterministic and has stories with no url', () => {
   assert.equal(new Set(stories.map((story) => story.id)).size, 45);
 });
 
-test('the top list has every story and the items resolve', async () => {
+test('the top list has every story and the two polls, and the items resolve', async () => {
   const listed = await ids('topstories');
-  assert.equal(listed.length, 45);
-  assert.equal(new Set(listed).size, 45);
+  assert.equal(listed.length, 47);
+  assert.equal(new Set(listed).size, 47);
   for (const id of listed) {
     assert.equal((await item(id)).id, id);
   }
@@ -103,7 +103,7 @@ test('the ask, show and job items have the right types', async () => {
 test('no id is in two lists', async () => {
   const lists = ['topstories', 'askstories', 'showstories', 'jobstories'];
   const all = (await Promise.all(lists.map(ids))).flat();
-  assert.equal(new Set(all).size, 45 + 12 + 12 + 6);
+  assert.equal(new Set(all).size, 45 + 2 + 12 + 12 + 6);
 });
 
 test('the comments of an ask story resolve', async () => {
@@ -212,6 +212,12 @@ test('stories replaces the stories', async () => {
   assert.equal((await item(5)).title, 'Only');
 });
 
+test('reset puts the two polls back in the top list', async () => {
+  await post('/__control/stories', [{ id: 5, title: 'Only', score: 1 }]);
+  await post('/__control/reset');
+  assert.equal((await ids('topstories')).length, 47);
+});
+
 test('requests counts each path and reset clears the state', async () => {
   await fetch(`${base}/v0/topstories.json`);
   await fetch(`${base}/v0/topstories.json`);
@@ -222,7 +228,7 @@ test('requests counts each path and reset clears the state', async () => {
   await post('/__control/fail', { status: 500 });
   await post('/__control/reset');
   assert.deepEqual(await (await fetch(`${base}/__control/requests`)).json(), {});
-  assert.equal((await ids('topstories')).length, 45);
+  assert.equal((await ids('topstories')).length, 47);
 });
 
 test('an unknown path is 404 and a bad control body is 400', async () => {
@@ -256,18 +262,18 @@ test('a poll resolves with three parts and its options resolve', async () => {
   }
 });
 
-test('no list names a poll', async () => {
-  const pollIds = new Set(buildPolls(1).map((entry) => entry.id));
-  const lists = [
-    'topstories',
-    'newstories',
-    'beststories',
-    'askstories',
-    'showstories',
-    'jobstories',
-  ];
+test('only the top list names the two polls, and it names no poll option', async () => {
+  const polls = buildPolls(1);
+  const pollIds = new Set(polls.filter((entry) => entry.type === 'poll').map((entry) => entry.id));
+  const optionIds = new Set(
+    polls.filter((entry) => entry.type === 'pollopt').map((entry) => entry.id),
+  );
+  const top = await ids('topstories');
+  assert.equal(top.filter((id) => pollIds.has(id)).length, 2);
+  assert.ok(top.every((id) => !optionIds.has(id)));
+  const lists = ['newstories', 'beststories', 'askstories', 'showstories', 'jobstories'];
   const all = (await Promise.all(lists.map(ids))).flat();
-  assert.ok(all.every((id) => !pollIds.has(id)));
+  assert.ok(all.every((id) => !pollIds.has(id) && !optionIds.has(id)));
 });
 
 test('a user exists for every author with id, created, karma and submitted', async () => {

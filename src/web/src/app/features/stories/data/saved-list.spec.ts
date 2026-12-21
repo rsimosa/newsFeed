@@ -21,7 +21,7 @@ function story(id: string, overrides: Partial<StoryItem> = {}): StoryItem {
 }
 
 function filter(overrides: Partial<SavedFilter> = {}): SavedFilter {
-  return { search: '', sort: 'rank', trending: false, hasLink: false, ...overrides };
+  return { search: '', sort: 'rank', trending: false, hasLink: false, type: null, ...overrides };
 }
 
 const ids = (stories: StoryItem[]): string[] => stories.map((item) => item.id);
@@ -54,6 +54,7 @@ describe('arrangeSaved', () => {
       time: '2026-01-05T00:00:00Z',
     }),
   ];
+  const withPoll = [...saved, story('p', { type: 'Poll', url: null })];
 
   it.each([
     ['keeps only the trending stories when trending is on', { trending: true }, ['c', 'e']],
@@ -70,8 +71,9 @@ describe('arrangeSaved', () => {
     ],
     ['matches the search text in the url', { search: 'example.com/e' }, ['e']],
     ['does not match the search text in a missing url', { search: 'was here' }, []],
+    ['keeps only the polls when the type is Poll', { type: 'Poll' }, ['p']],
   ] as const)('%s', (_name, overrides, expected) => {
-    expect(ids(arrangeSaved(saved, filter(overrides)))).toEqual(expected);
+    expect(ids(arrangeSaved(withPoll, filter(overrides)))).toEqual(expected);
   });
 
   it.each([

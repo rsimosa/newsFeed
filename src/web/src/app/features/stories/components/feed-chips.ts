@@ -4,6 +4,7 @@ import { provideIcons } from '@ng-icons/core';
 import {
   phosphorBookmarkSimple,
   phosphorBriefcase,
+  phosphorChartBar,
   phosphorEye,
   phosphorFireSimple,
   phosphorQuestion,
@@ -19,11 +20,12 @@ import { StoriesStore } from '../data/stories.store';
 
 const SAVED_ID = 'saved';
 const TRENDING_ID = 'trending';
+const POLLS_ID = 'polls';
 
 /**
- * The controls of the stories page: the feeds and Saved, and the Trending toggle beside them. The
+ * The controls of the stories page: the feeds and Saved, and the Trending and Polls toggles beside them. The
  * feeds are a segmented control from 900 px, and a select below that width. CSS hides one of the two. Saved is one more choice in the group, so it replaces the feed. It is off while
- * nothing is saved. Trending narrows the feed or the saved stories.
+ * nothing is saved. Trending and Polls narrow the feed or the saved stories. Polls is off on the Job feed, because jobs have no polls.
  */
 @Component({
   selector: 'app-feed-chips',
@@ -32,6 +34,7 @@ const TRENDING_ID = 'trending';
     provideIcons({
       phosphorBookmarkSimple,
       phosphorBriefcase,
+      phosphorChartBar,
       phosphorEye,
       phosphorFireSimple,
       phosphorQuestion,
@@ -128,6 +131,8 @@ export class FeedChips {
   protected readonly togglesLabel = translateSignal('chips.options');
   private readonly savedLabel = translateSignal('chips.saved');
   private readonly trendingLabel = translateSignal('chips.trending');
+  private readonly pollsLabel = translateSignal('chips.polls');
+  private readonly pollsOffOnJobs = translateSignal('chips.pollsOffOnJobs');
   private readonly feedIcons: Record<Feed, string> = {
     Top: 'phosphorTrophy',
     New: 'phosphorSparkle',
@@ -192,15 +197,31 @@ export class FeedChips {
     return this.store.query().feed;
   });
 
-  protected readonly toggleOptions = computed<SegmentedOption[]>(() => [
-    {
-      id: TRENDING_ID,
-      label: this.trendingLabel(),
-      icon: 'phosphorFireSimple',
-      selected: this.store.query().trending,
+  protected readonly toggleOptions = computed<SegmentedOption[]>(() => {
+    const query = this.store.query();
+    const onJobs = query.feed === 'Job';
+    const polls: SegmentedOption = {
+      id: POLLS_ID,
+      label: this.pollsLabel(),
+      icon: 'phosphorChartBar',
+      selected: query.type === 'Poll',
       showLabel: true,
-    },
-  ]);
+      disabled: onJobs,
+    };
+    if (onJobs) {
+      polls.title = this.pollsOffOnJobs();
+    }
+    return [
+      {
+        id: TRENDING_ID,
+        label: this.trendingLabel(),
+        icon: 'phosphorFireSimple',
+        selected: query.trending,
+        showLabel: true,
+      },
+      polls,
+    ];
+  });
 
   protected onFeed(pick: SegmentedPick): void {
     if (pick.id === SAVED_ID) {
@@ -219,6 +240,14 @@ export class FeedChips {
   }
 
   protected onToggle(pick: SegmentedPick): void {
+    if (pick.id === POLLS_ID) {
+      if (pick.selected) {
+        this.store.setType('Poll');
+      } else {
+        this.store.setType(null);
+      }
+      return;
+    }
     this.store.setTrending(pick.selected);
   }
 }

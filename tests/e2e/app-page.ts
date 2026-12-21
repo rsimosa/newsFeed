@@ -14,7 +14,7 @@ export const THEME_KEY = 'newsfeed.theme';
 export const PAGE_SIZE = 10;
 
 /** The number of stories of the fake server. */
-export const STORY_COUNT = 45;
+export const STORY_COUNT = 47;
 
 /** The number of pages of the fake story set. */
 export const PAGE_COUNT = Math.ceil(STORY_COUNT / PAGE_SIZE);
@@ -44,6 +44,7 @@ export class AppPage {
   readonly chips: Locator;
   readonly feedSelect: Locator;
   readonly trending: Locator;
+  readonly polls: Locator;
   readonly search: Locator;
   readonly sort: Locator;
   readonly retry: Locator;
@@ -68,6 +69,7 @@ export class AppPage {
     this.chips = page.getByRole('radiogroup', { name: 'Filter stories' });
     this.feedSelect = page.getByRole('combobox', { name: 'Filter stories' });
     this.trending = page.getByRole('button', { name: 'Trending' });
+    this.polls = page.getByRole('button', { name: 'Polls' });
     this.search = page.getByRole('searchbox', { name: 'Search' });
     this.sort = page.getByRole('combobox', { name: 'Sort by' });
     this.retry = page.getByRole('button', { name: 'Retry' });

@@ -24,6 +24,7 @@ describe('stories query', () => {
       hasLink: true,
       feed: 'Job',
       trending: true,
+      type: null,
     });
   });
 
@@ -82,6 +83,7 @@ describe('stories query', () => {
       hasLink: undefined,
       feed: undefined,
       trending: undefined,
+      type: undefined,
     });
   });
 
@@ -94,6 +96,7 @@ describe('stories query', () => {
       hasLink: true,
       feed: 'Job',
       trending: true,
+      type: null,
     };
     const params = queryToParams(query);
     expect(params).toEqual({
@@ -117,7 +120,28 @@ describe('stories query', () => {
       hasLink: false,
       feed: 'Top',
       trending: false,
+      type: null,
     });
+  });
+
+  it('reads type=poll and writes it in lowercase', () => {
+    const query = queryFromParams(convertToParamMap({ type: 'poll', feed: 'ask' }));
+    expect(query.type).toBe('Poll');
+    expect(queryToParams(query)).toEqual(expect.objectContaining({ type: 'poll', feed: 'ask' }));
+  });
+
+  it.each(['story', 'Poll', 'foo', ''])('reads type=%s as every type', (type) => {
+    expect(queryFromParams(convertToParamMap({ type })).type).toBeNull();
+  });
+
+  it('leaves the type out of the URL by default', () => {
+    expect(queryToParams(DEFAULT_QUERY)['type']).toBeUndefined();
+  });
+
+  it('drops the type on the Job feed, when it reads and when it writes', () => {
+    expect(queryFromParams(convertToParamMap({ feed: 'job', type: 'poll' })).type).toBeNull();
+    const params = queryToParams({ ...DEFAULT_QUERY, feed: 'Job', type: 'Poll' });
+    expect(params['type']).toBeUndefined();
   });
 
   it('reads the search text', () => {
@@ -149,6 +173,7 @@ describe('stories query', () => {
       hasLink: true,
       feed: 'Job',
       trending: true,
+      type: null,
     };
     const params = queryToParams(query);
     expect(params).toEqual({

@@ -71,12 +71,13 @@ for (const viewport of VIEWPORTS) {
       }
     }
 
-    expect(labels.slice(0, 7)).toEqual([
+    expect(labels.slice(0, 8)).toEqual([
       'Skip to the list',
       'Language',
       'Dark theme',
       viewport.feedStop,
       'Trending',
+      'Polls',
       'Search',
       'Sort by',
     ]);

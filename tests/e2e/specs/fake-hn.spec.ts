@@ -19,10 +19,12 @@ test('A poll with no votes has three options @e2e', async ({ fakeHn }) => {
   expect(options.map((option) => option.score)).toEqual([0, 0, 0]);
 });
 
-test('No list names a poll @e2e', async ({ fakeHn }) => {
+test('Only the top list names the polls @e2e', async ({ fakeHn }) => {
   const pollIds = Object.values(FAKE_POLL_IDS);
 
-  for (const list of ['top', 'new', 'best', 'ask', 'show', 'job'] as const) {
+  const top = await fakeHn.stories('top');
+  expect(top.filter((item) => pollIds.includes(item.id))).toHaveLength(pollIds.length);
+  for (const list of ['new', 'best', 'ask', 'show', 'job'] as const) {
     const items = await fakeHn.stories(list);
     expect(items.some((item) => pollIds.includes(item.id))).toBe(false);
   }

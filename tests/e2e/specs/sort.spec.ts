@@ -96,14 +96,21 @@ test('A link holds the link filter @e2e', async ({ page, fakeHn }) => {
 });
 
 test('The rank counts the rows of the sorted page @e2e', async ({ page, fakeHn }) => {
-  const stories = await fakeHn.stories('new');
+  const stories = await fakeHn.stories('top');
+  const newest = Math.max(...stories.map((story) => story.time));
+  const titles = stories.filter((story) => story.time === newest).map((story) => story.title);
   const app = new AppPage(page);
   await app.open();
   await expect(app.rows).toHaveCount(PAGE_SIZE);
 
   await app.chooseSort('Newest first');
 
-  await expect(app.rows.first()).toContainText(stories[0].title);
+  await expect
+    .poll(async () => {
+      const text = await app.rows.first().innerText();
+      return titles.some((title) => text.includes(title));
+    })
+    .toBe(true);
   await expect(app.rows.first().locator('td.c-rank')).toHaveText('01');
   await expect(app.rows.last().locator('td.c-rank')).toHaveText('10');
 });

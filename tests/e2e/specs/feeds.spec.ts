@@ -1,5 +1,5 @@
 import { expect, test } from '../fixtures.js';
-import { AppPage, captionText, PAGE_SIZE } from '../app-page.js';
+import { AppPage, captionText, PAGE_SIZE, STORY_COUNT } from '../app-page.js';
 
 const FEEDS = [
   { chip: 'New', feed: 'new', list: 'new', total: 45 },
@@ -19,8 +19,10 @@ test('The chips show the feeds @e2e', async ({ page }) => {
   await expect(app.chips.getByRole('radio')).toHaveCount(7);
   await expect(app.savedChip).toBeDisabled();
   await expect(app.trending).toBeVisible();
+  await expect(app.polls).toBeVisible();
   await expect(app.chip('All stories')).toHaveAttribute('aria-checked', 'true');
   await expect(app.trending).toHaveAttribute('aria-pressed', 'false');
+  await expect(app.polls).toHaveAttribute('aria-pressed', 'false');
 });
 
 for (const { chip, feed, list, total } of FEEDS) {
@@ -92,7 +94,7 @@ test('All stories returns to the top feed @e2e', async ({ page }) => {
   await app.chip('All stories').click();
 
   await expect(page).not.toHaveURL(/feed=/);
-  await expect(app.caption).toHaveText(captionText(1, PAGE_SIZE, 45));
+  await expect(app.caption).toHaveText(captionText(1, PAGE_SIZE, STORY_COUNT));
 });
 
 test('A change of feed goes to page 1 @e2e', async ({ page }) => {
@@ -116,13 +118,13 @@ test('The Trending toggle keeps the hot stories @e2e', async ({ page }) => {
   await expect(page).toHaveURL(/trending=true/);
   await expect(app.trending).toHaveAttribute('aria-pressed', 'true');
   await expect(app.chip('All stories')).toHaveAttribute('aria-checked', 'true');
-  await expect(app.caption).not.toHaveText(captionText(1, PAGE_SIZE, 45));
+  await expect(app.caption).not.toHaveText(captionText(1, PAGE_SIZE, STORY_COUNT));
   expect(await app.rows.count()).toBeGreaterThan(0);
 
   await app.trending.click();
 
   await expect(page).not.toHaveURL(/trending=/);
   await expect(app.trending).toHaveAttribute('aria-pressed', 'false');
-  await expect(app.caption).toHaveText(captionText(1, PAGE_SIZE, 45));
+  await expect(app.caption).toHaveText(captionText(1, PAGE_SIZE, STORY_COUNT));
   await expect(app.rows).toHaveCount(PAGE_SIZE);
 });

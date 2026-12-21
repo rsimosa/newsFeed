@@ -117,6 +117,7 @@ describe('StoriesApiClient', () => {
       hasLink: true,
       feed: 'Job',
       trending: true,
+      type: null,
     });
     const req = http.expectOne((r) => r.url === URL_PATH);
     const params = req.request.params;
@@ -127,6 +128,20 @@ describe('StoriesApiClient', () => {
     expect(params.get('feed')).toBe('Job');
     expect(params.get('page')).toBe('2');
     req.flush(response(new Date(BASE).toISOString()));
+  });
+
+  it('sends type=Poll only when the type filter is set', () => {
+    load({ ...DEFAULT_QUERY, type: 'Poll' });
+    const req = http.expectOne((r) => r.url === URL_PATH);
+    expect(req.request.params.get('type')).toBe('Poll');
+    req.flush(response(new Date(BASE).toISOString()));
+  });
+
+  it('keeps a page with the type filter apart from the same page without it', () => {
+    load();
+    http.expectOne((r) => r.url === URL_PATH).flush(response(new Date(BASE).toISOString()));
+    load({ ...DEFAULT_QUERY, type: 'Poll' });
+    http.expectOne((r) => r.url === URL_PATH).flush(response(new Date(BASE).toISOString()));
   });
 
   it('serves the same query from the cache without a request', () => {

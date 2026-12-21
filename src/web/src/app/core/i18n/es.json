@@ -79,6 +79,8 @@
     "show": "Show HN",
     "showShort": "Show",
     "trending": "En tendencia",
+    "polls": "Encuestas",
+    "pollsOffOnJobs": "Los empleos no tienen encuestas",
     "jobs": "Empleos",
     "saved": "Guardados"
   },
@@ -102,6 +104,8 @@
     "clearSearch": "Borrar búsqueda",
     "noLink": "No hay historias con enlace.",
     "showAll": "Mostrar todas las historias",
+    "polls": "No hay encuestas en esta sección.",
+    "showAllTypes": "Mostrar todos los tipos",
     "none": "Aún no hay historias.",
     "saved": "Aún no has guardado nada. Usa el marcador en una historia.",
     "savedFiltered": "Ninguna historia guardada coincide con estos filtros."

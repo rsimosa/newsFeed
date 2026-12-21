@@ -141,4 +141,22 @@ describe('EmptyState', () => {
     http.expectOne(() => true).flush(NO_STORIES);
     await TestBed.inject(ApplicationRef).whenStable();
   });
+
+  it('offers Show all types when only the Polls filter is on and turns it off', async () => {
+    await open(NO_STORIES, '/?type=poll');
+    expect(element.querySelector('.state')?.textContent).toContain('No polls in this feed.');
+    const button = element.querySelector('button')!;
+    expect(button.textContent!.trim()).toBe('Show all types');
+    button.click();
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).not.toContain('type'));
+    TestBed.tick();
+    http.expectOne(() => true).flush(NO_STORIES);
+    await TestBed.inject(ApplicationRef).whenStable();
+  });
+
+  it('names the search before the Polls filter', async () => {
+    await open(NO_STORIES, '/?type=poll&search=zzzzqq');
+    expect(element.querySelector('.state')?.textContent).toContain('No stories match "zzzzqq"');
+    expect(element.querySelector('.state')?.textContent).not.toContain('Show all types');
+  });
 });

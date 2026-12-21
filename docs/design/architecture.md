@@ -399,9 +399,13 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 - `app-feed-chips` also holds an `app-select` with the same feeds and "Saved (n)". The select value is the feed, or `saved` while `showSaved` is on. A pick of `saved` sets `showSaved`. Any other pick sets the feed and clears `showSaved`. The Saved option is disabled (`SelectOption.disabled`, bound to `mat-option [disabled]`) while nothing is saved.
 - Both controls render. CSS hides one with `display: none`: the select below 900 px, the segmented control at 900 px and wider. Only the visible control is in the tab order. The select is 44 px high on a phone.
 - Below 1600 px in Spanish, the chips show short texts. The first, Ask, and Show chips have short texts: "All" or "Todas", "Ask", "Show". `app-stories` puts the chips in its toolbar.
-- `app-feed-chips` holds a second `app-segmented` with `multiple` on and one part, "Trending" (flame icon). It is a button with `aria-pressed`. Below 600 px only the icon shows.
-- The toggle holds no state. The URL query is the source. A click calls `StoriesStore.setTrending(trending)`, which navigates to page 1. A change of feed keeps the toggle.
+- `app-feed-chips` holds a second `app-segmented` with `multiple` on and two parts, "Trending" (flame icon) and "Polls" (`phosphorChartBar`). Each is a button with `aria-pressed`. Below 600 px only the icon shows.
+- The toggles hold no state. The URL query is the source. A click on Trending calls `StoriesStore.setTrending(trending)`, which navigates to page 1. A click on Polls calls `StoriesStore.setType('Poll')`, or `setType(null)` to turn it off. It also navigates to page 1. A change of feed keeps Trending.
+- Polls is a type filter, not a feed, because Hacker News has no poll list (ADR 0002). `StoriesQuery.type` is `'Poll'` or `null`. `SegmentedOption.title` sets the `title` attribute of a part.
+- On the Job feed, Polls is disabled, is not pressed, and has the title "Jobs have no polls" (`chips.pollsOffOnJobs`). The part stays in the page with the disabled state, so it is not removed from the accessibility tree.
 - `queryFromParams` reads `trending` as true only for the text `true`. `queryToParams` writes `trending` only when it is on. `StoriesApiClient` sends `trending` only when it is on.
+- `queryFromParams` reads `type=poll` as `'Poll'`. Any other value, and any value with the Job feed, gives `null`. `queryToParams` writes `type=poll` only for `'Poll'` and never with the Job feed, so the default type is not in the URL. `StoriesApiClient` sends `type=Poll` only when the type is set, so each type has its own cache key.
+- `setFeed('Job')` leaves the type out of the new URL. When the page loads with `feed=job` and a `type`, `StoriesStore` replaces the URL with the clean one, so the address bar has no `type`.
 
 ### Sort menu
 
@@ -418,6 +422,7 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 - `StoriesStore.searchText` follows the URL. `setSearch` shows the text at once. After 300 ms without typing, the store navigates with the text and page 1, and replaces the history entry.
 - `queryFromParams` reads `search` and cuts it to `SEARCH_MAX_LENGTH` (100), the API limit. `queryToParams` writes `search` only when it is not empty. `StoriesApiClient` sends it only when it is not empty.
 - With a search text, `app-empty-state` says `No stories match "<text>"` and offers "Clear search". The button empties the search and moves the focus to `search-input`.
+- With the Polls filter on and no search text, `app-empty-state` says "No polls in this feed." (`empty.polls`) and offers "Show all types" (`empty.showAllTypes`). The button calls `StoriesStore.setType(null)`.
 
 ### Pager
 
@@ -434,9 +439,9 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 - It exposes the read-only signals `stories` (the newest save first) and `count`, and the methods `toggle(story)`, `isSaved(id)`, and `remove(id)`. `toggle` returns true when the story is saved now. Each change writes the whole list as JSON.
 - The stored value is untrusted input. A value that is not valid JSON or not an array gives an empty list. The store keeps an entry only when each field of `StoryItem` has the right type, and drops the other entries.
 - An old entry has no `type` and no `poll`. The store keeps it and reads a missing `type` as `Story` and a missing `poll` as `null`. The store drops an entry with a `type` that is not `Story`, `Job`, or `Poll`. It also drops an entry with a `poll` that is not `null` and not a valid `PollResults` (an `optionCount` number and `options` with `id` and `text` strings and a `votes` number).
-- `arrangeSaved` (`saved-list.ts`) filters the saved stories by search text (title or address), Trending (the value at the time of saving), and hasLink. It sorts by rank (the order of saving), points, comments, or newest, and numbers the ranks from 1.
+- `arrangeSaved` (`saved-list.ts`) filters the saved stories by search text (title or address), Trending (the value at the time of saving), hasLink, and the type (`Poll` keeps only the saved polls). It sorts by rank (the order of saving), points, comments, or newest, and numbers the ranks from 1.
 - `savedPageCount` is at least 1. `savedPage` cuts one page of `PAGE_SIZE` stories.
-- `SavedView` (`saved-view.ts`) is provided in root. It reads the query of `StoriesStore` (search, sort, Trending, hasLink) and gives the `page` and the `listing` (one page of the saved stories). It makes no API call. `goToPage` sets the page. A new query goes back to page 1.
+- `SavedView` (`saved-view.ts`) is provided in root. It reads the query of `StoriesStore` (search, sort, Trending, hasLink, type) and gives the `page` and the `listing` (one page of the saved stories). It makes no API call. `goToPage` sets the page. A new query goes back to page 1.
 - The bookmark button of `app-story-actions` calls `SavedStore.toggle`. It is a native button with `aria-pressed` from `isSaved`. Its name is "Save link" or "Remove bookmark" from the keys `table.save` and `table.unsave`.
 - "Saved" is the fifth chip of `app-feed-chips`, with the count of `SavedStore`. It is off while nothing is saved. The model `showSaved` holds the choice. A click on a feed chip leaves the Saved view.
 - `app-stories` shows the Saved view with the `SavedView` listing. The view stops `StoriesStore` from loading while it shows (`paused`). The page sets this in the click handler. The URL does not hold the Saved view.
@@ -497,7 +502,7 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 - `app-error-state` (`features/stories/components`) is a short, centered box with an icon, a title, a hint, and the button "Retry". The button is a native button that calls `StoriesStore.retry()`.
 - The title depends on the kind of `store.error()`: `unavailable` gives "Stories are not available right now.", `rateLimited` gives "Too many requests.", and `unknown` gives "Could not load stories." The text has no status code and no URL.
 - The hint is "Try again in a moment." With `retryAfterSeconds`, it is "Try again in 30 seconds" or "Try again in 1 second". The kind `unknown` has the hint "Something went wrong. Check your connection and try again."
-- `app-empty-state` shows "No stories yet." when `store.isEmpty()` is true. With `hasLink` on, it shows "No stories with a link." and the button "Show all stories". The button calls `StoriesStore.setHasLink(false)`.
+- `app-empty-state` shows "No stories yet." when `store.isEmpty()` is true. With `hasLink` on, it shows "No stories with a link." and the button "Show all stories". The button calls `StoriesStore.setHasLink(false)`. With the Polls filter on, it shows "No polls in this feed." and the button "Show all types".
 - Each component has a live region with `role="status"` that is always in the page, so the text is announced once when it appears.
 - `app-stories` shows the error state, then the empty state, in the container `stories-list`. The skeleton has priority while the store status is `loading`.
 
@@ -617,9 +622,9 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 - The project `chromium` runs when `E2E_BASE_URL` is not set. It has `testDir` `./specs`, one worker, and no retry. Its `webServer` starts `dotnet run --project ../../src/backend/Api --no-launch-profile` on port 4311, or on `E2E_API_PORT`.
 - The server runs with `ASPNETCORE_ENVIRONMENT` set to `Production` and `ASPNETCORE_WEBROOT` set to `src/web/dist/web/browser`. It is ready when `GET /health` answers 200.
 - `tests/fake-hn` is a private Node project with no packages. `pnpm start` runs `server.mjs` on port 4310, or on `FAKE_HN_PORT`. The server uses only Node built-in modules.
-- The fake server answers `GET /v0/topstories.json`, `GET /v0/newstories.json`, `GET /v0/beststories.json`, `GET /v0/jobstories.json`, and `GET /v0/item/<id>.json`. An unknown item gives `null`. An unknown path gives 404. The top list is in descending order of score. The new list is in descending order of time. The best list holds the 20 stories with the most comments. The job list holds 6 job posts.
-- `buildStories(seed, count)` builds the stories, 45 by default. The same seed gives the same stories. Every second story has the title word "Rust", every seventh story has no `url`, and every fifth story has `text`.
-- `buildPolls(seed)` builds two poll items and their `pollopt` items. The first poll has three options with votes. The second poll has three options with 0 votes. No list names a poll. The fixture exports `FAKE_POLL_IDS` for the two ids.
+- The fake server answers `GET /v0/topstories.json`, `GET /v0/newstories.json`, `GET /v0/beststories.json`, `GET /v0/jobstories.json`, and `GET /v0/item/<id>.json`. An unknown item gives `null`. An unknown path gives 404. The top list holds the 45 stories and the 2 polls, in descending order of score. The polls are in no other list. A test that replaces the stories with `/__control/stories` gets a top list with only those stories, until `/__control/reset`. The new list is in descending order of time. The best list holds the 20 stories with the most comments. The job list holds 6 job posts.
+- `buildStories(seed, count)` builds the stories, 45 by default. With the 2 polls, the top list has 47 items. The same seed gives the same stories. Every second story has the title word "Rust", every seventh story has no `url`, and every fifth story has `text`.
+- `buildPolls(seed)` builds two poll items and their `pollopt` items. The first poll has three options with votes. The second poll has three options with 0 votes. Only the top list names the two polls, and no list names a poll option. The fixture exports `FAKE_POLL_IDS` for the two ids.
 - The fake server answers `GET /v0/user/<id>.json` for every author in the data, with `id`, `created`, `karma`, and `submitted`. `buildUsers(items)` builds the users. `submitted` holds the ids of the items of the user, newest first. An unknown user, such as `nobody`, gives `null`. The `fakeHn` fixture has `user(id)` and `poll(id)` to read them.
 - The control paths under `/__control/` are `reset`, `delay`, `fail`, `stories`, and `requests`. A bad control body gives 400.
 - The `webServer` of the project `chromium` starts the fake server before the API. The API gets `HackerNews__BaseUrl` set to the address of the fake server. The `fakeHn` fixture in `fixtures.ts` resets the fake server before each test.

@@ -5,7 +5,16 @@ const VIEWPORTS = [
   { width: 1100, height: 800 },
 ];
 const THEMES = ['light', 'dark'];
-const STATES = ['list', 'saved', 'toast', 'loading', 'empty', 'error', 'feed-select-open'] as const;
+const STATES = [
+  'list',
+  'saved',
+  'toast',
+  'loading',
+  'empty',
+  'error',
+  'feed-select-open',
+  'polls-on',
+] as const;
 
 for (const state of STATES) {
   for (const viewport of VIEWPORTS) {
@@ -51,6 +60,9 @@ for (const state of STATES) {
           await app.open();
           await app.feedSelect.click();
           await page.getByRole('option', { name: 'Ask HN', exact: true }).waitFor();
+        } else if (state === 'polls-on') {
+          await app.open('/?type=poll');
+          await app.rows.first().waitFor();
         } else if (state === 'empty') {
           await page.goto('/?search=xyz');
           await page.getByText('No stories match "xyz"').waitFor();

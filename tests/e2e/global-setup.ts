@@ -12,7 +12,7 @@ export default async function globalSetup(): Promise<void> {
         }
         return ((await response.json()) as { total: number }).total;
       },
-      { timeout: 60_000, message: 'the API cache holds the 45 fake stories' },
+      { timeout: 60_000, message: 'the API cache holds the 47 fake top items' },
     )
-    .toBe(45);
+    .toBe(47);
 }

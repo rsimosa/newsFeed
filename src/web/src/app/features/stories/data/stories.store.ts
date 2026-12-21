@@ -1,4 +1,12 @@
-import { computed, inject, Injectable, linkedSignal, signal } from '@angular/core';
+import {
+  computed,
+  effect,
+  inject,
+  Injectable,
+  linkedSignal,
+  signal,
+  untracked,
+} from '@angular/core';
 import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { debounceTime, filter, Subject } from 'rxjs';
@@ -108,6 +116,14 @@ export class StoriesStore {
         takeUntilDestroyed(),
       )
       .subscribe((text) => this.navigate({ ...this.query(), search: text, page: 1 }, true));
+    effect(() => {
+      const hasType = this.params().has('type');
+      const onJobs = this.query().feed === 'Job';
+      if (hasType && onJobs) {
+        // Jobs have no polls, so a shared link with both gets the type removed from the address bar.
+        untracked(() => this.navigate(this.query(), true));
+      }
+    });
   }
 
   /** Shows the text at once. After 300 ms without typing, it searches and goes to page 1. */
@@ -124,6 +140,11 @@ export class StoriesStore {
   /** Changes the trending filter and goes to page 1. The navigation adds a history entry. */
   setTrending(trending: boolean): void {
     this.navigate({ ...this.query(), trending, page: 1 }, false);
+  }
+
+  /** Changes the type filter and goes to page 1. The navigation adds a history entry. */
+  setType(type: StoriesQuery['type']): void {
+    this.navigate({ ...this.query(), type, page: 1 }, false);
   }
 
   /** Changes the order and goes to page 1. The navigation adds a history entry. */

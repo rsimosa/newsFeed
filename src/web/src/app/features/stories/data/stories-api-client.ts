@@ -46,7 +46,7 @@ export class StoriesApiClient {
   private readonly pages = loadPages();
   private readonly commentsByStory = new Map<string, CachedComments>();
 
-  /** Gets one page of stories of a feed. A page that the cache holds comes without a request. The parameters search, trending and hasLink are sent only when they filter. */
+  /** Gets one page of stories of a feed. A page that the cache holds comes without a request. The parameters search, trending, hasLink and type are sent only when they filter. */
   stories(query: StoriesQuery): Observable<StoriesResponse> {
     let params = new HttpParams()
       .set('page', query.page)
@@ -61,6 +61,9 @@ export class StoriesApiClient {
     }
     if (query.hasLink) {
       params = params.set('hasLink', true);
+    }
+    if (query.type !== null) {
+      params = params.set('type', query.type);
     }
     const key = params.toString();
     const cached = this.pages.get(key);

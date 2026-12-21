@@ -11,7 +11,8 @@ const SEARCH_INPUT_ID = 'search-input';
 
 /**
  * Tells the reader that a loaded page has no stories. With search text, it names the text and
- * offers Clear search. With only the link filter on, it offers Show all stories. The live
+ * offers Clear search. With only the link filter on, it offers Show all stories. With only the
+ * Polls filter on, it says that the feed has no polls and offers Show all types. The live
  * region is always in the page, so the text is announced once when it appears. With the saved
  * stories as the list, it says that nothing is saved, or that no saved story matches the
  * filters.
@@ -41,6 +42,11 @@ const SEARCH_INPUT_ID = 'search-input';
             <button matButton="outlined" type="button" (click)="onShowAll()">
               {{ showAll() }}
             </button>
+          } @else if (pollsOnly()) {
+            <p class="state-message">{{ noPollsMessage() }}</p>
+            <button matButton="outlined" type="button" (click)="onShowAllTypes()">
+              {{ showAllTypes() }}
+            </button>
           } @else {
             <p class="state-message">{{ noneMessage() }}</p>
           }
@@ -60,10 +66,13 @@ export class EmptyState {
   protected readonly show = computed(() => this.savedEmpty() || this.store.isEmpty());
   protected readonly search = computed(() => this.store.query().search);
   protected readonly hasLink = computed(() => this.store.query().hasLink);
+  protected readonly pollsOnly = computed(() => this.store.query().type === 'Poll');
   protected readonly searchMessage = translateSignal('empty.search', { search: this.search });
   protected readonly clearSearch = translateSignal('empty.clearSearch');
   protected readonly noLinkMessage = translateSignal('empty.noLink');
   protected readonly showAll = translateSignal('empty.showAll');
+  protected readonly noPollsMessage = translateSignal('empty.polls');
+  protected readonly showAllTypes = translateSignal('empty.showAllTypes');
   private readonly nothingSavedMessage = translateSignal('empty.saved');
   private readonly savedFilteredMessage = translateSignal('empty.savedFiltered');
   protected readonly savedMessage = computed(() => {
@@ -78,6 +87,11 @@ export class EmptyState {
   protected onClearSearch(): void {
     this.store.setSearch('');
     this.document.getElementById(SEARCH_INPUT_ID)?.focus();
+  }
+
+  /** Turns the Polls filter off. */
+  protected onShowAllTypes(): void {
+    this.store.setType(null);
   }
 
   /** Turns the link filter off. */

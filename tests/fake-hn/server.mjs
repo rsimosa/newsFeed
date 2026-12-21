@@ -178,7 +178,7 @@ export function buildExtras(seed = 1) {
 
 /**
  * Builds two poll items and their pollopt items. The first poll has votes on its three options. The
- * second poll has three options with 0 votes. No list names these polls.
+ * second poll has three options with 0 votes. Only the top list names these polls.
  * @param {number} seed A whole number that shifts the ids.
  * @returns {object[]} The polls first, then the options, shaped like the Hacker News API.
  */
@@ -280,6 +280,7 @@ export function createFakeHn({ seed = 1, count = DEFAULT_COUNT } = {}) {
   let extras = buildExtras(seed);
   let comments = buildComments([...stories, ...extras.ask, ...extras.show]);
   let polls = buildPolls(seed);
+  let pollsInTop = true;
   let updatedIds = [];
   let failingItems = new Map();
   let delayMs = 0;
@@ -291,6 +292,7 @@ export function createFakeHn({ seed = 1, count = DEFAULT_COUNT } = {}) {
     extras = buildExtras(seed);
     comments = buildComments([...stories, ...extras.ask, ...extras.show]);
     polls = buildPolls(seed);
+    pollsInTop = true;
     updatedIds = [];
     failingItems = new Map();
     delayMs = 0;
@@ -308,9 +310,17 @@ export function createFakeHn({ seed = 1, count = DEFAULT_COUNT } = {}) {
     response.end(body);
   }
 
+  /** The polls that the top list names: the seeded polls, until a test replaces the stories. */
+  function topPolls() {
+    if (!pollsInTop) {
+      return [];
+    }
+    return polls.filter((item) => item.type === 'poll');
+  }
+
   function listFor(feed) {
     if (feed === 'top') {
-      return byScoreDescending(stories);
+      return byScoreDescending([...stories, ...topPolls()]);
     }
     if (feed === 'new') {
       return byTimeDescending(stories);
@@ -399,6 +409,7 @@ export function createFakeHn({ seed = 1, count = DEFAULT_COUNT } = {}) {
     } else if (path === '/__control/stories') {
       const items = Array.isArray(body) ? body : buildStories(body.seed, body.count);
       stories = items.map((item) => ({ type: 'story', by: 'ada', time: BASE_TIME, ...item }));
+      pollsInTop = false;
     } else {
       send(response, 404, JSON.stringify({ error: 'unknown control path' }));
       return;

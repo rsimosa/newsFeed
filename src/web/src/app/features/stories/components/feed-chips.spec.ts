@@ -14,12 +14,14 @@ const SHOW_CHIP = 4;
 const JOBS_CHIP = 5;
 const SAVED_CHIP = 6;
 const TRENDING_CHIP = 7;
+const POLLS_CHIP = 8;
 
 function setup(query: Partial<StoriesQuery> = {}, savedCount = 1) {
   const store = {
     query: signal<StoriesQuery>({ ...DEFAULT_QUERY, ...query }),
     setFeed: vi.fn(),
     setTrending: vi.fn(),
+    setType: vi.fn(),
   };
   TestBed.configureTestingModule({
     imports: [translocoTesting],
@@ -118,6 +120,41 @@ describe('FeedChips', () => {
     await fixture.whenStable();
     chip(TRENDING_CHIP).click();
     expect(store.setTrending).toHaveBeenLastCalledWith(false);
+  });
+
+  it('shows Polls as a button that is pressed when the query holds the Poll type', async () => {
+    const { fixture, chip } = setup({ type: 'Poll' });
+    await fixture.whenStable();
+    expect(chip(POLLS_CHIP).textContent).toContain(en.chips.polls);
+    expect(chip(POLLS_CHIP).getAttribute('aria-pressed')).toBe('true');
+    expect(chip(POLLS_CHIP).disabled).toBe(false);
+  });
+
+  it('turns Polls on and off with a click', async () => {
+    const { fixture, store, chip } = setup();
+    await fixture.whenStable();
+    expect(chip(POLLS_CHIP).getAttribute('aria-pressed')).toBe('false');
+    chip(POLLS_CHIP).click();
+    expect(store.setType).toHaveBeenCalledWith('Poll');
+    expect(store.setTrending).not.toHaveBeenCalled();
+    store.query.update((query) => ({ ...query, type: 'Poll' }));
+    await fixture.whenStable();
+    chip(POLLS_CHIP).click();
+    expect(store.setType).toHaveBeenLastCalledWith(null);
+  });
+
+  it('turns Polls off on the Job feed and says why in the title', async () => {
+    const { fixture, chip } = setup({ feed: 'Job' });
+    await fixture.whenStable();
+    expect(chip(POLLS_CHIP).disabled).toBe(true);
+    const toggle = chip(POLLS_CHIP).closest('mat-button-toggle')!;
+    expect(toggle.getAttribute('title')).toBe(en.chips.pollsOffOnJobs);
+  });
+
+  it('gives Polls no title on a feed that has polls', async () => {
+    const { fixture, chip } = setup();
+    await fixture.whenStable();
+    expect(chip(POLLS_CHIP).closest('mat-button-toggle')!.hasAttribute('title')).toBe(false);
   });
 
   it('shows the count of saved stories on the Saved chip', async () => {

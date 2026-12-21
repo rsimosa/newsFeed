@@ -122,6 +122,8 @@ export interface StoriesQuery {
   feed: Feed;
   /** True to keep only the stories that gain points fast. */
   trending: boolean;
+  /** The type to keep, or null for every type. Only polls have a filter. A Job feed has none. */
+  type: 'Poll' | null;
 }
 
 /** The query that the page uses when the URL has no query string. */
@@ -133,4 +135,5 @@ export const DEFAULT_QUERY: StoriesQuery = {
   hasLink: false,
   feed: DEFAULT_FEED,
   trending: false,
+  type: null,
 };
