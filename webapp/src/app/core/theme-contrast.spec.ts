@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { parse, wcagContrast } from 'culori';
-import { buildTokensCss } from '../../../../scripts/theme-tokens';
+import { buildTokensCss } from '../../../scripts/theme-tokens';
 
 const styles = readFileSync('src/styles.scss', 'utf8');
 const generated = readFileSync('src/theme-tokens.scss', 'utf8');
