@@ -7,6 +7,7 @@ const MIN_TEXT_RATIO = 4.5;
 
 const CHECKED = [
   { name: 'the language value', selector: 'app-language-switch .mat-mdc-select-min-line' },
+  { name: 'the sort value', selector: 'app-sort-select .mat-mdc-select-min-line' },
   {
     name: 'a selected toggle',
     selector: 'mat-button-toggle.mat-button-toggle-checked .mat-button-toggle-label-content',
