@@ -93,6 +93,13 @@ Each manager, accessor, and utility is one folder named for the component, for e
 | `core/i18n/`                               | `language.service`, `transloco-bundled-loader`, `en.json`, `es.json` |
 | `app.ts`, `app.config.ts`, `app.routes.ts` | The shell (the router outlet), the providers, and the routes         |
 
+### App shell
+
+- `app.ts` is the shell. It has the selector `app-root` and `OnPush`. It holds a skip link, a sticky `header` with the brand, and a `main` element with the router outlet.
+- The brand is the icon `phosphorLinkSimple` and the text of the key `app.brand`.
+- The skip link moves the focus to the element with the id `stories-list`. A plain fragment link would leave the page, because of the base `href`.
+- The skip link shows only when it has the focus.
+
 ### Names
 
 - `kebab-case` files, `PascalCase` classes, and a TSDoc summary on each exported class, function, and service.
