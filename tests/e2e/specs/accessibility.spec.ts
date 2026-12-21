@@ -5,7 +5,7 @@ const VIEWPORTS = [
   { width: 1100, height: 800 },
 ];
 const THEMES = ['light', 'dark'];
-const STATES = ['list', 'saved', 'loading', 'empty', 'error'] as const;
+const STATES = ['list', 'saved', 'toast', 'loading', 'empty', 'error'] as const;
 
 for (const state of STATES) {
   for (const viewport of VIEWPORTS) {
@@ -27,6 +27,10 @@ for (const state of STATES) {
           await app.bookmark(0).click();
           await app.savedChip.click();
           await app.rows.first().waitFor();
+        } else if (state === 'toast') {
+          await app.open();
+          await app.bookmark(0).click();
+          await page.locator('app-toast-stack .toast').waitFor();
         } else if (state === 'loading') {
           const gate = new Promise<void>((resolve) => (release = resolve));
           await page.route(STORIES_API, async (route) => {
