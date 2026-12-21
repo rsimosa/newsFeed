@@ -24,19 +24,21 @@ public static class StoriesTestData
     /// <param name="title">The title.</param>
     /// <param name="minutes">The minutes after <see cref="Start"/> when the story was posted.</param>
     /// <param name="points">The points.</param>
+    /// <param name="url">The link, or null for a story with no link.</param>
+    /// <param name="comments">The number of comments.</param>
     /// <returns>The story.</returns>
-    public static Story Story(long id, string title, int minutes = 0, int points = 0)
+    public static Story Story(long id, string title, int minutes = 0, int points = 0, string? url = null, int comments = 0)
     {
         return new Story
         {
             Id = id.ToString(System.Globalization.CultureInfo.InvariantCulture),
             Rank = (int)id,
             Title = title,
-            Url = null,
+            Url = url,
             Author = "ann",
             Time = Start.AddMinutes(minutes),
             Points = points,
-            CommentCount = 0,
+            CommentCount = comments,
             DiscussionUrl = "https://news.ycombinator.com/item?id=" + id,
         };
     }
@@ -71,6 +73,16 @@ public static class StoriesTestData
             Sort = sort,
             OnlyWithLink = onlyWithLink,
         };
+    }
+
+    /// <summary>
+    /// Gets the titles of the stories of a page.
+    /// </summary>
+    /// <param name="page">The page.</param>
+    /// <returns>The titles.</returns>
+    public static string[] Titles(StoriesPage page)
+    {
+        return page.Stories.Select(story => story.Title).ToArray();
     }
 
     /// <summary>
