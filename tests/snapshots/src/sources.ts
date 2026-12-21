@@ -77,6 +77,7 @@ export const UNRENDERED: Record<string, string> = {
   [`${APP}/features/stories/data/stories-query.ts`]: 'Reads and writes the URL query.',
   [`${APP}/features/stories/data/stories.models.ts`]: 'Types.',
   [`${APP}/features/stories/data/stories.store.ts`]: 'State, no markup.',
+  [`${APP}/features/stories/data/saved-view.ts`]: 'No page uses it.',
   [`${APP}/features/stories/data/saved-list.ts`]: 'No page uses it.',
   [`${APP}/features/stories/data/saved.store.ts`]: 'No page uses it.',
   [`${APP}/features/stories/components/empty-state.ts`]: 'The empty page is not captured.',
