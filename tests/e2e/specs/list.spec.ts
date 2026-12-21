@@ -26,6 +26,36 @@ test('The reader opens the list @e2e', async ({ page }) => {
   await expect(app.table.locator('thead button')).toHaveCount(0);
 });
 
+test('The header shows the brand and the controls, and the Saved chip shows the count @e2e', async ({
+  page,
+}) => {
+  const app = new AppPage(page);
+  await app.open();
+
+  await expect(page.locator('header .brand-name')).toHaveText('NewsFeed');
+  await expect(app.chip('All stories')).toHaveAttribute('aria-checked', 'true');
+  await expect(app.savedChip).toHaveAttribute('aria-checked', 'false');
+  await expect(app.savedChip.locator('.segmented-count')).toHaveText('0');
+  await expect(app.updated).toHaveText(/^Updated \S/);
+  await expect(app.language).toHaveText('English');
+  await expect(app.theme).toBeVisible();
+  await expect(app.sort).toHaveText('Top ranked');
+  await expect(app.search).toHaveAttribute('placeholder', 'Filter by title or domain...');
+});
+
+test('The table has no column sort and a closed arrow per story with comments @e2e', async ({
+  page,
+}) => {
+  const app = new AppPage(page);
+  await app.open();
+
+  await expect(app.table.locator('thead button')).toHaveCount(0);
+  await expect(app.rows.locator('[aria-expanded="true"]')).toHaveCount(0);
+  await expect(app.rows.first().getByRole('button')).toHaveCount(2);
+  await expect(app.rows.first().locator('button.expand')).toHaveAttribute('aria-expanded', 'false');
+  await expect(app.bookmark(0)).toHaveAccessibleName('Save link');
+});
+
 test('A story has a link @e2e', async ({ page }) => {
   await page
     .context()
@@ -64,6 +94,24 @@ test('A story has no link @e2e', async ({ page }) => {
   const popup = page.waitForEvent('popup');
   await link.click();
   expect((await popup).url()).toBe(href);
+});
+
+test('The comments link opens the discussion @e2e', async ({ page, fakeHn }) => {
+  const [first] = await fakeHn.stories();
+  const hnPage = `https://${DISCUSSION_HOST}/item?id=${first.id}`;
+  await page.context().route(hnPage, (route) => route.fulfill({ body: 'discussion' }));
+  const app = new AppPage(page);
+  await app.open();
+
+  const comments = app.rows.first().locator('a.comments');
+  await expect(comments).toHaveAttribute('href', hnPage);
+  await expect(comments).toHaveAttribute('target', '_blank');
+  await expect(comments).toHaveAccessibleName(
+    new RegExp(`^(${first.descendants ?? 0} comments|1 comment)$`),
+  );
+  const popup = page.waitForEvent('popup');
+  await comments.click();
+  expect((await popup).url()).toBe(hnPage);
 });
 
 test('A phone shows cards @e2e', async ({ page }) => {
