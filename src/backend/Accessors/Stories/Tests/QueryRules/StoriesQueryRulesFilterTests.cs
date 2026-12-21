@@ -15,9 +15,16 @@ public class StoriesQueryRulesFilterTests : StoriesQueryRulesTestBase
     public void TrendingFlagComesFromTheWholeSnapshot()
     {
         var stories = TrendingTestStories();
-        stories[9] = stories[9] with { Url = "https://example.com/10" };
+        var linked = stories.ToArray();
+        for (var index = 0; index < linked.Length; index++)
+        {
+            if (index != 9)
+            {
+                linked[index] = linked[index] with { Url = null };
+            }
+        }
 
-        var page = Ask(Query(onlyWithLink: true), stories);
+        var page = Ask(Query(onlyWithLink: true), linked);
 
         Assert.True(Assert.Single(page.Stories).IsTrending);
     }
