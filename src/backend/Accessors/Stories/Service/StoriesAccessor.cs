@@ -10,7 +10,10 @@ namespace NewsFeed.Accessors;
 /// </summary>
 public sealed partial class StoriesAccessor : IStoriesAccessor
 {
+    private const string UpdatesKey = "updates";
+
     private static readonly TimeSpan ItemFreshFor = TimeSpan.FromMinutes(15);
+    private static readonly TimeSpan UpdatesFreshFor = TimeSpan.FromSeconds(10);
 
     private readonly HackerNewsHttpClient client;
     private readonly ICacheUtility cache;
@@ -99,6 +102,13 @@ public sealed partial class StoriesAccessor : IStoriesAccessor
         var stats = new LoadStats();
         var ids = await client.GetIdsAsync(listPath, settings.MaxListBytes, cancellationToken)
             ?? throw new NewsFeedException("The story list is empty.");
+        await cache.GetOrUpdateAsync(new UpdateCacheCriteria<IReadOnlyList<long>>
+        {
+            Key = UpdatesKey,
+            Fetch = LoadUpdatesAsync,
+            FreshFor = UpdatesFreshFor,
+            Cancellation = cancellationToken,
+        });
         var stories = await GetStoriesAsync(ids.Take(settings.MaxStories).ToArray(), stats, cancellationToken);
         var ranked = stories
             .Select((story, index) => story with { Rank = index + 1 })
@@ -160,5 +170,25 @@ public sealed partial class StoriesAccessor : IStoriesAccessor
         Interlocked.Increment(ref stats.ItemRequests);
         var item = await client.GetItemAsync(id, settings.MaxItemBytes, cancellationToken);
         return Mapper.MapStory(item, settings);
+    }
+
+    private async Task<IReadOnlyList<long>> LoadUpdatesAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            var updates = await client.GetUpdatesAsync(settings.MaxListBytes, cancellationToken);
+            IReadOnlyList<long> changed = updates?.Items ?? [];
+            foreach (var id in changed)
+            {
+                cache.Remove(new RemoveCacheCriteria { Key = ItemKey(id) });
+            }
+
+            return changed;
+        }
+        catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            log.Warning(exception, "The list of updated items could not be read. Cached items are kept.");
+            return [];
+        }
     }
 }
