@@ -220,6 +220,21 @@ describe('StoriesStore', () => {
     await settle();
   });
 
+  it.each([
+    ['sort', (store: StoriesStore) => store.setSort('points'), '/?sort=points'],
+    ['link filter', (store: StoriesStore) => store.setHasLink(true), '/?hasLink=true'],
+  ])('goes to page 1 when the %s changes', async (_name, change, url) => {
+    const store = await start('/?page=3');
+    request().flush(page('x', 3));
+    await settle();
+    change(store);
+    await vi.waitFor(() => expect(router.url).toBe(url));
+    TestBed.tick();
+    expect(store.query().page).toBe(1);
+    request().flush(page('y'));
+    await settle();
+  });
+
   it('goes to page 1 when Trending changes and keeps it when the feed changes', async () => {
     const store = await start('/?page=3');
     request().flush(page('x', 3));

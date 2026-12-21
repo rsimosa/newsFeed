@@ -4,7 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { StoriesApiClient } from './stories-api-client';
 import { ApiError, toApiError } from '../../../core/http/api-error';
 import { queryFromParams, queryToParams } from './stories-query';
-import { Feed, StoriesQuery, StoriesResponse, StoriesStatus } from './stories.models';
+import { Feed, SortOrder, StoriesQuery, StoriesResponse, StoriesStatus } from './stories.models';
 
 /**
  * Holds the stories list state. The URL query is the source of truth: each change goes
@@ -89,6 +89,20 @@ export class StoriesStore {
   setTrending(trending: boolean): void {
     void this.router.navigate([], {
       queryParams: queryToParams({ ...this.query(), trending, page: 1 }),
+    });
+  }
+
+  /** Changes the order and goes to page 1. The navigation adds a history entry. */
+  setSort(sort: SortOrder): void {
+    void this.router.navigate([], {
+      queryParams: queryToParams({ ...this.query(), sort, page: 1 }),
+    });
+  }
+
+  /** Changes the link filter and goes to page 1. The navigation adds a history entry. */
+  setHasLink(hasLink: boolean): void {
+    void this.router.navigate([], {
+      queryParams: queryToParams({ ...this.query(), hasLink, page: 1 }),
     });
   }
 
