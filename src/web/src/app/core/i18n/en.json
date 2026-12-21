@@ -4,6 +4,10 @@
     "loading": "Loading stories",
     "loadingFeed": "Loading your news feed"
   },
+  "table": {
+    "openLink": "Opens in a new tab",
+    "by": "by @{{author}}"
+  },
   "app": {
     "title": "NewsFeed: top Hacker News stories",
     "brand": "NewsFeed"
