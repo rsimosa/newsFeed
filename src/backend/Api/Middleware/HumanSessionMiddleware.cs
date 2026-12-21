@@ -7,7 +7,7 @@ using Microsoft.Extensions.Options;
 namespace NewsFeed.Api.Middleware;
 
 /// <summary>
-/// Answers the session endpoint. A GET gives the state of the human check. A POST checks the challenge token and opens the session. It passes every other request to the next step.
+/// Runs the human check in front of the endpoints. It answers the session endpoint, and it answers 403 to a stories request that has no valid session cookie when the session is required.
 /// </summary>
 /// <param name="next">The next step of the pipeline.</param>
 /// <param name="cookie">The service that signs and reads the session cookie.</param>
@@ -16,6 +16,7 @@ namespace NewsFeed.Api.Middleware;
 public sealed class HumanSessionMiddleware(RequestDelegate next, SessionCookie cookie, IOptions<SessionPolicyOptions> options, IOptions<HumanVerificationOptions> human)
 {
     private const string SessionPath = "/api/v1/session";
+    private const string StoriesPath = "/api/v1/stories";
     private const string AllowedMethods = "GET, POST";
     private const string ProblemContentType = "application/problem+json";
 
@@ -28,13 +29,27 @@ public sealed class HumanSessionMiddleware(RequestDelegate next, SessionCookie c
     /// <exception cref="NewsFeed.Common.NewsFeedException">The verification service did not give a usable answer.</exception>
     public async Task InvokeAsync(HttpContext httpContext, IHumanVerifier verifier)
     {
-        if (!string.Equals(httpContext.Request.Path.Value?.TrimEnd('/'), SessionPath, StringComparison.OrdinalIgnoreCase))
+        var path = httpContext.Request.Path;
+        if (string.Equals(path.Value?.TrimEnd('/'), SessionPath, StringComparison.OrdinalIgnoreCase))
+        {
+            await HandleSessionAsync(httpContext, verifier);
+            return;
+        }
+
+        if (!path.StartsWithSegments(StoriesPath, StringComparison.OrdinalIgnoreCase) || !options.Value.Required)
         {
             await next(httpContext);
             return;
         }
 
-        await HandleSessionAsync(httpContext, verifier);
+        if (!cookie.IsValid(httpContext))
+        {
+            await WriteProblemAsync(httpContext, StatusCodes.Status403Forbidden, "The human check is required.", "Open a session with POST /api/v1/session first.");
+            return;
+        }
+
+        cookie.Renew(httpContext);
+        await next(httpContext);
     }
 
     private async Task HandleSessionAsync(HttpContext httpContext, IHumanVerifier verifier)
