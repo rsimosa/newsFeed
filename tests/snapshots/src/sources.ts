@@ -1,0 +1,64 @@
+import type { PageName } from './pages.ts';
+
+const APP = 'src/web/src/app';
+
+function component(directory: string, name: string, extensions = ['ts']): string[] {
+  return extensions.map((extension) =>
+    [APP, directory, `${name}.${extension}`].filter((part) => part !== '').join('/'),
+  );
+}
+
+/** The files that draw the header, the language select, the theme toggle, and the page frame. Every page has them. */
+const SHELL: string[] = [
+  ...component('', 'app'),
+  ...component('features/stories', 'stories'),
+  ...component('shared/theme-toggle', 'theme-toggle'),
+  ...component('shared/language-switch', 'language-switch'),
+  ...component('shared/select', 'select'),
+  `${APP}/core/theme.service.ts`,
+  'src/web/src/styles.scss',
+  'src/web/src/theme-tokens.scss',
+  'src/web/src/index.html',
+  'src/web/src/app/core/i18n/en.json',
+];
+
+const STORY_TABLE: string[] = [
+  ...component('features/stories/components', 'story-table'),
+  ...component('features/stories/components', 'story-title'),
+  `${APP}/shared/format-relative-time.ts`,
+];
+
+/**
+ * The files that draw each page, relative to the repository root. This map is the one source.
+ * The captures show the English text, so es.json is not listed.
+ */
+export const PAGE_SOURCES: Record<PageName, readonly string[]> = {
+  list: [...SHELL, ...STORY_TABLE],
+  loading: [
+    ...SHELL,
+    ...component('features/stories/components', 'story-table-skeleton'),
+    ...component('shared/loading-screen', 'loading-screen'),
+  ],
+  error: [...SHELL, ...component('features/stories/components', 'error-state')],
+};
+
+/** The files under src/web/src/app that draw no page, with the reason. */
+export const UNRENDERED: Record<string, string> = {
+  [`${APP}/app.config.ts`]: 'Providers only.',
+  [`${APP}/app.routes.ts`]: 'One catch-all route.',
+  [`${APP}/core/human-check/human-check.interceptor.ts`]: 'Guards the API calls. No markup.',
+  [`${APP}/core/human-check/human-check.ts`]: 'Opens the session. No markup.',
+  [`${APP}/core/i18n/transloco-bundled-loader.ts`]: 'Gives the bundled text files.',
+  [`${APP}/core/i18n/language.service.ts`]: 'Chooses the language. The captures use English.',
+  [`${APP}/core/stored-value.ts`]: 'Reads and writes localStorage.',
+  [`${APP}/core/http/api-config.ts`]: 'The API address.',
+  [`${APP}/core/http/api-client.ts`]: 'Shared HTTP client.',
+  [`${APP}/core/http/api-error.ts`]: 'Error kinds.',
+  [`${APP}/features/stories/data/stories-api-client.ts`]: 'HTTP client.',
+  [`${APP}/features/stories/data/stories.models.ts`]: 'Types.',
+  [`${APP}/features/stories/data/stories.store.ts`]: 'State, no markup.',
+  [`${APP}/features/stories/components/empty-state.ts`]: 'The empty page is not captured.',
+  [`${APP}/shared/segmented/segmented.ts`]: 'No page uses it.',
+  [`${APP}/testing/fake-storage.ts`]: 'Test helper.',
+  [`${APP}/testing/transloco-testing.ts`]: 'Test helper.',
+};
