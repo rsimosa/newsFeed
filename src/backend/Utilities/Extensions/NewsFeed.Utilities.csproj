@@ -6,11 +6,14 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Log\Interface\NewsFeed.Utilities.Log.Interface.csproj" />
     <ProjectReference Include="..\Log\Service\NewsFeed.Utilities.Log.Service.csproj" />
+    <ProjectReference Include="..\Cache\Interface\NewsFeed.Utilities.Cache.Interface.csproj" />
+    <ProjectReference Include="..\Cache\Service\NewsFeed.Utilities.Cache.Service.csproj" />
   </ItemGroup>
 
 </Project>
