@@ -75,12 +75,22 @@ export const PAGE_SIZE = 10;
 /** The state of a stories request: waiting, done, or failed. */
 export type StoriesStatus = 'loading' | 'loaded' | 'error';
 
-/** What the user asks for: one page of stories from a feed. */
+/** The orders that the user can pick, in the order of the sort menu. */
+export const SORTS = ['rank', 'points', 'comments', 'newest'] as const;
+
+/** The order of the stories. */
+export type SortOrder = (typeof SORTS)[number];
+
+/** What the user asks for: one page of stories from a feed, with an order and a link filter. */
 export interface StoriesQuery {
   /** The number of the page, starting at 1. */
   page: number;
   /** The number of stories on a full page. The URL cannot set it. */
   pageSize: number;
+  /** The order of the stories. */
+  sort: SortOrder;
+  /** True to keep only the stories that have a link. */
+  hasLink: boolean;
   /** The feed to read. */
   feed: Feed;
   /** True to keep only the stories that gain points fast. */
@@ -91,6 +101,8 @@ export interface StoriesQuery {
 export const DEFAULT_QUERY: StoriesQuery = {
   page: 1,
   pageSize: PAGE_SIZE,
+  sort: 'rank',
+  hasLink: false,
   feed: DEFAULT_FEED,
   trending: false,
 };

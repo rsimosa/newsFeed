@@ -1,5 +1,13 @@
 import { ParamMap } from '@angular/router';
-import { DEFAULT_FEED, DEFAULT_QUERY, FEEDS, Feed, StoriesQuery } from './stories.models';
+import {
+  DEFAULT_FEED,
+  DEFAULT_QUERY,
+  FEEDS,
+  Feed,
+  SORTS,
+  SortOrder,
+  StoriesQuery,
+} from './stories.models';
 
 const POSITIVE_INTEGER = /^[1-9]\d*$/;
 
@@ -15,6 +23,11 @@ function feedFrom(value: string | null): Feed {
   return found ?? DEFAULT_FEED;
 }
 
+function sortFrom(value: string | null): SortOrder {
+  const found = SORTS.find((sort) => sort === value);
+  return found ?? DEFAULT_QUERY.sort;
+}
+
 /**
  * Reads a stories query from URL query parameters.
  * A missing or invalid value falls back to the default. The page size is always the default.
@@ -23,6 +36,8 @@ export function queryFromParams(params: Pick<ParamMap, 'get'>): StoriesQuery {
   return {
     page: pageFrom(params.get('page')),
     pageSize: DEFAULT_QUERY.pageSize,
+    sort: sortFrom(params.get('sort')),
+    hasLink: params.get('hasLink') === 'true',
     feed: feedFrom(params.get('feed')),
     trending: params.get('trending') === 'true',
   };
@@ -39,11 +54,13 @@ function unlessDefault<T>(value: T, defaultValue: T): string | undefined {
 /**
  * Writes a stories query as URL query parameters.
  * A value that equals the default is undefined, so the default URL has no query string.
- * The feed is lowercase in the URL. Trending is in the URL only when it is on.
+ * The feed is lowercase in the URL. Trending and the link filter are in the URL only when they are on.
  */
 export function queryToParams(query: StoriesQuery): Record<string, string | undefined> {
   return {
     page: unlessDefault(query.page, DEFAULT_QUERY.page),
+    sort: unlessDefault(query.sort, DEFAULT_QUERY.sort),
+    hasLink: unlessDefault(query.hasLink, DEFAULT_QUERY.hasLink),
     feed: unlessDefault(query.feed, DEFAULT_FEED)?.toLowerCase(),
     trending: unlessDefault(query.trending, DEFAULT_QUERY.trending),
   };
