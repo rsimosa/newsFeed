@@ -1,0 +1,100 @@
+{
+  "captures": [
+    {
+      "id": "list-1100-dark",
+      "page": "list",
+      "width": 1100,
+      "theme": "dark",
+      "route": "/",
+      "sources": [
+        "src/web/src/app/app.ts",
+        "src/web/src/app/core/i18n/en.json",
+        "src/web/src/app/core/theme.service.ts",
+        "src/web/src/app/features/stories/components/story-table.ts",
+        "src/web/src/app/features/stories/components/story-title.ts",
+        "src/web/src/app/features/stories/stories.ts",
+        "src/web/src/app/shared/format-relative-time.ts",
+        "src/web/src/app/shared/language-switch/language-switch.ts",
+        "src/web/src/app/shared/select/select.ts",
+        "src/web/src/app/shared/theme-toggle/theme-toggle.ts",
+        "src/web/src/index.html",
+        "src/web/src/styles.scss",
+        "src/web/src/theme-tokens.scss"
+      ],
+      "hash": "7d7c94f9960c6b92fc9d0e91e8f33fd0d84617c1f7b83900ca1f743c48b90d53",
+      "commit": "b7e82aa4abbe0e042f45ea797a37599aa0c59cae"
+    },
+    {
+      "id": "list-1100-light",
+      "page": "list",
+      "width": 1100,
+      "theme": "light",
+      "route": "/",
+      "sources": [
+        "src/web/src/app/app.ts",
+        "src/web/src/app/core/i18n/en.json",
+        "src/web/src/app/core/theme.service.ts",
+        "src/web/src/app/features/stories/components/story-table.ts",
+        "src/web/src/app/features/stories/components/story-title.ts",
+        "src/web/src/app/features/stories/stories.ts",
+        "src/web/src/app/shared/format-relative-time.ts",
+        "src/web/src/app/shared/language-switch/language-switch.ts",
+        "src/web/src/app/shared/select/select.ts",
+        "src/web/src/app/shared/theme-toggle/theme-toggle.ts",
+        "src/web/src/index.html",
+        "src/web/src/styles.scss",
+        "src/web/src/theme-tokens.scss"
+      ],
+      "hash": "7d7c94f9960c6b92fc9d0e91e8f33fd0d84617c1f7b83900ca1f743c48b90d53",
+      "commit": "b7e82aa4abbe0e042f45ea797a37599aa0c59cae"
+    },
+    {
+      "id": "list-360-dark",
+      "page": "list",
+      "width": 360,
+      "theme": "dark",
+      "route": "/",
+      "sources": [
+        "src/web/src/app/app.ts",
+        "src/web/src/app/core/i18n/en.json",
+        "src/web/src/app/core/theme.service.ts",
+        "src/web/src/app/features/stories/components/story-table.ts",
+        "src/web/src/app/features/stories/components/story-title.ts",
+        "src/web/src/app/features/stories/stories.ts",
+        "src/web/src/app/shared/format-relative-time.ts",
+        "src/web/src/app/shared/language-switch/language-switch.ts",
+        "src/web/src/app/shared/select/select.ts",
+        "src/web/src/app/shared/theme-toggle/theme-toggle.ts",
+        "src/web/src/index.html",
+        "src/web/src/styles.scss",
+        "src/web/src/theme-tokens.scss"
+      ],
+      "hash": "7d7c94f9960c6b92fc9d0e91e8f33fd0d84617c1f7b83900ca1f743c48b90d53",
+      "commit": "b7e82aa4abbe0e042f45ea797a37599aa0c59cae"
+    },
+    {
+      "id": "list-360-light",
+      "page": "list",
+      "width": 360,
+      "theme": "light",
+      "route": "/",
+      "sources": [
+        "src/web/src/app/app.ts",
+        "src/web/src/app/core/i18n/en.json",
+        "src/web/src/app/core/theme.service.ts",
+        "src/web/src/app/features/stories/components/story-table.ts",
+        "src/web/src/app/features/stories/components/story-title.ts",
+        "src/web/src/app/features/stories/stories.ts",
+        "src/web/src/app/shared/format-relative-time.ts",
+        "src/web/src/app/shared/language-switch/language-switch.ts",
+        "src/web/src/app/shared/select/select.ts",
+        "src/web/src/app/shared/theme-toggle/theme-toggle.ts",
+        "src/web/src/index.html",
+        "src/web/src/styles.scss",
+        "src/web/src/theme-tokens.scss"
+      ],
+      "hash": "7d7c94f9960c6b92fc9d0e91e8f33fd0d84617c1f7b83900ca1f743c48b90d53",
+      "commit": "b7e82aa4abbe0e042f45ea797a37599aa0c59cae"
+    }
+  ]
+}
