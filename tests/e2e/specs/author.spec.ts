@@ -20,8 +20,10 @@ test('The author page shows the profile and the first stories, and loads no top 
   await app.open('/authors/ada');
 
   await expect(app.heading).toHaveText('ada');
-  await expect(page.locator('app-author-page > .meta')).toContainText(`${user?.karma} karma`);
-  await expect(page.locator('app-author-page > .meta')).toContainText('Account created');
+  await expect(page.locator('app-author-page .tile').nth(0)).toContainText(
+    String(user?.karma?.toLocaleString('en-US')),
+  );
+  await expect(page.locator('app-author-page .profile .meta')).toContainText('Joined');
   await expect(page.locator('app-author-page .about')).toContainText('About ada');
   await expect(page.locator('app-author-page .about a')).toHaveAttribute(
     'href',

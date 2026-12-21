@@ -143,11 +143,14 @@
     "capNote": "Stories from the newest posts of this author.",
     "empty": "This author has no stories yet.",
     "error": "Could not load this author. Try again in a moment.",
-    "karma": "{{count}} karma",
-    "age": "Account created {{age}}",
-    "posts": "{{count}} posts",
     "stale": "Hacker News is not answering. Showing the saved profile from {{time}}.",
     "loading": "Loading author",
-    "pageTitle": "{{id}} · NewsFeed"
+    "pageTitle": "{{id}} · NewsFeed",
+    "statKarma": "Karma",
+    "statPosts": "Posts",
+    "statAge": "On HN for",
+    "joined": "Joined {{date}}",
+    "readMore": "Show more",
+    "readLess": "Show less"
   }
 }

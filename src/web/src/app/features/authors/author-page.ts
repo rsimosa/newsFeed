@@ -6,6 +6,8 @@ import {
   effect,
   ElementRef,
   inject,
+  linkedSignal,
+  signal,
   viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -27,6 +29,9 @@ import { StoryTableSkeleton } from '../stories/components/story-table-skeleton';
 import { SEARCH_MAX_LENGTH } from '../stories/data/stories-query';
 import { StoriesStore } from '../stories/data/stories.store';
 import { AuthorStore } from './data/author.store';
+
+/** An about text with more characters than this gets a Read more button on a phone. */
+const LONG_ABOUT = 200;
 
 /**
  * The author page: the profile of one Hacker News author and a page of the stories of the author,
@@ -51,34 +56,80 @@ import { AuthorStore } from './data/author.store';
         </div>
       </div>
     } @else {
-      <h1 #heading tabindex="-1">{{ store.id() }}</h1>
       @let author = store.profile();
-      @if (author) {
-        <p class="meta">{{ karma() }} · {{ age() }} · {{ posts() }}</p>
-        @if (author.about) {
-          <p class="about">
-            @for (part of aboutParts(); track $index) {
-              @if (part.href !== null) {
-                <a [href]="part.href" target="_blank" rel="noopener noreferrer nofollow ugc">{{
-                  part.text
-                }}</a>
-              } @else {
-                {{ part.text }}
-              }
+      <section class="profile">
+        <div class="intro">
+          <h1 #heading tabindex="-1">{{ store.id() }}</h1>
+          @if (author) {
+            @if (author.about) {
+              <p
+                #about
+                class="about"
+                [class.long]="longAbout()"
+                [class.clamped]="longAbout() && !aboutOpen()"
+                [style.--about-full.px]="aboutFull()"
+              >
+                @for (part of aboutParts(); track $index) {
+                  @if (part.href !== null) {
+                    <a [href]="part.href" target="_blank" rel="noopener noreferrer nofollow ugc">{{
+                      part.text
+                    }}</a>
+                  } @else {
+                    {{ part.text }}
+                  }
+                }
+                @if (longAbout()) {
+                  <button
+                    type="button"
+                    class="more"
+                    [attr.aria-expanded]="aboutOpen()"
+                    (click)="toggleAbout()"
+                  >
+                    {{ moreLabel() }}
+                  </button>
+                }
+              </p>
             }
-          </p>
-        }
-        @if (author.isStale) {
-          <p class="stale" role="status">
-            <ng-icon name="phosphorWarningCircle" aria-hidden="true" />
-            <span>{{ stale() }}</span>
-          </p>
-        }
-      } @else if (store.status() === 'loading') {
-        <div class="profile-wait" aria-hidden="true">
-          <span class="bar wide"></span>
-          <span class="bar"></span>
+            <p class="meta">{{ joined() }}</p>
+          } @else if (store.status() === 'loading') {
+            <div class="profile-wait" aria-hidden="true">
+              <span class="bar wide"></span>
+              <span class="bar"></span>
+            </div>
+          }
         </div>
+        @if (!author && store.status() === 'loading') {
+          <div class="stats" aria-hidden="true">
+            @for (tile of [0, 1, 2]; track tile) {
+              <div class="tile">
+                <span class="bar small"></span>
+                <span class="bar value"></span>
+              </div>
+            }
+          </div>
+        }
+        @if (author) {
+          <dl class="stats">
+            <div class="tile">
+              <dt>{{ karmaLabel() }}</dt>
+              <dd class="accent">{{ karma() }}</dd>
+            </div>
+            <div class="tile">
+              <dt>{{ postsLabel() }}</dt>
+              <dd>{{ posts() }}</dd>
+            </div>
+            <div class="tile">
+              <dt>{{ ageLabel() }}</dt>
+              <dd>{{ age() }}</dd>
+            </div>
+          </dl>
+        }
+      </section>
+      @if (author?.isStale) {
+        <p class="stale" role="status">
+          <ng-icon name="phosphorWarningCircle" aria-hidden="true" />
+          <span>{{ stale() }}</span>
+        </p>
       }
       <app-search-field
         class="search"
@@ -165,7 +216,7 @@ import { AuthorStore } from './data/author.store';
 
     @media (max-width: 899px) {
       :host {
-        --row-height: 150px;
+        --row-height: 120px;
         --head-height: 0px;
         --list-min-height: 15rem;
         padding-block-end: calc(4.5rem + env(safe-area-inset-bottom));
@@ -177,6 +228,71 @@ import { AuthorStore } from './data/author.store';
       align-items: center;
       min-height: 44px;
       color: var(--color-link);
+    }
+
+    .profile {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      align-self: stretch;
+      padding: var(--space-4);
+      border: 1px solid var(--color-outline-variant);
+      border-radius: var(--radius-lg);
+      background: var(--color-surface-lowest);
+    }
+
+    .intro {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      min-width: 0;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-3);
+      margin: 0;
+    }
+
+    .tile {
+      padding: var(--space-3) var(--space-2) var(--space-3) var(--space-3);
+      border: 1px solid var(--color-outline-variant);
+      border-radius: var(--radius-md);
+      background: var(--color-surface-container);
+    }
+
+    .tile dt {
+      color: var(--color-on-surface-variant);
+      font-size: 12px;
+      line-height: 16px;
+    }
+
+    .tile dd {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(16px, 5vw, 24px);
+      font-weight: 600;
+      line-height: 32px;
+      white-space: nowrap;
+    }
+
+    .tile .accent {
+      color: var(--color-link);
+    }
+
+    @media (min-width: 900px) {
+      .profile {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: var(--space-5);
+      }
+
+      .stats {
+        flex: none;
+        grid-template-columns: repeat(3, 7.5rem);
+      }
     }
 
     h1 {
@@ -209,6 +325,24 @@ import { AuthorStore } from './data/author.store';
       background: var(--color-surface-container);
     }
 
+    .tile .bar {
+      display: block;
+      border-radius: var(--radius);
+      background: var(--color-surface-high);
+    }
+
+    .tile .small {
+      width: 50%;
+      height: 12px;
+      margin-block: 2px;
+    }
+
+    .tile .value {
+      width: 75%;
+      height: 24px;
+      margin-block: 4px;
+    }
+
     .profile-wait .wide {
       width: 70%;
     }
@@ -222,6 +356,56 @@ import { AuthorStore } from './data/author.store';
 
     .about a {
       color: var(--color-link);
+    }
+
+    .more {
+      display: none;
+    }
+
+    @media (max-width: 899px) {
+      .about {
+        position: relative;
+      }
+
+      /* The button ends the text: after the last word when open, on the last line over the cut when closed. */
+      .more {
+        display: inline;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--color-primary);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .about.long {
+        max-height: var(--about-full, 4lh);
+        overflow: hidden;
+      }
+
+      .about.clamped {
+        max-height: 4lh;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .about.long {
+          transition: max-height 420ms var(--ease-in-out);
+        }
+      }
+
+      .about.clamped .more {
+        position: absolute;
+        inset-inline-end: 0;
+        inset-block-end: 0;
+        padding-inline-start: var(--space-4);
+        background: linear-gradient(to right, transparent, var(--color-bg) var(--space-4));
+      }
+
+      .more:focus-visible {
+        outline: 2px solid var(--color-focus);
+        outline-offset: 2px;
+      }
     }
 
     .stale {
@@ -347,14 +531,42 @@ export class AuthorPage {
   protected readonly aboutParts = computed<TextPart[]>(() =>
     linkify(this.store.profile()?.about ?? ''),
   );
-  protected readonly karma = translateSignal('author.karma', {
-    count: computed(() => this.store.profile()?.karma ?? 0),
+  /** True when the about text is long enough to hide part of it on a phone. */
+  protected readonly longAbout = computed(
+    () => (this.store.profile()?.about?.length ?? 0) > LONG_ABOUT,
+  );
+  protected readonly aboutOpen = linkedSignal<string, boolean>({
+    source: this.store.id,
+    computation: () => false,
   });
-  protected readonly age = translateSignal('author.age', {
-    age: computed(() => this.relative(this.store.profile()?.created)),
+  private readonly aboutText = viewChild<ElementRef<HTMLElement>>('about');
+  /** The full height of the about text in px. The text eases to this height when it opens. */
+  protected readonly aboutFull = signal(0);
+
+  protected toggleAbout(): void {
+    const text = this.aboutText();
+    if (text !== undefined) {
+      this.aboutFull.set(text.nativeElement.scrollHeight);
+    }
+    this.aboutOpen.set(!this.aboutOpen());
+  }
+
+  private readonly readMore = translateSignal('author.readMore');
+  private readonly readLess = translateSignal('author.readLess');
+  protected readonly moreLabel = computed(() => {
+    if (this.aboutOpen()) {
+      return this.readLess();
+    }
+    return this.readMore();
   });
-  protected readonly posts = translateSignal('author.posts', {
-    count: computed(() => this.store.profile()?.submittedCount ?? 0),
+  protected readonly karmaLabel = translateSignal('author.statKarma');
+  protected readonly postsLabel = translateSignal('author.statPosts');
+  protected readonly ageLabel = translateSignal('author.statAge');
+  protected readonly karma = computed(() => this.number(this.store.profile()?.karma ?? 0));
+  protected readonly posts = computed(() => this.number(this.store.profile()?.submittedCount ?? 0));
+  protected readonly age = computed(() => this.accountAge(this.store.profile()?.created));
+  protected readonly joined = translateSignal('author.joined', {
+    date: computed(() => this.joinedDate(this.store.profile()?.created)),
   });
   protected readonly stale = translateSignal('author.stale', {
     time: computed(() => this.relative(this.store.profile()?.updatedAt)),
@@ -394,6 +606,40 @@ export class AuthorPage {
   /** Empties the search text. */
   protected clearSearch(): void {
     this.store.setSearch('');
+  }
+
+  private number(value: number): string {
+    return new Intl.NumberFormat(this.lang()).format(value);
+  }
+
+  /** The age of the account in whole years, or in days for an account younger than a year. */
+  private accountAge(iso: string | undefined): string {
+    if (iso === undefined) {
+      return '';
+    }
+    const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
+    const years = Math.floor(days / 365);
+    if (years >= 1) {
+      return new Intl.NumberFormat(this.lang(), {
+        style: 'unit',
+        unit: 'year',
+        unitDisplay: 'short',
+      }).format(years);
+    }
+    return new Intl.NumberFormat(this.lang(), {
+      style: 'unit',
+      unit: 'day',
+      unitDisplay: 'short',
+    }).format(days);
+  }
+
+  private joinedDate(iso: string | undefined): string {
+    if (iso === undefined) {
+      return '';
+    }
+    return new Intl.DateTimeFormat(this.lang(), { month: 'short', year: 'numeric' }).format(
+      new Date(iso),
+    );
   }
 
   private relative(iso: string | undefined): string {

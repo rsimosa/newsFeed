@@ -97,13 +97,36 @@ describe('AuthorPage', () => {
   it('shows the id as the heading, the profile, and a link back to the stories', async () => {
     const { element } = await setup();
     expect(element.querySelector('h1')!.textContent).toBe('ada');
-    const meta = element.querySelector('.meta')!.textContent!;
-    expect(meta).toContain('1234 karma');
-    expect(meta).toContain('Account created');
-    expect(meta).toContain('99 posts');
+    expect(element.querySelector('.meta')!.textContent).toContain('Joined');
+    const tiles = [...element.querySelectorAll('.tile')].map((tile) => tile.textContent!.trim());
+    expect(tiles[0]).toContain('Karma');
+    expect(tiles[0]).toContain('1,234');
+    expect(tiles[1]).toContain('Posts');
+    expect(tiles[1]).toContain('99');
+    expect(tiles[2]).toContain('On HN for');
     const back = element.querySelector<HTMLAnchorElement>('a.back')!;
     expect(back.textContent).toBe('Back to stories');
     expect(back.getAttribute('href')).toBe('/');
+  });
+
+  it('shows no Show more button for a short about text', async () => {
+    const { element } = await setup();
+    expect(element.querySelector('.more')).toBeNull();
+  });
+
+  it('toggles a long about text with the Show more button', async () => {
+    const { harness, element } = await setup({
+      profile: of({ ...profile, about: 'x'.repeat(300) }),
+    });
+    const more = element.querySelector<HTMLButtonElement>('.more')!;
+    expect(more.textContent).toContain('Show more');
+    expect(more.getAttribute('aria-expanded')).toBe('false');
+    expect(element.querySelector('.about')!.classList.contains('clamped')).toBe(true);
+    more.click();
+    harness.detectChanges();
+    expect(more.textContent).toContain('Show less');
+    expect(more.getAttribute('aria-expanded')).toBe('true');
+    expect(element.querySelector('.about')!.classList.contains('clamped')).toBe(false);
   });
 
   it('turns an address in the about text into a link and keeps the rest as text', async () => {
