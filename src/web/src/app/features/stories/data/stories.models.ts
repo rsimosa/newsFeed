@@ -59,3 +59,6 @@ export interface StoriesResponse {
   /** True when Hacker News did not answer and the page comes from the last good snapshot. */
   isStale: boolean;
 }
+
+/** The state of a stories request: waiting, done, or failed. */
+export type StoriesStatus = 'loading' | 'loaded' | 'error';
