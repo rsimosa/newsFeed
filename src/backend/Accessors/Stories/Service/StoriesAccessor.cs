@@ -46,6 +46,7 @@ public sealed partial class StoriesAccessor : IStoriesAccessor
     private sealed class LoadStats
     {
         public int ItemRequests;
+        public int CommentFailures;
     }
 
     private static string ItemKey(long id)
@@ -94,6 +95,11 @@ public sealed partial class StoriesAccessor : IStoriesAccessor
         }
 
         throw new ArgumentOutOfRangeException(nameof(feed), feed, "Hacker News has no such feed.");
+    }
+
+    private Task<HnItemResponse?> ReadItemAsync(long id, CancellationToken cancellationToken)
+    {
+        return client.GetItemAsync(id, settings.MaxItemBytes, cancellationToken);
     }
 
     private async Task<StoriesSnapshot> LoadFeedAsync(FeedKind feed, string listPath, CancellationToken cancellationToken)
@@ -168,8 +174,7 @@ public sealed partial class StoriesAccessor : IStoriesAccessor
     private async Task<Story?> LoadStoryAsync(long id, LoadStats stats, CancellationToken cancellationToken)
     {
         Interlocked.Increment(ref stats.ItemRequests);
-        var item = await client.GetItemAsync(id, settings.MaxItemBytes, cancellationToken);
-        return Mapper.MapStory(item, settings);
+        return Mapper.MapStory(await ReadItemAsync(id, cancellationToken), settings);
     }
 
     private async Task<IReadOnlyList<long>> LoadUpdatesAsync(CancellationToken cancellationToken)
