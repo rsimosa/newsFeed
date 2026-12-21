@@ -12,10 +12,9 @@ export class SavedView {
     source: () => this.store.query(),
     computation: () => 1,
   });
-  private readonly arranged = computed(() => {
-    const { sort, trending, hasLink } = this.store.query();
-    return arrangeSaved(this.saved.stories(), { search: '', sort, trending, hasLink });
-  });
+  private readonly arranged = computed(() =>
+    arrangeSaved(this.saved.stories(), this.store.query()),
+  );
 
   /** The page number that is shown. A query change resets it to 1. */
   readonly page = computed(() =>

@@ -71,11 +71,11 @@ describe('SavedView', () => {
   });
 
   it('narrows the saved stories with the query', () => {
-    const found = story('target', { isTrending: true });
+    const found = story('target', { title: 'Zebrafish migration' });
     const { view, query } = setup([...stories(PAGE_SIZE + 2), found]);
-    query.set({ ...query(), trending: true });
+    query.set({ ...query(), search: 'zebrafish' });
     expect(view.listing().total).toBe(1);
     expect(view.listing().items[0].rank).toBe(1);
-    expect(view.listing().items[0].id).toBe('target');
+    expect(view.listing().items[0].title).toBe('Zebrafish migration');
   });
 });
