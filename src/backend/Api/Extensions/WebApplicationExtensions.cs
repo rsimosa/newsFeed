@@ -6,14 +6,16 @@ namespace NewsFeed.Api;
 public static class WebApplicationExtensions
 {
     /// <summary>
-    /// Maps the API. An unknown path under /api answers 404.
+    /// Maps the OpenAPI document and the controllers. An unknown path under /api or /openapi answers 404.
     /// </summary>
     /// <param name="app">The app.</param>
     /// <returns>The app.</returns>
     public static WebApplication MapApi(this WebApplication app)
     {
+        app.MapOpenApi();
         app.MapControllers();
         app.MapFallback("/api/{**path}", () => Results.NotFound());
+        app.MapFallback("/openapi/{**path}", () => Results.NotFound());
         return app;
     }
 
