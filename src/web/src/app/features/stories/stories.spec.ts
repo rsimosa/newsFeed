@@ -1,7 +1,9 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ApiError } from '../../core/http/api-error';
+import { fakeStorage } from '../../testing/fake-storage';
 import { translocoTesting } from '../../testing/transloco-testing';
+import { SavedStore } from './data/saved.store';
 import { StoriesStore } from './data/stories.store';
 import {
   DEFAULT_QUERY,
@@ -51,6 +53,8 @@ function setup(status: StoriesStatus, result?: StoriesResponse) {
     retry: vi.fn(),
     updatedAt: signal<string | undefined>(result?.updatedAt),
     isStale: signal(result?.isStale ?? false),
+    paused: signal(false),
+    setFeed: vi.fn(),
   } satisfies Partial<StoriesStore>;
   TestBed.configureTestingModule({
     imports: [translocoTesting],
@@ -60,9 +64,16 @@ function setup(status: StoriesStatus, result?: StoriesResponse) {
   return { fixture, store, element: fixture.nativeElement as HTMLElement };
 }
 
+const SAVED_CHIP = 4;
+
 describe('Stories', () => {
+  beforeEach(() => {
+    vi.stubGlobal('localStorage', fakeStorage());
+  });
+
   afterEach(() => {
     vi.useRealTimers();
+    vi.unstubAllGlobals();
   });
 
   it('shows a notice with the age of the data when Hacker News did not answer', async () => {
@@ -221,6 +232,56 @@ describe('Stories', () => {
       vi.advanceTimersByTime(SLOW_AFTER_MS);
       fixture.detectChanges();
       expect(element.querySelector('app-story-table-skeleton')).toBeNull();
+    });
+  });
+
+  describe('Saved chip', () => {
+    const saved: StoryItem = { ...story, id: 's1', title: 'Saved one' };
+
+    function chip(element: HTMLElement, index: number): HTMLButtonElement {
+      return element.querySelectorAll<HTMLButtonElement>('app-feed-chips mat-button-toggle button')[
+        index
+      ];
+    }
+
+    it('pauses the store and shows the saved stories', async () => {
+      const { fixture, store, element } = setup('loaded', response);
+      TestBed.inject(SavedStore).toggle(saved);
+      await fixture.whenStable();
+      chip(element, SAVED_CHIP).click();
+      await fixture.whenStable();
+      expect(store.paused()).toBe(true);
+      expect(element.querySelector('tbody .title')!.textContent).toContain('Saved one');
+      expect(element.querySelector('caption')!.textContent!.trim()).toBe(
+        'Showing 1-1 of 1 stories',
+      );
+    });
+
+    it('shows the feed again and resumes the store when a feed chip is clicked', async () => {
+      const { fixture, store, element } = setup('loaded', response);
+      TestBed.inject(SavedStore).toggle(saved);
+      await fixture.whenStable();
+      chip(element, SAVED_CHIP).click();
+      await fixture.whenStable();
+      chip(element, 1).click();
+      await fixture.whenStable();
+      expect(store.setFeed).toHaveBeenCalledWith('New');
+      expect(store.paused()).toBe(false);
+      expect(element.querySelector('tbody .title')!.textContent).toContain('First story');
+    });
+
+    it('says that nothing is saved when the last saved story is removed', async () => {
+      const { fixture, element } = setup('loaded', response);
+      const savedStore = TestBed.inject(SavedStore);
+      savedStore.toggle(saved);
+      await fixture.whenStable();
+      chip(element, SAVED_CHIP).click();
+      savedStore.toggle(saved);
+      await fixture.whenStable();
+      expect(element.querySelector('app-empty-state .state-message')!.textContent).toContain(
+        'Nothing saved yet',
+      );
+      expect(element.querySelector('app-pager')).toBeNull();
     });
   });
 });

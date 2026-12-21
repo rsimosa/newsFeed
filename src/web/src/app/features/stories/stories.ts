@@ -17,10 +17,15 @@ import { FeedChips } from './components/feed-chips';
 import { SortSelect } from './components/sort-select';
 import { StoryTable } from './components/story-table';
 import { StoryTableSkeleton } from './components/story-table-skeleton';
+import { StoryListing } from './data/saved-list';
+import { SavedView } from './data/saved-view';
 import { StoriesStore } from './data/stories.store';
 import { UpdatedTime } from './data/updated-time';
 
 const SLOW_AFTER_MS = 150;
+
+/** The view that the page shows: the live feed, or the saved stories. */
+type View = 'Feed' | 'Saved';
 
 /** The stories page: the heading, the toolbar, the list container, the story table, the skeleton, the pager, and the loading screen of the first load. */
 @Component({
@@ -50,12 +55,12 @@ const SLOW_AFTER_MS = 150;
     }
     <h1 class="visually-hidden">{{ pageTitle() }}</h1>
     <p class="summary" aria-hidden="true">
-      @if (store.result()) {
+      @if (showPager()) {
         {{ summary() }}
       }
     </p>
     <div class="toolbar">
-      <app-feed-chips />
+      <app-feed-chips [showSaved]="isSaved()" (showSavedChange)="setSaved($event)" />
       <app-sort-select class="sort" [busy]="store.refreshing()" />
     </div>
     <div class="card">
@@ -65,9 +70,9 @@ const SLOW_AFTER_MS = 150;
         } @else if (showError()) {
           <app-error-state />
         } @else if (showEmpty()) {
-          <app-empty-state />
+          <app-empty-state [savedEmpty]="isSaved()" />
         } @else {
-          @let current = store.result();
+          @let current = listing();
           @if (current) {
             <app-story-table
               [stories]="current.items"
@@ -167,7 +172,10 @@ const SLOW_AFTER_MS = 150;
 export class Stories {
   private readonly updatedTime = inject(UpdatedTime);
   protected readonly store = inject(StoriesStore);
+  private readonly savedView = inject(SavedView);
 
+  protected readonly view = signal<View>('Feed');
+  protected readonly isSaved = computed(() => this.view() === 'Saved');
   protected readonly pageTitle = translateSignal('page.title');
   protected readonly stale = translateSignal('header.stale', { time: this.updatedTime.time });
   private readonly hasLoaded = signal(false);
@@ -176,9 +184,26 @@ export class Stories {
       this.hasLoaded.set(true);
     }
   });
-  protected readonly page = computed(() => this.store.query().page);
-  protected readonly pageCount = computed(() => this.store.result()?.pageCount ?? 0);
-  private readonly total = computed(() => this.store.result()?.total ?? 0);
+
+  /** The stories to show: a page from the API, or a page of the saved stories. */
+  protected readonly listing = computed<StoryListing | undefined>(() => {
+    if (this.isSaved()) {
+      return this.savedView.listing();
+    }
+    const result = this.store.result();
+    if (result === undefined) {
+      return undefined;
+    }
+    return { items: result.items, total: result.total, pageCount: result.pageCount };
+  });
+  protected readonly page = computed(() => {
+    if (this.isSaved()) {
+      return this.savedView.page();
+    }
+    return this.store.query().page;
+  });
+  protected readonly pageCount = computed(() => this.listing()?.pageCount ?? 0);
+  private readonly total = computed(() => this.listing()?.total ?? 0);
   private readonly isSlow = signal(false);
   private readonly watchSlow = effect((onCleanup) => {
     if (!this.store.refreshing()) {
@@ -189,13 +214,21 @@ export class Stories {
     onCleanup(() => clearTimeout(timer));
   });
   protected readonly showSkeleton = computed(
-    () => this.store.status() === 'loading' || this.isSlow(),
+    () => !this.isSaved() && (this.store.status() === 'loading' || this.isSlow()),
   );
-  protected readonly showError = computed(() => this.store.status() === 'error');
-  protected readonly showEmpty = computed(() => this.store.isEmpty());
+  protected readonly showError = computed(() => !this.isSaved() && this.store.status() === 'error');
+  protected readonly showEmpty = computed(() => {
+    if (this.isSaved()) {
+      return this.total() === 0;
+    }
+    return this.store.isEmpty();
+  });
   protected readonly showLoadingScreen = computed(() => !this.hasLoaded());
   protected readonly showPager = computed(() => this.total() > 0);
   protected readonly firstRank = computed(() => {
+    if (this.isSaved()) {
+      return this.listing()?.items[0]?.rank ?? 1;
+    }
     const result = this.store.result();
     if (result === undefined) {
       return 1;
@@ -209,12 +242,26 @@ export class Stories {
   });
   protected readonly summary = translateSignal('table.caption', {
     from: this.firstRank,
-    to: computed(() => this.firstRank() + (this.store.result()?.items.length ?? 1) - 1),
+    to: computed(() => this.firstRank() + (this.listing()?.items.length ?? 1) - 1),
     total: this.total,
   });
 
+  /** Shows the saved stories, or the live feed. */
+  protected setSaved(saved: boolean): void {
+    if (saved) {
+      this.view.set('Saved');
+    } else {
+      this.view.set('Feed');
+    }
+    this.store.paused.set(saved);
+  }
+
   /** Shows a page. The pager keeps the focus. */
   protected onPageChange(page: number): void {
-    this.store.goToPage(page);
+    if (this.isSaved()) {
+      this.savedView.goToPage(page);
+    } else {
+      this.store.goToPage(page);
+    }
   }
 }
