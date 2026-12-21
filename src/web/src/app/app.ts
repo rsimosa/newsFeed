@@ -1,17 +1,127 @@
-import { Component, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { translateSignal } from '@jsverse/transloco';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { phosphorLinkSimple } from '@ng-icons/phosphor-icons/regular';
 
-/** The root component of the app. */
+/** The app shell: a skip link, the header, and the outlet of the page. */
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
-  styles: [],
+  imports: [NgIcon, RouterOutlet],
+  providers: [provideIcons({ phosphorLinkSimple })],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <h1>Hello, {{ title() }}</h1>
+    <a class="skip" href="#stories-list" (click)="skipToList($event)">{{ skip() }}</a>
+    <header>
+      <div class="inner">
+        <div class="brand">
+          <span class="logo"><ng-icon name="phosphorLinkSimple" aria-hidden="true" /></span>
+          <span class="brand-name">{{ brand() }}</span>
+        </div>
+      </div>
+    </header>
+    <main>
+      <router-outlet />
+    </main>
+  `,
+  styles: `
+    .skip {
+      position: absolute;
+      inset-block-start: var(--space-2);
+      inset-inline-start: var(--space-2);
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 var(--space-4);
+      background: var(--color-bg);
+      border-radius: var(--radius);
+      color: var(--color-link);
+      z-index: 20;
+      transform: translateY(-300%);
+    }
 
-    <router-outlet />
+    .skip:focus-visible {
+      transform: none;
+    }
+
+    header {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 10;
+      background: var(--color-surface-lowest);
+      border-bottom: 1px solid var(--color-outline-variant);
+      color: var(--color-on-surface);
+    }
+
+    main {
+      max-width: 1280px;
+      margin-inline: auto;
+      padding: 24px;
+    }
+
+    .inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-4) var(--space-5);
+      max-width: 1280px;
+      min-height: 64px;
+      margin-inline: auto;
+      padding-inline: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius);
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      font-size: 20px;
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 899px) {
+      main {
+        padding: 16px;
+      }
+
+      .inner {
+        flex-wrap: wrap;
+        gap: var(--space-2) var(--space-3);
+        padding-block: var(--space-2);
+        padding-inline: 12px;
+      }
+
+      .brand-name {
+        font-size: 16px;
+      }
+    }
   `,
 })
 export class App {
-  protected readonly title = signal('web');
+  private readonly document = inject(DOCUMENT);
+
+  protected readonly brand = translateSignal('app.brand');
+  protected readonly skip = translateSignal('list.skip');
+
+  /** Moves the focus to the list. A plain fragment link would leave the page, because of the base href. */
+  protected skipToList(event: Event): void {
+    event.preventDefault();
+    this.document.getElementById('stories-list')?.focus();
+  }
 }

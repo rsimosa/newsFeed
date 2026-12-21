@@ -1,23 +1,41 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { App } from './app';
+import { translocoTesting } from './testing/transloco-testing';
+
+function setup() {
+  TestBed.configureTestingModule({
+    imports: [translocoTesting],
+    providers: [provideRouter([])],
+  });
+  const fixture = TestBed.createComponent(App);
+  return { fixture, element: fixture.nativeElement as HTMLElement };
+}
 
 describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [App],
-    }).compileComponents();
-  });
-
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
-
-  it('should render title', async () => {
-    const fixture = TestBed.createComponent(App);
+  it('has the brand in the header', async () => {
+    const { fixture, element } = setup();
     await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, web');
+    expect(element.querySelector('header .brand-name')!.textContent).toBe('NewsFeed');
+  });
+
+  it('moves the focus to the list from the skip link', async () => {
+    const { fixture, element } = setup();
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    document.body.append(element);
+    const list = document.createElement('div');
+    list.id = 'stories-list';
+    list.tabIndex = -1;
+    element.append(list);
+    element.querySelector<HTMLAnchorElement>('a.skip')!.click();
+    expect(document.activeElement).toBe(list);
+    element.remove();
+  });
+
+  it('has the router outlet inside main', async () => {
+    const { fixture, element } = setup();
+    await fixture.whenStable();
+    expect(element.querySelector('main router-outlet')).not.toBeNull();
   });
 });
