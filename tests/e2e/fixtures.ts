@@ -22,7 +22,7 @@ export interface FakeItem {
 }
 
 /** The upstream lists of the fake server. */
-export type FakeList = 'top' | 'new' | 'best' | 'job';
+export type FakeList = 'top' | 'new' | 'best' | 'ask' | 'show' | 'job';
 
 /** A client for the control endpoints and the data of the fake Hacker News server. */
 export class FakeHn {
