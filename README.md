@@ -80,3 +80,46 @@ Other tests:
 - `start.command`, `start.cmd`: open one of them to start the app.
 - `.github`: the CI workflows and the Dependabot settings.
 - `.githooks`: the pre-commit and pre-push hooks.
+
+### Front end: `webapp`
+
+A spec sits next to the file that it tests (`name.ts` and `name.spec.ts`). The tree lists the folders and names the files by group.
+
+```
+webapp/
+├─ angular.json  eslint.config.js  package.json  proxy.conf.json
+├─ stryker.config.mjs  tsconfig.json  tsconfig.app.json  tsconfig.spec.json
+├─ public/                      icons, favicon, logo image, robots.txt
+├─ scripts/                     generate-tokens.ts  theme-tokens.ts  generate-logo-heat.mjs
+│                               preload-fonts.mjs  mutation.mjs
+├─ src/
+│  ├─ index.html  main.ts  styles.scss  theme-tokens.scss
+│  └─ app/
+│     ├─ app.ts  app.config.ts  app.routes.ts
+│     ├─ core/                  code that every screen needs
+│     │  ├─ http/               api-client  api-config  api-error
+│     │  ├─ human-check/        human-check  human-check.interceptor
+│     │  ├─ i18n/               language.service  transloco-bundled-loader  en.json  es.json
+│     │  └─ stored-value  theme.service  theme-contrast.spec
+│     ├─ features/
+│     │  ├─ stories/            the list page and everything that draws a story
+│     │  │  ├─ stories.ts       the page
+│     │  │  ├─ components/      story-table  story-table-skeleton  story-title  story-actions
+│     │  │  │                   story-comments  poll-results  feed-chips  sort-select
+│     │  │  │                   empty-state  error-state
+│     │  │  └─ data/            stories.store  stories-api-client  stories-query  stories.models
+│     │  │                      saved.store  saved-list  saved-view  poll-shares  updated-time
+│     │  └─ authors/            the author page
+│     │     ├─ author-page.ts
+│     │     └─ data/            author.store  authors-api-client  author-query  author.models
+│     ├─ shared/                parts that no feature owns
+│     │  ├─ language-switch/  loading-screen/  search-field/  segmented/  select/
+│     │  ├─ pager/              pager  page-window
+│     │  ├─ theme-toggle/  toast/
+│     │  └─ format-relative-time  linkify
+│     └─ testing/               fake-storage  transloco-testing  node-fs.d.ts
+└─ tests/
+   ├─ e2e/                      Playwright: specs/ (one file for each feature), smoke/, fixtures
+   ├─ fake-hn/                  the fake Hacker News server that e2e and the snapshots use
+   └─ snapshots/                the tool that makes the page pictures in docs/screens
+```
