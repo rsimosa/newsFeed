@@ -157,6 +157,15 @@ public sealed class FakeHttpMessageHandler(Func<HttpRequestMessage, Cancellation
     }
 
     /// <summary>
+    /// Counts the requests for updates.json.
+    /// </summary>
+    /// <returns>The number of updates requests.</returns>
+    public int UpdatesRequests()
+    {
+        return Count(FakeHttpMessageHandler.IsUpdates);
+    }
+
+    /// <summary>
     /// Gets the item numbers of the item requests, in request order.
     /// </summary>
     /// <returns>The item numbers.</returns>
