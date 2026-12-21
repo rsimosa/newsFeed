@@ -129,6 +129,23 @@ public class StoriesAccessorUpdatesTests
     }
 
     /// <summary>
+    /// An updates.json answer of null keeps an empty list of changed ids and writes no warning.
+    /// </summary>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Fact]
+    public async Task NullUpdatesKeepNoChangedIdsAndWriteNoWarning()
+    {
+        var handler = HandlerWithUpdates(() => FakeHttpMessageHandler.Reply(HttpStatusCode.OK, "null"));
+        var logs = new ListLoggerProvider();
+        using var host = new AccessorHost(handler, logs: logs);
+
+        await host.Accessor.GetSnapshotAsync(FeedKind.Top);
+
+        Assert.Empty(((CacheUtility)host.Cache).GetResult<IReadOnlyList<long>>("updates")!.Value);
+        Assert.DoesNotContain(logs.Messages, message => message.Contains("could not be read", StringComparison.Ordinal));
+    }
+
+    /// <summary>
     /// A failing updates.json keeps an empty list of changed ids.
     /// </summary>
     /// <returns>A task that ends when the test ends.</returns>

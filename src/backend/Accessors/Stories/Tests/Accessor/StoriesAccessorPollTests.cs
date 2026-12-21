@@ -210,6 +210,51 @@ public class StoriesAccessorPollTests
     }
 
     /// <summary>
+    /// The options of a poll load with at most the configured number of requests at one time.
+    /// </summary>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Fact]
+    public async Task PollOptionsLoadWithinTheConcurrencyLimit()
+    {
+        var inFlight = 0;
+        var maxInFlight = 0;
+        var handler = new FakeHttpMessageHandler(async (request, token) =>
+        {
+            if (FakeHttpMessageHandler.IsUpdates(request))
+            {
+                return FakeHttpMessageHandler.Reply(HttpStatusCode.OK, FakeHttpMessageHandler.NoUpdates);
+            }
+
+            if (!FakeHttpMessageHandler.IsItem(request))
+            {
+                return FakeHttpMessageHandler.Reply(HttpStatusCode.OK, "[1]");
+            }
+
+            var id = FakeHttpMessageHandler.ItemId(request);
+            if (id == 1)
+            {
+                return FakeHttpMessageHandler.Reply(HttpStatusCode.OK, PollJson("[" + string.Join(',', Enumerable.Range(101, 30)) + "]"));
+            }
+
+            var now = Interlocked.Increment(ref inFlight);
+            int seen;
+            while (now > (seen = Volatile.Read(ref maxInFlight)) && Interlocked.CompareExchange(ref maxInFlight, now, seen) != seen)
+            {
+            }
+
+            await Task.Delay(TimeSpan.FromMilliseconds(id % 3 * 15), token);
+            Interlocked.Decrement(ref inFlight);
+            return FakeHttpMessageHandler.Reply(HttpStatusCode.OK, DefaultOption(id));
+        });
+        using var host = new AccessorHost(handler, new() { ["Stories:MaxConcurrency"] = "1" });
+
+        var snapshot = await host.Accessor.GetSnapshotAsync(FeedKind.Top);
+
+        Assert.Equal(30, Assert.Single(snapshot.Stories).Poll!.Options.Count);
+        Assert.Equal(1, maxInFlight);
+    }
+
+    /// <summary>
     /// An option that updates.json names is fetched again on the next load, and an option that it does not name comes from the cache.
     /// </summary>
     /// <returns>A task that ends when the test ends.</returns>
