@@ -300,6 +300,24 @@ public sealed class SessionTests : IDisposable
         Assert.False(response.Headers.Contains("Set-Cookie"));
     }
 
+    /// <summary>
+    /// The session endpoint counts against the rate limit, like the other API paths.
+    /// </summary>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Fact]
+    public async Task SessionEndpointIsRateLimited()
+    {
+        using var client = CreateClient(permitPerMinute: "2");
+
+        using var first = await client.GetAsync(SessionUrl);
+        using var second = await client.GetAsync(SessionUrl);
+        using var third = await client.GetAsync(SessionUrl);
+
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, second.StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, third.StatusCode);
+    }
+
     private static Task<HttpResponseMessage> Get(HttpClient client, string cookie)
     {
         var request = new HttpRequestMessage(HttpMethod.Get, StoriesUrl);
@@ -312,13 +330,18 @@ public sealed class SessionTests : IDisposable
         factory.Seed();
     }
 
-    private HttpClient CreateClient(bool required = true, bool handleCookies = true)
+    private HttpClient CreateClient(bool required = true, bool handleCookies = true, string? permitPerMinute = null)
     {
         var configured = factory.WithWebHostBuilder(builder =>
         {
             builder.UseSetting("Session:Required", required.ToString());
             builder.UseSetting("Session:Lifetime", "00:30:00");
             builder.UseSetting("Session:SigningKey", "a-test-signing-key-with-32-chars!!");
+            if (permitPerMinute is not null)
+            {
+                builder.UseSetting("RateLimit:PermitPerMinute", permitPerMinute);
+            }
+
             builder.UseSetting("HumanVerification:SiteKey", "the-site");
             builder.UseSetting("HumanVerification:SecretKey", "the-secret");
             builder.ConfigureServices(services =>
