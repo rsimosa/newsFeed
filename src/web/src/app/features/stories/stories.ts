@@ -11,16 +11,25 @@ import { LoadingScreen } from '../../shared/loading-screen/loading-screen';
 import { Pager } from '../../shared/pager/pager';
 import { EmptyState } from './components/empty-state';
 import { ErrorState } from './components/error-state';
+import { FeedChips } from './components/feed-chips';
 import { StoryTable } from './components/story-table';
 import { StoryTableSkeleton } from './components/story-table-skeleton';
 import { StoriesStore } from './data/stories.store';
 
 const SLOW_AFTER_MS = 150;
 
-/** The stories page: the heading, the list container, the story table, the skeleton, the pager, and the loading screen of the first load. */
+/** The stories page: the heading, the toolbar, the list container, the story table, the skeleton, the pager, and the loading screen of the first load. */
 @Component({
   selector: 'app-stories',
-  imports: [EmptyState, ErrorState, LoadingScreen, Pager, StoryTable, StoryTableSkeleton],
+  imports: [
+    EmptyState,
+    ErrorState,
+    FeedChips,
+    LoadingScreen,
+    Pager,
+    StoryTable,
+    StoryTableSkeleton,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (showLoadingScreen()) {
@@ -32,6 +41,9 @@ const SLOW_AFTER_MS = 150;
         {{ summary() }}
       }
     </p>
+    <div class="toolbar">
+      <app-feed-chips />
+    </div>
     <div class="card">
       <div id="stories-list" tabindex="-1">
         @if (showSkeleton()) {
@@ -88,6 +100,12 @@ const SLOW_AFTER_MS = 150;
       font-size: 12px;
       line-height: 16px;
       min-height: 16px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
     }
 
     .card {
