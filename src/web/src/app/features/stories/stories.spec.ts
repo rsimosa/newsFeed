@@ -193,6 +193,15 @@ describe('Stories', () => {
     expect(store.goToPage).toHaveBeenCalledWith(3);
   });
 
+  it('passes the refreshing state to the table as busy', async () => {
+    const { fixture, store, element } = setup('loaded', response);
+    await fixture.whenStable();
+    expect(element.querySelector('table')!.hasAttribute('aria-busy')).toBe(false);
+    store.refreshing.set(true);
+    await fixture.whenStable();
+    expect(element.querySelector('table')!.getAttribute('aria-busy')).toBe('true');
+  });
+
   it('passes the refreshing state to the pager as busy', async () => {
     const { fixture, store, element } = setup('loaded', response);
     await fixture.whenStable();

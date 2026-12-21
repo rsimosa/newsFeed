@@ -95,6 +95,7 @@ type View = 'Feed' | 'Saved';
               [stories]="current.items"
               [firstRank]="firstRank()"
               [caption]="summary()"
+              [busy]="isBusy()"
             />
           }
         }
@@ -300,6 +301,7 @@ export class Stories {
     const timer = setTimeout(() => this.isSlow.set(true), SLOW_AFTER_MS);
     onCleanup(() => clearTimeout(timer));
   });
+  protected readonly isBusy = computed(() => !this.isSaved() && this.store.refreshing());
   protected readonly showSkeleton = computed(
     () => !this.isSaved() && (this.store.status() === 'loading' || this.isSlow()),
   );
