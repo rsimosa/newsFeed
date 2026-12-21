@@ -1,6 +1,6 @@
 import { test, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildJobs, buildStories, createFakeHn } from './server.mjs';
+import { buildComments, buildJobs, buildStories, createFakeHn } from './server.mjs';
 
 const server = createFakeHn({ seed: 1, count: 45 });
 let base;
@@ -111,6 +111,49 @@ test('fail answers with the status until it is cleared', async () => {
   assert.equal((await fetch(`${base}/v0/topstories.json`)).status, 503);
   await post('/__control/fail', { status: null });
   assert.equal((await fetch(`${base}/v0/topstories.json`)).status, 200);
+});
+
+test('a story with comments has kids and a story with none has no kids', () => {
+  const stories = buildStories(1, 45);
+  for (const story of stories) {
+    if (story.descendants === 0) {
+      assert.equal(story.kids, undefined, story.title);
+    } else {
+      assert.equal(story.kids.length, Math.min(story.descendants, 5), story.title);
+    }
+  }
+  assert.ok(stories.some((story) => story.descendants === 0));
+  assert.ok(stories.some((story) => story.kids?.length > 3));
+});
+
+test('the kids resolve to comments with HTML text, a deleted one, and a dead one', async () => {
+  const parents = buildStories(1, 45).filter((story) => story.kids !== undefined);
+  const comments = buildComments(parents);
+  assert.equal(
+    comments.length,
+    parents.reduce((sum, story) => sum + story.kids.length, 0),
+  );
+  assert.ok(comments.some((comment) => comment.deleted === true));
+  assert.ok(comments.some((comment) => comment.dead === true));
+  const [parent] = parents;
+  const [first] = parent.kids;
+  const fetched = await item(first);
+  assert.equal(fetched.type, 'comment');
+  assert.equal(fetched.parent, parent.id);
+  assert.equal(typeof fetched.by, 'string');
+  assert.equal(typeof fetched.time, 'number');
+  assert.ok(fetched.deleted === true || fetched.text.startsWith('<p>'));
+});
+
+test('fail-items fails only the listed items until reset', async () => {
+  const [story, other] = buildStories(1, 45);
+  await post('/__control/fail-items', { ids: [story.id] });
+  assert.equal((await fetch(`${base}/v0/item/${story.id}.json`)).status, 500);
+  assert.equal((await fetch(`${base}/v0/item/${other.id}.json`)).status, 200);
+  await post('/__control/fail-items', { ids: [story.id], status: 503 });
+  assert.equal((await fetch(`${base}/v0/item/${story.id}.json`)).status, 503);
+  await post('/__control/reset');
+  assert.equal((await fetch(`${base}/v0/item/${story.id}.json`)).status, 200);
 });
 
 test('stories replaces the stories', async () => {

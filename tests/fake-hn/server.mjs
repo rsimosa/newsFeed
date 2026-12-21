@@ -11,6 +11,9 @@ const BEST_COUNT = 20;
 const JOB_COUNT = 6;
 const JOB_FIRST_ID = 46_000_000;
 const STEP_JOB_SECONDS = 1200;
+const MAX_KIDS = 5;
+const COMMENT_FIRST_ID = 47_000_000;
+const COMMENT_STEP_SECONDS = 60;
 const LIST_PATHS = {
   '/v0/topstories.json': 'top',
   '/v0/newstories.json': 'new',
@@ -68,9 +71,51 @@ export function buildStories(seed = 1, count = DEFAULT_COUNT) {
     if (index % TEXT_EVERY === 0) {
       story.text = `<p>Notes for story ${index + 1}.</p>`;
     }
+    addKids(story, COMMENT_FIRST_ID + seed * 1000 + index * 10);
     stories.push(story);
   }
   return stories;
+}
+
+/**
+ * Gives a story the ids of its first comments. A story with no comments gets no kids.
+ * @param {object} item The story to change.
+ * @param {number} firstKidId The id of the first comment.
+ */
+function addKids(item, firstKidId) {
+  const count = Math.min(item.descendants ?? 0, MAX_KIDS);
+  if (count > 0) {
+    item.kids = Array.from({ length: count }, (_, position) => firstKidId + position);
+  }
+}
+
+/**
+ * Builds the comments that the kids of the parents name. The second comment of a story whose id
+ * divides by 4 is deleted. The first comment of a story whose id leaves 1 when divided by 4 is dead.
+ * The text is HTML.
+ * @param {object[]} parents Items with kids.
+ * @returns {object[]} Items shaped like the Hacker News API.
+ */
+export function buildComments(parents) {
+  return parents.flatMap((parent) =>
+    (parent.kids ?? []).map((id, position) => {
+      const comment = {
+        id,
+        type: 'comment',
+        by: AUTHORS[(id + position) % AUTHORS.length],
+        time: parent.time + COMMENT_STEP_SECONDS * (position + 1),
+        parent: parent.id,
+      };
+      if (position === 1 && parent.id % 4 === 0) {
+        return { ...comment, deleted: true };
+      }
+      comment.text = `<p>Comment ${position + 1} of story ${parent.id}.</p>`;
+      if (position === 0 && parent.id % 4 === 1) {
+        comment.dead = true;
+      }
+      return comment;
+    }),
+  );
 }
 
 /**
@@ -126,6 +171,8 @@ function sleep(ms) {
 export function createFakeHn({ seed = 1, count = DEFAULT_COUNT } = {}) {
   let stories = buildStories(seed, count);
   let jobs = buildJobs(seed);
+  let comments = buildComments(stories);
+  let failingItems = new Map();
   let delayMs = 0;
   let failStatus = null;
   let counters = {};
@@ -133,6 +180,8 @@ export function createFakeHn({ seed = 1, count = DEFAULT_COUNT } = {}) {
   function reset() {
     stories = buildStories(seed, count);
     jobs = buildJobs(seed);
+    comments = buildComments(stories);
+    failingItems = new Map();
     delayMs = 0;
     failStatus = null;
     counters = {};
@@ -162,7 +211,7 @@ export function createFakeHn({ seed = 1, count = DEFAULT_COUNT } = {}) {
   }
 
   function findItem(id) {
-    return [...stories, ...jobs].find((item) => item.id === id);
+    return [...stories, ...jobs, ...comments].find((item) => item.id === id);
   }
 
   async function handleApi(request, response, path) {
@@ -182,6 +231,10 @@ export function createFakeHn({ seed = 1, count = DEFAULT_COUNT } = {}) {
     const match = /^\/v0\/item\/(\d+)\.json$/.exec(path);
     if (match) {
       const id = Number(match[1]);
+      if (failingItems.has(id)) {
+        send(response, failingItems.get(id), JSON.stringify({ error: 'fake item failure' }));
+        return;
+      }
       send(response, 200, JSON.stringify(findItem(id) ?? null));
       return;
     }
@@ -211,6 +264,8 @@ export function createFakeHn({ seed = 1, count = DEFAULT_COUNT } = {}) {
       delayMs = Number(body.ms) || 0;
     } else if (path === '/__control/fail') {
       failStatus = body.status ?? null;
+    } else if (path === '/__control/fail-items') {
+      failingItems = new Map((body.ids ?? []).map((id) => [id, body.status ?? 500]));
     } else if (path === '/__control/stories') {
       const items = Array.isArray(body) ? body : buildStories(body.seed, body.count);
       stories = items.map((item) => ({ type: 'story', by: 'ada', time: BASE_TIME, ...item }));
