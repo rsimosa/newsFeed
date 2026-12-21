@@ -21,4 +21,11 @@ public interface IFeedManager
     /// <returns>At most <see cref="StoriesLimits.CommentLimit"/> comments in ranked order.</returns>
     /// <exception cref="NewsFeedException">The source did not answer.</exception>
     Task<GetCommentsResult> GetCommentsAsync(GetCommentsCriteria criteria);
+
+    /// <summary>
+    /// Loads every feed into the cache, at the same time. A feed that fails is logged and the next feed still loads.
+    /// </summary>
+    /// <param name="cancellationToken">The token that stops the warm-up.</param>
+    /// <returns>A task that ends when every feed was tried.</returns>
+    Task WarmUpAsync(CancellationToken cancellationToken);
 }

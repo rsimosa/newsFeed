@@ -22,4 +22,11 @@ public interface IStoriesAccessor
     /// <returns>The comments in ranked order. The list is empty when the story has none.</returns>
     /// <exception cref="NewsFeedException">The source did not answer.</exception>
     Task<GetStoryCommentsResult> GetCommentsAsync(GetStoryCommentsCriteria criteria);
+
+    /// <summary>
+    /// Loads every feed into the cache, at the same time. A feed that fails is logged and the next feed still loads.
+    /// </summary>
+    /// <param name="cancellationToken">The token that stops the warm-up.</param>
+    /// <returns>A task that ends when every feed was tried.</returns>
+    Task WarmUpAsync(CancellationToken cancellationToken);
 }
