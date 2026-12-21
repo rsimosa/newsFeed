@@ -38,26 +38,38 @@ export class HumanCheck {
   private readonly http = inject(HttpClient);
   private readonly document = inject(DOCUMENT);
   private ready: Promise<void> | undefined;
+  private opening = false;
   private script: Promise<TurnstileApi> | undefined;
 
   /** Resolves when the browser has a session or needs none. The answer is kept, so later calls do not ask again. A failure is not kept. */
   ensure(): Promise<void> {
-    this.ready ??= this.start();
+    this.ready ??= this.start(false);
     return this.ready;
   }
 
-  private async start(): Promise<void> {
+  /** Opens a new session, because the API refused the old one. Calls that run together share one check. */
+  renew(): Promise<void> {
+    if (!this.opening) {
+      this.ready = this.start(true);
+    }
+    return this.ready!;
+  }
+
+  private async start(force: boolean): Promise<void> {
+    this.opening = true;
     try {
-      await this.open();
+      await this.open(force);
     } catch (error) {
       this.ready = undefined;
       throw error;
+    } finally {
+      this.opening = false;
     }
   }
 
-  private async open(): Promise<void> {
+  private async open(force: boolean): Promise<void> {
     const info = await firstValueFrom(this.http.get<SessionInfo>(SESSION_URL));
-    if (!info.required || info.active) {
+    if (!info.required || (info.active && !force)) {
       return;
     }
     const token = await this.challenge(info.siteKey, info.scriptUrl);

@@ -109,6 +109,24 @@ describe('HumanCheck', () => {
     await Promise.all([first, second]);
   });
 
+  it('runs the widget again on renew, even when the old session looked active, and shares one check', async () => {
+    const first = check.renew();
+    const second = check.renew();
+    http.expectOne(SESSION).flush({
+      required: true,
+      siteKey: 'site',
+      scriptUrl: 'https://cf.test/api.js',
+      active: true,
+    });
+    await vi.waitFor(() => expect(widgets).toHaveLength(1));
+    widgets[0].callback('t');
+    const post = await vi.waitFor(() => http.expectOne({ method: 'POST', url: SESSION }));
+    post.flush(null, { status: 204, statusText: 'No Content' });
+
+    await Promise.all([first, second]);
+    expect(widgets).toHaveLength(1);
+  });
+
   it('fails when the session call fails', async () => {
     const failed = check.ensure();
     http.expectOne(SESSION).flush(null, { status: 500, statusText: 'Server Error' });
