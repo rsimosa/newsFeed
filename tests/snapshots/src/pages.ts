@@ -19,7 +19,7 @@ export type Width = (typeof WIDTHS)[number];
 export type Theme = (typeof THEMES)[number];
 
 /** The name of a page state. */
-export type PageName = 'list' | 'paging-busy' | 'loading' | 'error';
+export type PageName = 'list' | 'paging-busy' | 'loading' | 'error' | 'comments-expanded';
 
 /** One page state: where to go, what to set up before, and what to wait for. */
 export interface PageDef {
@@ -90,6 +90,14 @@ export const PAGES: readonly PageDef[] = [
     },
     ready: async (page) => {
       await page.getByText('Stories are not available right now.').waitFor();
+    },
+  },
+  {
+    name: 'comments-expanded',
+    route: '/',
+    ready: async (page) => {
+      await page.locator('app-story-table button.expand').first().click();
+      await page.locator('app-story-comments .item').first().waitFor();
     },
   },
 ];

@@ -33,6 +33,7 @@ const STORY_TABLE: string[] = [
   ...PAGER,
   ...component('features/stories/components', 'story-table'),
   ...component('features/stories/components', 'story-title'),
+  ...component('features/stories/components', 'story-actions'),
   `${APP}/shared/format-relative-time.ts`,
 ];
 
@@ -49,6 +50,12 @@ export const PAGE_SOURCES: Record<PageName, readonly string[]> = {
     ...component('shared/loading-screen', 'loading-screen'),
   ],
   error: [...SHELL, ...component('features/stories/components', 'error-state')],
+  'comments-expanded': [
+    ...SHELL,
+    ...STORY_TABLE,
+    ...component('features/stories/components', 'story-comments'),
+    `${APP}/shared/linkify.ts`,
+  ],
 };
 
 /** The files under src/web/src/app that draw no page, with the reason. */
