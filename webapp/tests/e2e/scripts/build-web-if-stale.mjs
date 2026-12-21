@@ -18,6 +18,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const builtIndex = resolve(webDirectory, 'dist/web/browser/index.html');
   if (buildIsStale(resolve(webDirectory, 'src'), builtIndex)) {
     console.log('The web build is missing or older than its sources. Building webapp.');
-    execFileSync('pnpm', ['-C', webDirectory, 'build'], { stdio: 'inherit' });
+    execFileSync('pnpm', ['-C', webDirectory, 'build'], {
+      stdio: 'inherit',
+      shell: process.platform === 'win32',
+    });
   }
 }

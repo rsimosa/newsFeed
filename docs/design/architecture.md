@@ -710,11 +710,11 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 ### Mutation tests
 
 - Stryker JS mutates the files in `mutate` in `webapp/stryker.config.mjs`. A new logic file joins the list in its own task. The list holds `features/stories/data/poll-shares.ts`.
-- Run `pnpm mutation` in `webapp`. `scripts/mutation.sh` runs Stryker for each listed file with the spec of that file. It skips a file with no spec or not in the list. It keeps one cache and one HTML report for each file.
+- Run `pnpm mutation` in `webapp`. `webapp/scripts/mutation.mjs` runs Stryker for each listed file with the spec of that file. It skips a file with no spec or not in the list. It keeps one cache and one HTML report for each file.
 - Thresholds: break below 60%, warn below 80%, good above 90%.
 - A surviving mutant means a weak test. We fix the test, not the threshold.
 - The CI job `mutation-web` runs only when the owner starts `ci.yml` by hand with the input `mutation` set. It uploads the HTML reports. A PR never runs it.
-- The pre-push hook runs `scripts/mutation.sh` on the changed `.ts` files in `webapp/src/app`. A changed spec maps to its source file.
+- The pre-push hook runs `webapp/scripts/mutation.mjs` on the changed `.ts` files in `webapp/src/app`. A changed spec maps to its source file.
 - `.stryker-cache`, `reports`, and the Stryker temp folder stay out of Git.
 
 ### Mutation tests for .NET
@@ -722,11 +722,11 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 - Stryker.NET mutates the service projects that have tests. The tool `dotnet-stryker` is pinned in `.config/dotnet-tools.json`.
 - `backend/stryker-config.json` mutates `**/*.cs`. It leaves out `**/Extensions/**`, `**/*Options.cs`, `**/*Exception.cs`, `**/Tests/**`, `**/obj/**`, and `**/bin/**`.
 - Thresholds: break below 60%, warn below 80%, good above 90%. The reporters are `html`, `json`, and `progress`.
-- `backend/scripts/mutation-dotnet.sh` restores the tool. It runs Stryker once for each row of its list, in `backend/src/<folder>/Tests`. A row names a test folder and a service project. It passes its arguments to Stryker. It writes the reports to `StrykerOutput/<project>`. It runs every row and exits with 1 if one row failed.
+- `backend/scripts/mutation-dotnet.mjs` restores the tool. It runs Stryker once for each row of its list, in `backend/src/<folder>/Tests`. A row names a test folder and a service project. It passes its arguments to Stryker. It writes the reports to `StrykerOutput/<project>`. It runs every row and exits with 1 if one row failed.
 - A project with tests gets a row in the list. A project with no tests gets no row.
 - A surviving mutant means a weak test. We fix the test, not the threshold.
 - The CI job `mutation` runs only when the owner starts `ci.yml` by hand with the input `mutation` set. It uploads the HTML reports as `mutation-reports`. A PR never runs it.
-- The pre-push hook runs `backend/scripts/mutation-dotnet.sh "--since:<base commit>"` when a pushed file ends in `.cs`.
+- The pre-push hook runs `node backend/scripts/mutation-dotnet.mjs "--since:<base commit>"` when a pushed file ends in `.cs`.
 - When `Session:Required` is true, `HumanSessionMiddleware` answers `403` to each request under `/api/v1/stories` that has no valid session cookie, and does not call the next step. A valid cookie is renewed when less than half of its lifetime is left. The session endpoint and the static files need no session. When `Session:Required` is false, the middleware passes every request on and sets no cookie.
 
 ## Runtime view
