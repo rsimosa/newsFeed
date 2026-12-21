@@ -109,7 +109,7 @@ jobs:
           package_json_file: webapp/package.json
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: 26
           cache: pnpm
           cache-dependency-path: webapp/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
@@ -134,7 +134,7 @@ jobs:
           package_json_file: webapp/package.json
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: 26
           cache: pnpm
           cache-dependency-path: webapp/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
@@ -165,7 +165,7 @@ jobs:
           package_json_file: webapp/tests/e2e/package.json
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: 26
           cache: pnpm
           cache-dependency-path: |
             webapp/pnpm-lock.yaml
@@ -192,7 +192,7 @@ jobs:
           package_json_file: webapp/tests/snapshots/package.json
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: 26
           cache: pnpm
           cache-dependency-path: |
             webapp/pnpm-lock.yaml
@@ -228,7 +228,7 @@ jobs:
           package_json_file: webapp/package.json
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: 26
           cache: pnpm
           cache-dependency-path: webapp/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
