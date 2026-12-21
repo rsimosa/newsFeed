@@ -69,9 +69,10 @@ Each manager, accessor, and utility is one folder named for the component, for e
 
 ### Folder structure
 
-| Folder                                     | Content                                                      |
-| ------------------------------------------ | ------------------------------------------------------------ |
-| `app.ts`, `app.config.ts`, `app.routes.ts` | The shell (the router outlet), the providers, and the routes |
+| Folder                                     | Content                                                              |
+| ------------------------------------------ | -------------------------------------------------------------------- |
+| `core/i18n/`                               | `language.service`, `transloco-bundled-loader`, `en.json`, `es.json` |
+| `app.ts`, `app.config.ts`, `app.routes.ts` | The shell (the router outlet), the providers, and the routes         |
 
 ### Names
 
