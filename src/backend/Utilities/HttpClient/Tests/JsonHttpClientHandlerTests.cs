@@ -19,7 +19,7 @@ public class JsonHttpClientHandlerTests
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddUtilities(new ConfigurationBuilder().Build());
-        services.AddJsonHttpClient(TestClients.ClientName, _ => "https://test.example/v0/");
+        services.AddJsonHttpClient(TestClients.ClientName, _ => "https://test.example/v0/", retryUnsafeMethods: true);
         using var provider = services.BuildServiceProvider();
         var options = provider.GetRequiredService<IOptionsMonitor<HttpClientFactoryOptions>>().Get(TestClients.ClientName);
         var builder = new CaptureHandlerBuilder(provider);

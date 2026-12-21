@@ -5,11 +5,12 @@ using NewsFeed.Common;
 namespace NewsFeed.Utilities;
 
 /// <summary>
-/// Sends JSON requests through a typed <see cref="HttpClient"/>.
+/// Sends JSON requests through a typed <see cref="HttpClient"/> with a resilience pipeline.
 /// </summary>
 /// <param name="httpClient">The typed client.</param>
 /// <param name="log">The log.</param>
-public sealed class JsonHttpClient(HttpClient httpClient, ILog<JsonHttpClient> log) : IHttpClient
+/// <param name="bodyTimeout">The longest time to read one body after its headers arrive.</param>
+public sealed class JsonHttpClient(HttpClient httpClient, ILog<JsonHttpClient> log, TimeSpan bodyTimeout) : IHttpClient
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
@@ -56,9 +57,11 @@ public sealed class JsonHttpClient(HttpClient httpClient, ILog<JsonHttpClient> l
     /// <exception cref="NewsFeedException">The body is too large or is not valid JSON.</exception>
     private async Task<T?> ReadJsonAsync<T>(HttpResponseMessage response, int limit, JsonSerializerOptions options, CancellationToken cancellationToken)
     {
+        using var bodyLimit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        bodyLimit.CancelAfter(bodyTimeout);
         try
         {
-            await response.Content.LoadIntoBufferAsync(limit, cancellationToken);
+            await response.Content.LoadIntoBufferAsync(limit, bodyLimit.Token);
         }
         catch (HttpRequestException exception) when (exception.InnerException is null)
         {
@@ -68,6 +71,11 @@ public sealed class JsonHttpClient(HttpClient httpClient, ILog<JsonHttpClient> l
         {
             log.Warning(exception, "The answer body could not be read.");
             throw new NewsFeedException("The answer could not be read.", exception);
+        }
+        catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            log.Warning("The answer body did not arrive within {Seconds} seconds.", bodyTimeout.TotalSeconds);
+            throw new NewsFeedException("The answer did not arrive in time.", exception);
         }
 
         var body = await response.Content.ReadAsByteArrayAsync(cancellationToken);
