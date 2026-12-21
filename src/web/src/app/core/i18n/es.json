@@ -5,5 +5,10 @@
   "app": {
     "title": "NewsFeed: mejores historias de Hacker News",
     "brand": "NewsFeed"
+  },
+  "language": {
+    "label": "Idioma",
+    "en": "English",
+    "es": "Español"
   }
 }
