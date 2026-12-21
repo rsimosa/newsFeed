@@ -117,6 +117,25 @@ test('A slow page shows the skeleton @e2e', async ({ page }) => {
   await expect(app.rows).toHaveCount(PAGE_SIZE);
 });
 
+test('A page that loaded before comes from the cache @e2e', async ({ page }) => {
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/api/v1/stories')) {
+      requests.push(request.url());
+    }
+  });
+  const app = new AppPage(page);
+  await app.open();
+  await app.next.click();
+  await expect(app.caption).toHaveText(SECOND_PAGE);
+  expect(requests).toHaveLength(2);
+
+  await app.previous.click();
+
+  await expect(app.caption).toHaveText(FIRST_PAGE);
+  expect(requests).toHaveLength(2);
+});
+
 test('The summary names the page and the total @e2e', async ({ page }) => {
   const app = new AppPage(page);
   await app.open();
