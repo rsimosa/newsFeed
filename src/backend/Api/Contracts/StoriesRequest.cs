@@ -21,6 +21,12 @@ public sealed class StoriesRequest
     public int PageSize { get; init; } = StoriesLimits.DefaultPageSize;
 
     /// <summary>
+    /// The sort order.
+    /// </summary>
+    [FromQuery(Name = "sort")]
+    public StoriesSort Sort { get; init; } = StoriesSort.Rank;
+
+    /// <summary>
     /// The feed.
     /// </summary>
     [FromQuery(Name = "feed")]
@@ -31,4 +37,10 @@ public sealed class StoriesRequest
     /// </summary>
     [FromQuery(Name = "trending")]
     public bool Trending { get; init; }
+
+    /// <summary>
+    /// True to keep only the stories that have a link.
+    /// </summary>
+    [FromQuery(Name = "hasLink")]
+    public bool HasLink { get; init; }
 }

@@ -10,8 +10,7 @@ namespace NewsFeed.Api;
 public static class StoriesMapper
 {
     /// <summary>
-    /// Maps the request to the query of the Services layer. The query has the default value of each parameter that the request does not hold.
-    /// </summary>
+    /// Maps the request to the query of the Services layer.    /// </summary>
     /// <param name="request">The request.</param>
     /// <returns>The query.</returns>
     public static StoriesQuery ToQuery(StoriesRequest request)
@@ -22,8 +21,8 @@ public static class StoriesMapper
             Trending = request.Trending,
             Page = request.Page,
             PageSize = request.PageSize,
-            Sort = StoriesSort.Rank,
-            OnlyWithLink = false,
+            Sort = request.Sort,
+            OnlyWithLink = request.HasLink,
         };
     }
 
