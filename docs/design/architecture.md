@@ -70,6 +70,12 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - A status code that is not a success gives a warning with the status code and an `HttpRequestException`. The log never holds a body or a client address.
 - A body that is too large, is not valid JSON, or cannot be read gives a `NewsFeedException`. A canceled call throws the cancel exception.
 - The primary handler follows no redirect and closes pooled connections after 2 minutes.
+### Human session middleware
+
+`HumanSessionMiddleware` in `Api` handles `GET /api/v1/session`. The path match ignores the case and a final slash. It passes every other request to the next step. `UseHumanSession` adds it after `UseApi` and before `MapApi`.
+
+- The answer is a `SessionResponse` as JSON with `Cache-Control: no-store`: `Required` false, `SiteKey` empty, `ScriptUrl` empty, and `Active` true. The web app reads it to learn that no human check is required.
+- The endpoint is public. It holds no secret and sets no cookie.
 
 ## Data and cache
 
