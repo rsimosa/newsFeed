@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { RETRY_DELAY_MS } from '../../../core/http/api-config';
 import { StoriesApiClient } from './stories-api-client';
-import { StoriesResponse } from './stories.models';
+import { DEFAULT_QUERY, StoriesResponse } from './stories.models';
 
 const RESPONSE: StoriesResponse = {
   items: [],
@@ -33,14 +33,20 @@ describe('StoriesApiClient', () => {
 
   afterEach(() => http.verify());
 
-  it('gets the stories from /api/v1/stories', () => {
+  it('sends the page and the page size to /api/v1/stories', () => {
     let result: StoriesResponse | undefined;
-    api.stories().subscribe((value) => (result = value));
+    api.stories(DEFAULT_QUERY).subscribe((value) => (result = value));
 
-    const req = http.expectOne('/api/v1/stories');
+    const req = http.expectOne('/api/v1/stories?page=1&pageSize=10');
     expect(req.request.method).toBe('GET');
     req.flush(RESPONSE);
 
     expect(result).toEqual(RESPONSE);
+  });
+
+  it('sends the page of the query', () => {
+    api.stories({ page: 3, pageSize: 10 }).subscribe();
+
+    http.expectOne('/api/v1/stories?page=3&pageSize=10').flush(RESPONSE);
   });
 });

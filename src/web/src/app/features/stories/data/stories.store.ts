@@ -1,26 +1,52 @@
-import { computed, inject, Injectable } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { computed, inject, Injectable, linkedSignal } from '@angular/core';
+import { rxResource, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
 import { StoriesApiClient } from './stories-api-client';
 import { ApiError, toApiError } from '../../../core/http/api-error';
-import { StoriesResponse, StoriesStatus } from './stories.models';
+import { queryFromParams, queryToParams } from './stories-query';
+import { StoriesQuery, StoriesResponse, StoriesStatus } from './stories.models';
 
 /**
- * Holds the stories list state. It loads the stories when it is created. Components read
- * the state from the store and never call the API client.
+ * Holds the stories list state. The URL query is the source of truth: each change goes
+ * through a navigation, and the new URL loads the data. A new query cancels the request in flight.
+ * Navigation adds a history entry, so Back returns to the previous page.
  */
 @Injectable({ providedIn: 'root' })
 export class StoriesStore {
   private readonly api = inject(StoriesApiClient);
+  private readonly router = inject(Router);
+  private readonly params = toSignal(inject(ActivatedRoute).queryParamMap, {
+    requireSync: true,
+  });
   private readonly resource = rxResource({
-    stream: () => this.api.stories(),
+    params: () => this.query(),
+    stream: ({ params }) => this.api.stories(params),
   });
 
-  /** The last page of stories that loaded, or undefined before the first load and after an error. */
-  readonly result = computed<StoriesResponse | undefined>(() => {
-    if (this.resource.status() === 'error' || !this.resource.hasValue()) {
-      return undefined;
-    }
-    return this.resource.value();
+  /** The current query, read from the URL. */
+  readonly query = computed<StoriesQuery>(() => queryFromParams(this.params()));
+
+  /**
+   * The last page of stories that loaded. It stays while a new query loads, so the table keeps
+   * its rows. It is undefined before the first load and after an error.
+   */
+  readonly result = linkedSignal<
+    { failed: boolean; value: StoriesResponse | undefined },
+    StoriesResponse | undefined
+  >({
+    source: () => {
+      const failed = this.resource.status() === 'error';
+      if (!failed && this.resource.hasValue()) {
+        return { failed, value: this.resource.value() };
+      }
+      return { failed, value: undefined };
+    },
+    computation: (source, previous) => {
+      if (source.failed) {
+        return undefined;
+      }
+      return source.value ?? previous?.value;
+    },
   });
 
   /** Whether the request is loading (no page yet), loaded (a page exists), or failed. */
@@ -34,6 +60,11 @@ export class StoriesStore {
     return 'loaded';
   });
 
+  /** Whether a request is in flight while the table shows an earlier page. */
+  readonly refreshing = computed<boolean>(
+    () => this.resource.isLoading() && this.result() !== undefined,
+  );
+
   /** Whether the last request loaded a page with no stories. */
   readonly isEmpty = computed(
     () => this.status() === 'loaded' && this.result()?.items.length === 0,
@@ -46,6 +77,11 @@ export class StoriesStore {
     }
     return toApiError(this.resource.error());
   });
+
+  /** Goes to a page. The navigation adds a history entry. */
+  goToPage(page: number): void {
+    void this.router.navigate([], { queryParams: queryToParams({ ...this.query(), page }) });
+  }
 
   /** Loads the stories again. A new answer clears the error. */
   retry(): void {

@@ -6,11 +6,12 @@ import {
 } from '@angular/common/http/testing';
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { RETRY_DELAY_MS } from '../../../core/http/api-config';
 import { StoriesResponse } from './stories.models';
 import { StoriesStore } from './stories.store';
 
-function page(title: string): StoriesResponse {
+function page(title: string, pageNumber = 1): StoriesResponse {
   return {
     items: [
       {
@@ -28,7 +29,7 @@ function page(title: string): StoriesResponse {
       },
     ],
     total: 1,
-    page: 1,
+    page: pageNumber,
     pageSize: 10,
     pageCount: 1,
     updatedAt: '2026-01-01T00:00:00Z',
@@ -38,26 +39,35 @@ function page(title: string): StoriesResponse {
 
 describe('StoriesStore', () => {
   let http: HttpTestingController;
+  let router: Router;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([{ path: '**', children: [] }]),
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: RETRY_DELAY_MS, useValue: 0 },
       ],
     });
     http = TestBed.inject(HttpTestingController);
+    router = TestBed.inject(Router);
   });
 
   afterEach(() => {
     http.verify();
   });
 
-  function start(): StoriesStore {
+  async function start(url = '/'): Promise<StoriesStore> {
+    await router.navigateByUrl(url);
     const store = TestBed.inject(StoriesStore);
     TestBed.tick();
     return store;
+  }
+
+  async function go(url: string): Promise<void> {
+    await router.navigateByUrl(url);
+    TestBed.tick();
   }
 
   async function settle(): Promise<void> {
@@ -77,7 +87,7 @@ describe('StoriesStore', () => {
   }
 
   it('loads a page', async () => {
-    const store = start();
+    const store = await start();
     expect(store.status()).toBe('loading');
     expect(store.isEmpty()).toBe(false);
     request().flush(page('first'));
@@ -89,15 +99,101 @@ describe('StoriesStore', () => {
   });
 
   it('is empty when a loaded page has no stories', async () => {
-    const store = start();
+    const store = await start();
     request().flush({ ...page('x'), items: [], total: 0, pageCount: 0 });
     await settle();
     expect(store.status()).toBe('loaded');
     expect(store.isEmpty()).toBe(true);
   });
 
+  it('keeps the old rows while a new page loads', async () => {
+    const store = await start();
+    request().flush(page('old'));
+    await settle();
+    expect(store.result()?.items[0].title).toBe('old');
+    store.goToPage(2);
+    await vi.waitFor(() => expect(router.url).toBe('/?page=2'));
+    TestBed.tick();
+    expect(store.result()?.items[0].title).toBe('old');
+    expect(store.refreshing()).toBe(true);
+    expect(store.status()).toBe('loaded');
+    request().flush(page('new', 2));
+    await settle();
+    expect(store.result()?.items[0].title).toBe('new');
+    expect(store.refreshing()).toBe(false);
+  });
+
+  it('clears the rows when a later page fails', async () => {
+    const store = await start();
+    request().flush(page('old'));
+    await settle();
+    expect(store.result()?.items[0].title).toBe('old');
+    await go('/?page=2');
+    request().flush('x', { status: 500, statusText: 'err' });
+    await settle();
+    expect(store.status()).toBe('error');
+    expect(store.result()).toBeUndefined();
+    expect(store.refreshing()).toBe(false);
+  });
+
+  it('keeps the empty state while a reload keeps the old empty page', async () => {
+    const store = await start();
+    request().flush({ ...page('x'), items: [], total: 0, pageCount: 0 });
+    await settle();
+    store.retry();
+    TestBed.tick();
+    expect(store.refreshing()).toBe(true);
+    expect(store.isEmpty()).toBe(true);
+    request().flush({ ...page('x'), items: [], total: 0, pageCount: 0 });
+    await settle();
+  });
+
+  it('reads the page from the URL and sends it to the API', async () => {
+    const store = await start('/?page=3');
+    expect(store.query()).toEqual({ page: 3, pageSize: 10 });
+    const req = http.expectOne('/api/v1/stories?page=3&pageSize=10');
+    req.flush(page('x', 3));
+    await settle();
+    expect(store.result()?.page).toBe(3);
+  });
+
+  it('adds a history entry when it goes to a page', async () => {
+    const store = await start();
+    request().flush(page('x'));
+    await settle();
+    const navigate = vi.spyOn(router, 'navigate');
+    store.goToPage(2);
+    expect(navigate.mock.calls[0][1]?.replaceUrl).toBeFalsy();
+    await vi.waitFor(() => expect(router.url).toBe('/?page=2'));
+    TestBed.tick();
+    request().flush(page('y', 2));
+    await settle();
+  });
+
+  it('cancels the request in flight when the page changes', async () => {
+    const store = await start('/?page=2');
+    const first = request();
+    await go('/?page=3');
+    expect(first.cancelled).toBe(true);
+    request().flush(page('third', 3));
+    await settle();
+    expect(store.result()?.items[0].title).toBe('third');
+    expect(store.status()).toBe('loaded');
+  });
+
+  it('keeps the URL query empty for the first page', async () => {
+    const store = await start('/?page=2');
+    request().flush(page('x', 2));
+    await settle();
+    store.goToPage(1);
+    await vi.waitFor(() => expect(router.url).toBe('/'));
+    TestBed.tick();
+    request().flush(page('y'));
+    await settle();
+  });
+
   it('maps a failed request to the error with its Retry-After', async () => {
-    const store = start();
+    const store = await start();
     await failRequest(503, new HttpHeaders().set('Retry-After', '12'));
     await settle();
     expect(store.status()).toBe('error');
@@ -106,7 +202,7 @@ describe('StoriesStore', () => {
   });
 
   it('retries after an error and clears the error', async () => {
-    const store = start();
+    const store = await start();
     await failRequest(503);
     await settle();
     expect(store.status()).toBe('error');
