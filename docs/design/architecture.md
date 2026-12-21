@@ -106,6 +106,7 @@ Each manager, accessor, and utility is one folder named for the component, for e
 
 | Folder                                     | Content                                                              |
 | ------------------------------------------ | -------------------------------------------------------------------- |
+| `core/http/`                               | `api-client`, `api-config`, `api-error`                              |
 | `core/i18n/`                               | `language.service`, `transloco-bundled-loader`, `en.json`, `es.json` |
 | `app.ts`, `app.config.ts`, `app.routes.ts` | The shell (the router outlet), the providers, and the routes         |
 
@@ -126,6 +127,13 @@ Each manager, accessor, and utility is one folder named for the component, for e
 - `features/stories/data/stories.models.ts` holds the types of the API responses: `StoryItem`, `Comment`, `CommentsResponse`, and `StoriesResponse`.
 - Each field has the name of the field in the JSON. A nullable C# field is `T | null`. The ids and the times are strings.
 - The file holds data only. It has no logic and no query types.
+### API client
+
+- `ApiClient` (`core/http`) is the one door to the API. It adds `API_BASE` (`/api/v1`) before a path. `API_BASE` is the only place that holds the path.
+- It runs a request again after no answer, 502, 503, or 504. It retries two times. The first wait is 400 ms (`RETRY_DELAY_MS`) and each next wait is one step longer.
+- `toApiError` reduces a failed call to `unavailable` (503), `rateLimited` (429), or `unknown`. It reads a `Retry-After` header of digits into `retryAfterSeconds`, else `null`. It finds an HTTP error in the `cause` of an `Error`.
+- A feature client calls `ApiClient`. `StoriesApiClient` gets `GET /api/v1/stories`.
+
 ### Components
 
 - **Wrapped Material:** a shared component wraps a Material part that the app reuses. A feature passes data in and gets events out. Each wrapper keeps its Material overrides in one place, with no `::ng-deep`.
