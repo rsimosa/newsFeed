@@ -347,6 +347,13 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - The toggle holds no state. The URL query is the source. A click calls `StoriesStore.setTrending(trending)`, which navigates to page 1. A change of feed keeps the toggle.
 - `queryFromParams` reads `trending` as true only for the text `true`. `queryToParams` writes `trending` only when it is on. `StoriesApiClient` sends `trending` only when it is on.
 
+### Sort menu
+
+- `app-sort-select` (`features/stories/components`) is an `app-select` with the accessible name "Sort by". The options are "Top ranked" (`rank`), "Most points" (`points`), "Most discussed" (`comments`), and "Newest first" (`newest`). `app-stories` puts it at the end of the toolbar.
+- The menu holds no state. The URL query is the source. A pick calls `StoriesStore.setSort(sort)`, which navigates to page 1. A value that is not an order is ignored.
+- `SORTS` in `stories.models.ts` lists the orders in menu order. `queryFromParams` reads `sort`, and an unknown value gives `rank`. `queryToParams` writes `sort` only when it is not `rank`. `StoriesApiClient` sends `sort` as `Rank`, `Points`, `Comments`, or `Newest`.
+- `hasLink` is true only for the text `true`. `queryToParams` writes it only when it is on, and `StoriesApiClient` sends it only when it is on. No control turns it on. Only a link with `hasLink=true` sets it. `StoriesStore.setHasLink(hasLink)` navigates to page 1.
+
 ### Pager
 
 - `app-pager` (`shared/pager`) has the inputs `page`, `pageCount`, `summary`, and `busy`, and the output `pageChange`. The parent writes `summary`, so the pager holds no text about stories. While `busy` is true, the navigation has `aria-busy` and the buttons stay enabled.
@@ -418,7 +425,7 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - `app-error-state` (`features/stories/components`) is a short, centered box with an icon, a title, a hint, and the button "Retry". The button is a native button that calls `StoriesStore.retry()`.
 - The title depends on the kind of `store.error()`: `unavailable` gives "Stories are not available right now.", `rateLimited` gives "Too many requests.", and `unknown` gives "Could not load stories." The text has no status code and no URL.
 - The hint is "Try again in a moment." With `retryAfterSeconds`, it is "Try again in 30 seconds" or "Try again in 1 second". The kind `unknown` has the hint "Something went wrong. Check your connection and try again."
-- `app-empty-state` shows "No stories yet." when `store.isEmpty()` is true. It has no button, because no filter exists.
+- `app-empty-state` shows "No stories yet." when `store.isEmpty()` is true. With `hasLink` on, it shows "No stories with a link." and the button "Show all stories". The button calls `StoriesStore.setHasLink(false)`.
 - Each component has a live region with `role="status"` that is always in the page, so the text is announced once when it appears.
 - `app-stories` shows the error state, then the empty state, in the container `stories-list`. The skeleton has priority while the store status is `loading`.
 
