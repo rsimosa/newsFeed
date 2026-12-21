@@ -12,3 +12,22 @@ Sections follow the arc42 template (https://docs.arc42.org/home/), reduced to wh
 | ----------- | --------------------------------------------------------------- | ------- |
 | `Api`       | `Program.cs`, the composition root, and the route `GET /health` | Nothing |
 | `Api.Tests` | The tests of the API over HTTP, with `WebApplicationFactory`    | `Api`   |
+
+## Front end
+
+### Libraries (checked 2026-12-16)
+
+| Package         | Version | Use                                               |
+| --------------- | ------- | ------------------------------------------------- |
+| `@angular/core` | 22.3    | The framework. Standalone components and signals. |
+
+### Folder structure
+
+| Folder                                     | Content                                                      |
+| ------------------------------------------ | ------------------------------------------------------------ |
+| `app.ts`, `app.config.ts`, `app.routes.ts` | The shell (the router outlet), the providers, and the routes |
+
+### Names
+
+- `kebab-case` files, `PascalCase` classes, and a TSDoc summary on each exported class, function, and service.
+- All commands use pnpm. Never use npm or yarn.
