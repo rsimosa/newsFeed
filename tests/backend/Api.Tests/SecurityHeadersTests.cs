@@ -57,7 +57,7 @@ public sealed class SecurityHeadersTests : IDisposable
     }
 
     /// <summary>
-    /// Checks that the policy allows no eval, bans framing, and allows only own scripts.
+    /// Checks that the policy allows no eval, bans framing, and allows scripts from itself and the human check host only.
     /// </summary>
     /// <returns>A task that completes when the check is done.</returns>
     [Fact]
@@ -70,7 +70,7 @@ public sealed class SecurityHeadersTests : IDisposable
 
         Assert.DoesNotContain("'unsafe-eval'", policy);
         Assert.Contains("frame-ancestors 'none'", policy);
-        Assert.Contains("script-src 'self';", policy);
+        Assert.Contains("script-src 'self' https://challenges.cloudflare.com;", policy);
     }
 
     /// <summary>
