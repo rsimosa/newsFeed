@@ -25,7 +25,7 @@ public static class ServiceCollectionExtensions
             .Validate(IsHackerNewsValid, "HackerNews options are not valid: BaseUrl must be an absolute https URL that ends with a slash (http only for a loopback host).")
             .ValidateOnStart();
 
-        services.AddJsonHttpClient(HackerNewsHttpClient.ClientName, provider => provider.GetRequiredService<IOptions<HackerNewsOptions>>().Value.BaseUrl);
+        services.AddJsonHttpClient(HackerNewsHttpClient.ClientName, provider => provider.GetRequiredService<IOptions<HackerNewsOptions>>().Value.BaseUrl, retryUnsafeMethods: true);
         services.AddTransient<HackerNewsHttpClient>();
 
         services.AddSingleton<IStoriesAccessor, StoriesAccessor>();
