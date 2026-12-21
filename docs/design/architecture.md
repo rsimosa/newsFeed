@@ -414,4 +414,5 @@ Each flow has one sequence diagram. Open the file in Excalidraw.
 
 | Flow                         | Diagram                                                                |
 | ---------------------------- | ---------------------------------------------------------------------- |
+| Load a page of stories       | [01-load-stories.excalidraw](sequences/01-load-stories.excalidraw)     |
 | Open a session (human check) | [04-open-a-session.excalidraw](sequences/04-open-a-session.excalidraw) |
