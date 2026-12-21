@@ -339,10 +339,13 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 
 ### Feed chips
 
-- `app-feed-chips` (`features/stories/components`) holds one `app-segmented` with four chips: "All stories" (the `Top` feed), "New", "Best", and "Jobs" (the `Job` feed). Each chip has an icon. The chip of the current feed is on.
+- `app-feed-chips` (`features/stories/components`) holds an `app-segmented` with four chips: "All stories" (the `Top` feed), "New", "Best", and "Jobs" (the `Job` feed). Each chip has an icon. The chip of the current feed is on.
 - The chips hold no state. The URL query is the source. A click calls `StoriesStore.setFeed(feed)`, which navigates to page 1 of the feed.
 - `FEEDS` in `stories.models.ts` lists the feeds in chip order, and `DEFAULT_FEED` is `Top`. `queryFromParams` reads `feed` in lowercase, and an unknown value gives the top feed. `queryToParams` writes `feed` in lowercase and leaves out the default feed. `StoriesApiClient` sends `feed` in each request.
 - Below 600 px, `feed-chips` sets the custom properties of `app-segmented`: the short texts show and the icons hide. The first chip shows "All". `app-stories` puts the chips in its toolbar.
+- `app-feed-chips` holds a second `app-segmented` with `multiple` on and one part, "Trending" (flame icon). It is a button with `aria-pressed`. Below 600 px only the icon shows.
+- The toggle holds no state. The URL query is the source. A click calls `StoriesStore.setTrending(trending)`, which navigates to page 1. A change of feed keeps the toggle.
+- `queryFromParams` reads `trending` as true only for the text `true`. `queryToParams` writes `trending` only when it is on. `StoriesApiClient` sends `trending` only when it is on.
 
 ### Pager
 
