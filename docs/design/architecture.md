@@ -110,6 +110,12 @@ Each manager, accessor, and utility is one folder named for the component, for e
 - `kebab-case` files, `PascalCase` classes, and a TSDoc summary on each exported class, function, and service.
 - All commands use pnpm. Never use npm or yarn.
 
+### Models
+
+- `features/stories/data/stories.models.ts` holds the types of the API responses: `StoryItem`, `Comment`, `CommentsResponse`, and `StoriesResponse`.
+- Each field has the name of the field in the JSON. A nullable C# field is `T | null`. The ids and the times are strings.
+- The file holds data only. It has no logic and no query types.
+
 ## Crosscutting rules
 
 - `ILog<T>` has `Information`, `Warning`, and `Failure` (the Error level). The template stays a template, so the values are named fields in the log. An exception goes as an exception, not as text in the message. `AddUtilities()` registers `ILog<>` as a singleton.
