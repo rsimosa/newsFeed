@@ -141,6 +141,17 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - `StoriesQueryRules.Order` is a private static method of `Accessors/Stories`. `Rank` keeps the feed order. `Newest` and `Oldest` order by the story time. `Points` and `Comments` order from the largest number. A tie keeps the feed order, so the sort is stable and the rank of a story does not change.
 - `GetPage` runs the trending filter, then the link filter, then the sort, then the paging. When `query.OnlyWithLink` is true, the link filter keeps the stories that have a url.
 
+### Search
+
+`StoriesRequest` has `Search` (query parameter `search`, default null). `StoriesMapper.ToQuery` copies it into `StoriesQuery.Search`.
+
+- `FeedManager` rejects a text of more than `StoriesLimits.MaxSearchLength` (100) characters. The error names the field `search`.
+- `StoriesQueryRules.Search` trims the text. An empty text keeps all stories. `GetPage` runs the search after the trending filter and the link filter, and before the paging.
+- The exact group holds the stories whose title or link contains the text, ignoring case. The domain is part of the link.
+- The fuzzy group holds the other stories where every word of the text matches a title word. A word matches when a title word contains it or has an edit distance to it of at most 2 for 8 or more characters, 1 for 4 to 7 characters, and 0 for fewer.
+- The fuzzy group is skipped when the exact group fills a page or the text has more than 30 characters. A title word is cut to the length that the distance needs before the comparison, so a search of 500 stories stays fast.
+- The result is the exact group and then the fuzzy group, each in the chosen sort order. `Total` counts both groups.
+
 ## Data and cache
 
 ### The cache
