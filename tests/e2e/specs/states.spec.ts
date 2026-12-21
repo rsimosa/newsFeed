@@ -1,5 +1,5 @@
 import { expect, test } from '../fixtures.js';
-import { AppPage, holdStories, STORIES_API } from '../app-page.js';
+import { AppPage, holdStories, PAGE_SIZE, STORIES_API } from '../app-page.js';
 
 const SKELETON_ROWS = 10;
 
@@ -39,18 +39,21 @@ test('The API fails @e2e', async ({ page }) => {
   await expect(app.retry).toBeVisible();
 });
 
-test('Retry sends the call again @e2e', async ({ page }) => {
-  let calls = 0;
+test('Retry after an error @e2e', async ({ page }) => {
+  let failing = true;
   await page.route(STORIES_API, (route) => {
-    calls++;
-    return route.fulfill({ status: 503 });
+    if (failing) {
+      return route.fulfill({ status: 503 });
+    }
+    return route.continue();
   });
   const app = new AppPage(page);
   await page.goto('/');
   await expect(app.retry).toBeVisible();
-  const before = calls;
 
+  failing = false;
   await app.retry.click();
 
-  await expect.poll(() => calls).toBeGreaterThan(before);
+  await expect(app.rows).toHaveCount(PAGE_SIZE);
+  await expect(app.retry).toHaveCount(0);
 });
