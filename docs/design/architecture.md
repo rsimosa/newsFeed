@@ -251,6 +251,9 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - The workflow `.github/workflows/deploy.yml` starts by hand (`workflow_dispatch`) in the GitHub environment `production`. Only one deploy runs at a time, and a new run does not cancel a running one.
 - The workflow logs in to Azure with OIDC. It reads the variables `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_RESOURCE_GROUP`, and `AZURE_LOCATION`. GitHub holds no Azure key.
 - The workflow makes the resource group and deploys `deploy/main.bicep`. It builds the web app, publishes the API, and copies the web build into `wwwroot` of the output. Then it deploys the zip, waits for `/health` (8 tries, 15 seconds apart), and runs the smoke test on the URL.
+- The workflow `.github/workflows/smoke.yml` runs the project `smoke` each day at 05:00 UTC, and by hand (`workflow_dispatch`) with the required input `url`. It has the permission `contents: read`, holds no key, and needs no Azure credential.
+- The URL comes from the input `url`, or from the repository variable `SMOKE_URL`. When the URL is empty, the workflow prints a notice and skips every other step. Otherwise it installs the packages of `tests/e2e` and Chromium, and runs the project with `E2E_BASE_URL` set to the URL.
+- The workflow uploads `playwright-report` and `test-results` as artifacts, also when the test fails.
 
 ### Mutation tests
 
