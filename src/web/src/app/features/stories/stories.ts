@@ -129,6 +129,7 @@ type View = 'Feed' | 'Saved';
         --row-height: 150px;
         --head-height: 0px;
         --list-min-height: 15rem;
+        padding-block-end: calc(4.5rem + env(safe-area-inset-bottom));
       }
     }
 
@@ -196,6 +197,7 @@ type View = 'Feed' | 'Saved';
 
     .pager-bar {
       padding: var(--space-2) var(--space-4);
+      padding-bottom: max(var(--space-2), env(safe-area-inset-bottom));
       border-top: 1px solid var(--color-outline-variant);
       background: color-mix(in srgb, var(--color-surface-low) 60%, var(--color-surface-lowest));
     }
@@ -249,6 +251,15 @@ type View = 'Feed' | 'Saved';
       .search {
         width: 100%;
         min-width: 0;
+      }
+
+      .pager-bar {
+        backdrop-filter: blur(8px);
+        box-shadow: 0 -4px 12px color-mix(in srgb, var(--color-on-surface) 8%, transparent);
+        position: fixed;
+        inset-inline: 0;
+        inset-block-end: 0;
+        z-index: 2;
       }
     }
   `,

@@ -193,6 +193,15 @@ describe('Stories', () => {
     expect(store.goToPage).toHaveBeenCalledWith(3);
   });
 
+  it('puts the pager in a sticky bar as the last child of the card', async () => {
+    const { fixture, element } = setup('loaded', response);
+    await fixture.whenStable();
+    const bar = element.querySelector('.pager-bar')!;
+    expect(bar.querySelector('app-pager')).not.toBeNull();
+    expect(bar.parentElement!.classList.contains('card')).toBe(true);
+    expect(bar.parentElement!.lastElementChild).toBe(bar);
+  });
+
   it('passes the refreshing state to the table as busy', async () => {
     const { fixture, store, element } = setup('loaded', response);
     await fixture.whenStable();
