@@ -43,6 +43,14 @@
   "page": {
     "title": "Feed de enlaces seleccionados"
   },
+  "chips": {
+    "label": "Filtrar historias",
+    "all": "Todas las historias",
+    "allShort": "Todas",
+    "new": "Nuevas",
+    "best": "Mejores",
+    "jobs": "Empleos"
+  },
   "error": {
     "title": "No se pudieron cargar las historias.",
     "unavailable": "Las historias no están disponibles ahora.",

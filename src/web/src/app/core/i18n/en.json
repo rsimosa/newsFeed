@@ -43,6 +43,14 @@
   "page": {
     "title": "Curated Link Feed"
   },
+  "chips": {
+    "label": "Filter stories",
+    "all": "All stories",
+    "allShort": "All",
+    "new": "New",
+    "best": "Best",
+    "jobs": "Jobs"
+  },
   "error": {
     "title": "Could not load stories.",
     "unavailable": "Stories are not available right now.",
