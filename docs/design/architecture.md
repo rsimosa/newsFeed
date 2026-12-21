@@ -125,6 +125,14 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - `StoriesQueryRules.GetPage(snapshot, query)` is an internal static method of `Accessors/Stories`. It skips the stories of the earlier pages and takes one page. Only one page leaves the accessor.
 - A page after the last page has no stories and keeps the total. `PageCount` is 0 when no story matches.
 
+### Trending
+
+`StoriesRequest` has `Trending` (query parameter `trending`, default false). `StoriesMapper.ToQuery` copies it into `StoriesQuery`. A text that is not a boolean gives 400.
+
+- `StoriesQueryRules.FindTrendingIds(snapshot)` is a private static method of `Accessors/Stories`. It divides the points of each story by its age in hours. The age counts from the snapshot time, with 1 hour as the minimum. The request time plays no part, so a cached snapshot gives the same answer.
+- The top 10 percent of the snapshot, rounded up, set the threshold rate. A story is trending when it has at least 10 points and a rate at or above the threshold. Equal rates are all trending. An empty snapshot has no trending story.
+- `GetPage` finds the ids on the whole snapshot. When `query.Trending` is true, it keeps only those stories, before the paging. It sets `IsTrending` on each story of the page. A story has the same flag on every page and every query.
+
 ## Data and cache
 
 ### The cache
