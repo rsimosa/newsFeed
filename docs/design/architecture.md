@@ -149,6 +149,7 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 
 - `FeedManager` rejects a text of more than `StoriesLimits.MaxSearchLength` (100) characters. The error names the field `search`.
 - `StoriesQueryRules.Search` trims the text. An empty text keeps all stories. `GetPage` runs the search after the trending filter and the link filter, and before the paging.
+- The search reads the title and the link only. It does not read the story text or the poll options.
 - The exact group holds the stories whose title or link contains the text, ignoring case. The domain is part of the link.
 - The fuzzy group holds the other stories where every word of the text matches a title word. A word matches when a title word contains it or has an edit distance to it of at most 2 for 8 or more characters, 1 for 4 to 7 characters, and 0 for fewer.
 - The fuzzy group is skipped when the exact group fills a page or the text has more than 30 characters. A title word is cut to the length that the distance needs before the comparison, so a search of 500 stories stays fast.
@@ -166,10 +167,11 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 
 ### The top feed snapshot
 
-| Key           | Fresh for                  | Content                                   |
-| ------------- | -------------------------- | ----------------------------------------- |
-| `feed:{feed}` | `Stories:FreshFor` (5 min) | The ranked stories of one feed            |
-| `item:{id}`   | 15 min                     | One story, or no story for a skipped item |
+| Key            | Fresh for                  | Content                                           |
+| -------------- | -------------------------- | ------------------------------------------------- |
+| `feed:{feed}`  | `Stories:FreshFor` (5 min) | The ranked stories of one feed                    |
+| `item:{id}`    | 15 min                     | One story, or no story for a skipped item         |
+| `pollopt:{id}` | 15 min                     | One poll option, or no option for a skipped item  |
 
 - `StoriesAccessor.GetStoriesAsync` reads the snapshot of the feed of the query and returns the page of the query. The page holds the stories of that page, the totals, and `UpdatedAt`. `UpdatedAt` is the time of the load.
 - When the snapshot is not fresh, the accessor loads it again. Callers that arrive during the load share it.
@@ -181,10 +183,15 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 
 1. Get the list of ids from `topstories.json`.
 2. Fetch the items that are not in the cache, at most `Stories:MaxConcurrency` (8) requests at the same time. An item that fails is logged and left out. A load where every item fails throws.
-3. Keep the first `Stories:MaxStories` (500) stories. Rank them from 1 in feed order. Set `FetchedAt` to the time of the load.
-4. Log the miss with the stories, the item requests, and the duration.
+3. Fetch the options of each poll through `pollopt:{id}`, at most `Stories:MaxConcurrency` at the same time. A failed option is logged and left out.
+4. Keep the first `Stories:MaxStories` (500) stories. Rank them from 1 in feed order. Set `FetchedAt` to the time of the load.
+5. Log the miss with the stories, the item requests, and the duration.
 
-`Mapper.MapStory` skips an item that is null, deleted, dead, without a title, or of a type other than `story` or `job`. It cuts the title to `Stories:MaxTitleLength` (300) characters. It keeps only an http or https address of at most `Stories:MaxUrlLength` (2048) characters. It turns the HTML text into plain text.
+`Mapper.MapStory` skips an item that is null, deleted, dead, without a title, or of a type other than `story`, `job`, or `poll`. It sets `Story.Type` from the item type. It cuts the title to `Stories:MaxTitleLength` (300) characters. It keeps only an http or https address of at most `Stories:MaxUrlLength` (2048) characters. It turns the HTML text into plain text.
+
+A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in `Poll.OptionIds` and the real number of parts in `Poll.OptionCount`. A poll with no `parts` has no option ids and the option count 0. A story or a job has `Poll` null.
+
+`Mapper.MapPollOption` skips an item that is null, deleted, dead, of a type other than `pollopt`, or whose `poll` is not the id of the poll. It turns the HTML text into plain text and cuts it to `StoriesLimits.MaxPollOptionLength` (300) characters. It skips an option whose text is empty. The votes of an option are its `score`. A failed option request is not cached.
 
 ### The updates list
 
@@ -193,7 +200,7 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 | `updates` | 10 s      | The item ids that `updates.json` named |
 
 - After the load of the list of ids and before the load of the items, the accessor reads `updates` through the cache. The cache runs the fetch once in 10 seconds for all callers and all feeds.
-- The fetch calls `GetUpdatesAsync` with `Stories:MaxListBytes`. It removes `item:{id}` for each id in `items`. The next load fetches only those items again.
+- The fetch calls `GetUpdatesAsync` with `Stories:MaxListBytes`. It removes `item:{id}` and `pollopt:{id}` for each id in `items`. The next load fetches only those items and options again.
 - When `updates.json` fails or holds invalid JSON, the fetch logs the warning `The list of updated items could not be read. Cached items are kept.` and returns an empty list. The feed still loads. A cancel by the caller is not caught.
 - The fetch also removes `author:{id}` and `author-stories:{id}` for each name in `profiles`. The field is optional, so an answer without it still parses.
 

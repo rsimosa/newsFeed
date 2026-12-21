@@ -11,6 +11,7 @@ namespace NewsFeed.Accessors;
 internal static partial class Mapper
 {
     private const string CommentType = "comment";
+    private const string PollOptionType = "pollopt";
 
     /// <summary>
     /// Maps an item to a story.
@@ -25,9 +26,19 @@ internal static partial class Mapper
             return null;
         }
 
-        if (item.Type != "story" && item.Type != "job")
+        var type = StoryType.Story;
+        switch (item.Type)
         {
-            return null;
+            case "story":
+                break;
+            case "job":
+                type = StoryType.Job;
+                break;
+            case "poll":
+                type = StoryType.Poll;
+                break;
+            default:
+                return null;
         }
 
         var title = Cut(item.Title, options.MaxTitleLength);
@@ -43,6 +54,50 @@ internal static partial class Mapper
             CommentCount = item.Descendants,
             DiscussionUrl = options.DiscussionUrlPrefix + item.Id,
             Text = FromHtml(item.Text, StoriesLimits.MaxTextLength),
+            Type = type,
+            Poll = MapPoll(item, type),
+        };
+    }
+
+    /// <summary>
+    /// Maps an item to an option of a poll.
+    /// </summary>
+    /// <param name="item">The item, or null.</param>
+    /// <param name="pollId">The id of the poll that lists the item as a part.</param>
+    /// <returns>The option, or null when the item is not a valid option of that poll with text.</returns>
+    public static PollOption? MapPollOption(HnItemResponse? item, long pollId)
+    {
+        if (item is null || item.Deleted || item.Dead || item.Type != PollOptionType || item.Poll != pollId)
+        {
+            return null;
+        }
+
+        var text = FromHtml(item.Text, StoriesLimits.MaxPollOptionLength);
+        if (text is null)
+        {
+            return null;
+        }
+
+        return new PollOption
+        {
+            Id = item.Id.ToString(CultureInfo.InvariantCulture),
+            Text = text,
+            Votes = item.Score,
+        };
+    }
+
+    private static Poll? MapPoll(HnItemResponse item, StoryType type)
+    {
+        if (type != StoryType.Poll)
+        {
+            return null;
+        }
+
+        var parts = item.Parts ?? [];
+        return new Poll
+        {
+            OptionIds = parts.Take(StoriesLimits.MaxPollOptions).ToArray(),
+            OptionCount = parts.Length,
         };
     }
 

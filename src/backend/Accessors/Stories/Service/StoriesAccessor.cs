@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using Microsoft.Extensions.Options;
 using NewsFeed.Common;
 using NewsFeed.Utilities;
@@ -42,6 +43,11 @@ public sealed partial class StoriesAccessor : IStoriesAccessor
         settings = options.Value;
         this.time = time;
         this.log = log;
+    }
+
+    private static string PollOptionKey(long id)
+    {
+        return $"pollopt:{id}";
     }
 
     private sealed class LoadStats
@@ -132,7 +138,8 @@ public sealed partial class StoriesAccessor : IStoriesAccessor
         var ids = await client.GetIdsAsync(listPath, settings.MaxListBytes, cancellationToken)
             ?? throw new NewsFeedException("The story list is empty.");
         await ReadUpdatesAsync(cancellationToken);
-        var stories = await GetStoriesAsync(ids.Take(settings.MaxStories).ToArray(), stats, cancellationToken);
+        var loaded = await GetStoriesAsync(ids.Take(settings.MaxStories).ToArray(), stats, cancellationToken);
+        var stories = await AddPollOptionsAsync(loaded, stats, cancellationToken);
         var ranked = stories
             .Select((story, index) => story with { Rank = index + 1 })
             .ToList();
@@ -185,6 +192,81 @@ public sealed partial class StoriesAccessor : IStoriesAccessor
         return stories;
     }
 
+    private async Task<IReadOnlyList<Story>> AddPollOptionsAsync(IReadOnlyList<Story> stories, LoadStats stats, CancellationToken cancellationToken)
+    {
+        var pairs = stories
+            .Where(story => story.Poll is not null)
+            .SelectMany(story => story.Poll!.OptionIds.Select(optionId => (PollId: long.Parse(story.Id, CultureInfo.InvariantCulture), OptionId: optionId)))
+            .ToArray();
+        if (pairs.Length == 0)
+        {
+            return stories;
+        }
+
+        var options = new PollOption?[pairs.Length];
+        var parallel = new ParallelOptions
+        {
+            MaxDegreeOfParallelism = settings.MaxConcurrency,
+            CancellationToken = cancellationToken,
+        };
+
+        await Parallel.ForEachAsync(
+            Enumerable.Range(0, pairs.Length),
+            parallel,
+            async (index, token) => options[index] = await GetPollOptionAsync(pairs[index].PollId, pairs[index].OptionId, stats, token));
+
+        var next = 0;
+        var result = new List<Story>(stories.Count);
+        foreach (var story in stories)
+        {
+            if (story.Poll is null)
+            {
+                result.Add(story);
+                continue;
+            }
+
+            var kept = new List<PollOption>();
+            foreach (var optionId in story.Poll.OptionIds)
+            {
+                var option = options[next++];
+                if (option is not null)
+                {
+                    kept.Add(option);
+                }
+            }
+
+            result.Add(story with { Poll = story.Poll with { Options = kept } });
+        }
+
+        return result;
+    }
+
+    private async Task<PollOption?> GetPollOptionAsync(long pollId, long id, LoadStats stats, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await cache.GetOrUpdateAsync(new UpdateCacheCriteria<PollOption?>
+            {
+                Key = PollOptionKey(id),
+                Fetch = token => LoadPollOptionAsync(pollId, id, stats, token),
+                FreshFor = ItemFreshFor,
+                Cancellation = cancellationToken,
+            });
+            return result.Value;
+        }
+        catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            log.Warning(exception, "Poll option {Id} could not be loaded and is left out.", id);
+            return null;
+        }
+    }
+
+    private async Task<PollOption?> LoadPollOptionAsync(long pollId, long id, LoadStats stats, CancellationToken cancellationToken)
+    {
+        Interlocked.Increment(ref stats.ItemRequests);
+        return Mapper.MapPollOption(await ReadItemAsync(id, cancellationToken), pollId);
+    }
+
     private async Task<Story?> GetStoryAsync(long id, LoadStats stats, CancellationToken cancellationToken)
     {
         try
@@ -221,6 +303,7 @@ public sealed partial class StoriesAccessor : IStoriesAccessor
             foreach (var id in changed)
             {
                 cache.Remove(new RemoveCacheCriteria { Key = ItemKey(id) });
+                cache.Remove(new RemoveCacheCriteria { Key = PollOptionKey(id) });
             }
 
             foreach (var author in updates?.Profiles ?? [])

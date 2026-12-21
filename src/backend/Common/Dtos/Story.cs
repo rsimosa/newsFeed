@@ -59,6 +59,16 @@ public sealed record Story
     public string? Text { get; init; }
 
     /// <summary>
+    /// The Hacker News type of the story.
+    /// </summary>
+    public StoryType Type { get; init; }
+
+    /// <summary>
+    /// The options of the poll, or null when the story is not a poll.
+    /// </summary>
+    public Poll? Poll { get; init; }
+
+    /// <summary>
     /// True when the story gains points faster than most stories of its feed. The query engine sets it.
     /// </summary>
     public bool IsTrending { get; init; }

@@ -99,7 +99,7 @@ public class StoriesAccessorItemTests
     }
 
     /// <summary>
-    /// A null body, a deleted item, a dead item, a comment, an item without a title, and an item that is not valid JSON are skipped.
+    /// A null body, a deleted item, a dead item, a comment, a poll option, an item without a title, and an item that is not valid JSON are skipped.
     /// </summary>
     /// <param name="body">The item JSON.</param>
     /// <returns>A task that ends when the test ends.</returns>
@@ -108,6 +108,7 @@ public class StoriesAccessorItemTests
     [InlineData("""{"id":1,"type":"story","time":1,"title":"T","deleted":true}""")]
     [InlineData("""{"id":1,"type":"story","time":1,"title":"T","dead":true}""")]
     [InlineData("""{"id":1,"type":"comment","time":1,"title":"T"}""")]
+    [InlineData("""{"id":1,"type":"pollopt","time":1,"title":"T","poll":5}""")]
     [InlineData("""{"id":1,"type":"story","time":1}""")]
     [InlineData("""{"id":1,"type":"story","time":1,"title":"  "}""")]
     [InlineData("{")]

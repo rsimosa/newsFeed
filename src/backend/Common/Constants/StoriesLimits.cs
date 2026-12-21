@@ -41,6 +41,16 @@ public static class StoriesLimits
     public const int MaxPage = int.MaxValue / MaxPageSize;
 
     /// <summary>
+    /// The largest number of options that the app loads for a poll.
+    /// </summary>
+    public const int MaxPollOptions = 30;
+
+    /// <summary>
+    /// The largest number of characters in the text of a poll option.
+    /// </summary>
+    public const int MaxPollOptionLength = 300;
+
+    /// <summary>
     /// The largest story identifier, 12 digits.
     /// </summary>
     public const double MaxStoryId = 999_999_999_999;

@@ -51,6 +51,16 @@ public sealed record HnItemResponse
     public long[]? Kids { get; init; }
 
     /// <summary>
+    /// The ids of the poll options, in display order, or null.
+    /// </summary>
+    public long[]? Parts { get; init; }
+
+    /// <summary>
+    /// The id of the poll of a poll option.
+    /// </summary>
+    public long Poll { get; init; }
+
+    /// <summary>
     /// The number of comments.
     /// </summary>
     public int Descendants { get; init; }
