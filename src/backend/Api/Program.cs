@@ -1,5 +1,6 @@
 using NewsFeed.Accessors;
 using NewsFeed.Api;
+using NewsFeed.Api.HumanVerification;
 using NewsFeed.Managers;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -7,6 +8,7 @@ builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 builder.Services.AddAccessors(builder.Configuration);
 builder.Services.AddScoped<IFeedManager, FeedManager>();
 builder.Services.AddApi();
+builder.Services.AddHumanVerification(builder.Configuration);
 builder.Services.AddApiRateLimiting(builder.Configuration);
 builder.Services.AddApiSecurityHeaders(builder.Configuration);
 var app = builder.Build();
