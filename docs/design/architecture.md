@@ -115,6 +115,15 @@ Each manager, accessor, and utility is one folder named for the component, for e
 - `features/stories/data/stories.models.ts` holds the types of the API responses: `StoryItem`, `Comment`, `CommentsResponse`, and `StoriesResponse`.
 - Each field has the name of the field in the JSON. A nullable C# field is `T | null`. The ids and the times are strings.
 - The file holds data only. It has no logic and no query types.
+### Components
+
+- **Wrapped Material:** a shared component wraps a Material part that the app reuses. A feature passes data in and gets events out. Each wrapper keeps its Material overrides in one place, with no `::ng-deep`.
+
+| Shared component | Wraps                     | Inputs and outputs                                                                                         |
+| ---------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `app-segmented`  | `mat-button-toggle-group` | `options` (id, label, shortLabel, icon, selected, count, disabled, showLabel), `label`, `multiple`; `pick` |
+
+- **Segmented look:** `app-segmented` reads five CSS custom properties, and each has a default: `--segmented-padding`, `--segmented-text-size`, `--segmented-icon-display`, `--segmented-label-display`, and `--segmented-short-display`. A parent sets them on the element.
 
 ## Crosscutting rules
 
