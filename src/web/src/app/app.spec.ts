@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { App } from './app';
 import { StoriesStore } from './features/stories/data/stories.store';
-import { fakeStorage } from './testing/fake-storage';
+import { fakeMatchMedia, fakeStorage } from './testing/fake-storage';
 import { translocoTesting } from './testing/transloco-testing';
 
 const SECOND_MS = 1000;
@@ -19,20 +19,27 @@ function setup(updatedAt: string | undefined) {
 }
 
 describe('App', () => {
-  beforeEach(() => vi.stubGlobal('localStorage', fakeStorage()));
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    vi.useRealTimers();
-    document.documentElement.lang = 'en';
+  beforeEach(() => {
+    vi.stubGlobal('localStorage', fakeStorage());
+    vi.stubGlobal('matchMedia', fakeMatchMedia(false));
   });
 
-  it('has the brand and the language switch in the header', async () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    document.documentElement.lang = 'en';
+    delete document.documentElement.dataset['theme'];
+  });
+
+  it('has the brand, the language switch and the theme toggle in the header', async () => {
     const { fixture, element } = setup(new Date().toISOString());
     await fixture.whenStable();
     const header = element.querySelector('header')!;
     expect(header.querySelector('.brand-name')!.textContent).toBe('NewsFeed');
+    expect(header.querySelector('nav')).toBeNull();
     expect(header.querySelector('app-language-switch mat-select')).not.toBeNull();
+    expect(header.querySelector('app-theme-toggle button')).not.toBeNull();
+    expect(header.querySelector('app-search-field')).toBeNull();
   });
 
   it('shows when the data was updated', async () => {
