@@ -16,10 +16,12 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Using Include="NewsFeed.Testing" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\backend\Api\NewsFeed.Api.csproj" />
+    <ProjectReference Include="..\Testing\NewsFeed.Testing.csproj" />
   </ItemGroup>
 
 </Project>
