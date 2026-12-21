@@ -307,6 +307,7 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 | Folder                                     | Content                                                              |
 | ------------------------------------------ | -------------------------------------------------------------------- |
 | `core/http/`                               | `api-client`, `api-config`, `api-error`                              |
+| `features/authors/data/`                   | `author.models`, `author-query`, `authors-api-client`, `author.store` |
 | `core/i18n/`                               | `language.service`, `transloco-bundled-loader`, `en.json`, `es.json` |
 | `core/human-check/`                        | `human-check`, `human-check.interceptor`                             |
 | `app.ts`, `app.config.ts`, `app.routes.ts` | The shell (the router outlet), the providers, and the routes         |
@@ -335,8 +336,8 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 
 - `ApiClient` (`core/http`) is the one door to the API. It adds `API_BASE` (`/api/v1`) before a path. `API_BASE` is the only place that holds the path.
 - It runs a request again after no answer, 502, 503, or 504. It retries two times. The first wait is 400 ms (`RETRY_DELAY_MS`) and each next wait is one step longer.
-- `toApiError` reduces a failed call to `unavailable` (503), `rateLimited` (429), or `unknown`. It reads a `Retry-After` header of digits into `retryAfterSeconds`, else `null`. It finds an HTTP error in the `cause` of an `Error`.
-- A feature client calls `ApiClient`. `StoriesApiClient` gets `GET /api/v1/stories`.
+- `toApiError` reduces a failed call to `unavailable` (503), `rateLimited` (429), `notFound` (404), or `unknown`. It reads a `Retry-After` header of digits into `retryAfterSeconds`, else `null`. It finds an HTTP error in the `cause` of an `Error`.
+- A feature client calls `ApiClient`. `StoriesApiClient` gets `GET /api/v1/stories`. `AuthorsApiClient` (`features/authors/data`) gets `GET /api/v1/authors/{id}` with `profile(id)` and `GET /api/v1/authors/{id}/stories` with `stories(id, query)`. It encodes the id with `encodeURIComponent`, sends `search` only when it is not empty, and keeps no cache: two calls make two requests.
 
 ### Components
 
@@ -528,6 +529,14 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - The client saves the map in `sessionStorage` under the key `newsfeed.pages`. A new client reads it and ignores a broken value. The cache does not survive a closed tab.
 - When a write fails, the client drops the older half of the pages and tries one time more. When the write fails again, only the memory cache stays.
 - `clear()` removes every page and saves. `StoriesStore.retry()` calls it before the reload.
+
+### Author store
+
+- `AuthorStore` (`features/authors/data`) is provided by the page, not in root, so each page has its own store. It reads `id` from the route parameter `id` and the query from the URL query parameters `page` and `search`. `authorQueryFromParams` and `authorQueryToParams` (`author-query.ts`) call the functions of `stories-query.ts` and keep `page` and `search` only. The page size is `PAGE_SIZE`.
+- It holds two `rxResource`: the profile (parameter: the id) and the stories (parameters: the id and the query). A change of page or search loads the stories only. The profile loads again only when the id changes.
+- It exposes read-only signals: `id`, `query`, `searchText`, `profile`, `result` (the last `StoriesResponse`), `status` (of the profile), `listStatus` (of the stories), `refreshing`, and `error`. `result` stays while the next page loads and is cleared after an error or when the id changes.
+- `error` is the `ApiError` of the profile or, when the profile did not fail, of the stories. A 404 gives the kind `notFound`.
+- `goToPage(page)` navigates and adds a history entry. `setSearch(text)` shows the text at once. After 300 ms without typing, it navigates with the text and no `page`, and replaces the history entry. `retry()` loads both resources again.
 
 ### Toast
 

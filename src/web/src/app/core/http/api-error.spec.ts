@@ -20,6 +20,7 @@ describe('toApiError', () => {
       'unavailable',
       null,
     ],
+    ['404 to notFound with no retry delay', 404, '5', 'notFound', null],
     ['another status to unknown', 500, undefined, 'unknown', null],
   ])('maps %s', (_name, status, retryAfter, kind, retryAfterSeconds) => {
     expect(toApiError(failure(status, retryAfter))).toEqual({ kind, retryAfterSeconds });
