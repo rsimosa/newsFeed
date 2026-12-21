@@ -35,38 +35,42 @@ The end-to-end tests also need Chromium for Playwright (install step 5). No data
 
 ## Run
 
-Use two terminals.
+**One click:** open `start.command` (macOS) or `start.cmd` (Windows). Or run `node scripts/start.mjs` in any terminal. The script installs the web packages when they are missing, starts the API and the web app, and opens `https://localhost:4200`. Press Ctrl+C or close the window to stop both.
 
-1. Back end, from `backend`:
-   ```
-   dotnet run --project src/Api
-   ```
-   The API listens on `http://localhost:5056`.
-2. Front end, from `webapp`:
-   ```
-   pnpm start
-   ```
-   Open `https://localhost:4200`. The dev server uses a self-signed certificate, so the browser asks you to accept it. It sends `/api` calls to the back end.
+Or use two terminals:
+
+1. Back end, in `backend`: `pnpm start`. The API listens on `http://localhost:5056`.
+2. Front end, in `webapp`: `pnpm start`. Open `https://localhost:4200`. The dev server uses a self-signed certificate, so the browser asks you to accept it. It sends `/api` calls to the back end.
 
 The human check is off by default. To turn it on, set `Session__Required=true` before you start the API.
 
-## Test
+## Scripts
 
-- Back end, unit tests: run `dotnet test tests/unit.slnf` in `backend`. These tests do not start the real app. The pre-push hook runs this command.
-- Back end, integration tests: run `dotnet test tests/Api.IntegrationTests` in `backend`. These tests start the real app.
-- Front end: run `pnpm test` in `webapp`.
-- End to end: run `pnpm test` in `webapp/tests/e2e`. The run builds the web app when a source file is newer than the build.
-- Fake Hacker News server: run `pnpm test` in `webapp/tests/fake-hn`.
-- Snapshots: run `pnpm test` in `webapp/tests/snapshots`.
+The scripts work on macOS, Linux and Windows.
 
-## Coverage
+| Task | In `backend` | In `webapp` |
+|---|---|---|
+| Start | `pnpm start` | `pnpm start` |
+| Build | `pnpm build` | `pnpm build` |
+| Unit tests | `pnpm test:unit` | `pnpm test:unit` |
+| Integration tests | `pnpm test:integration` | none |
+| End-to-end tests | none | `pnpm test:e2e` |
+| Coverage | `pnpm test:coverage` | `pnpm test:coverage` |
+| Mutation | `pnpm mutation` | `pnpm mutation` |
+| Format check | `pnpm format:check` | `pnpm format:check` |
+| Install everything | none | `pnpm install:all` |
 
-- Front end: run `pnpm test:coverage` in `webapp`.
-- Back end: run `dotnet test NewsFeed.sln --settings coverage.runsettings --collect:"XPlat Code Coverage"` in `backend`.
+Other tests:
+
+- Back end, all tests: `pnpm test` in `backend`.
+- Fake Hacker News server: `pnpm test` in `webapp/tests/fake-hn`.
+- Snapshots: `pnpm test` in `webapp/tests/snapshots`. `pnpm snapshots` in `webapp` makes the pictures.
+- `pnpm test:e2e` builds the web app when a source file is newer than the build.
+- The pre-push hook runs the back-end unit tests and the front-end unit tests.
 
 ## Mutation
 
-- Back end: run `scripts/mutation-dotnet.sh` in `backend`.
+- Back end: run `pnpm mutation` in `backend`.
 - Front end: run `pnpm mutation` in `webapp`.
 - In CI, mutation runs only when you start the `CI` workflow by hand and set the input `mutation`. A pull request never runs it.
 
@@ -75,6 +79,7 @@ The human check is off by default. To turn it on, set `Session__Required=true` b
 - `backend`: the C# .NET API, its tests, and the .NET settings and tools.
 - `webapp`: the Angular app, its end-to-end tests, the fake Hacker News server, and the snapshot tool.
 - `docs`: the design documents and the decision records.
-- `scripts`: the helper scripts for the hooks and the coverage report.
+- `scripts`: the start script, the coverage report and the hook setup.
+- `start.command`, `start.cmd`: open one of them to start the app.
 - `.github`: the CI workflows and the Dependabot settings.
 - `.githooks`: the pre-commit and pre-push hooks.
