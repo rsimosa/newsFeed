@@ -1,0 +1,61 @@
+/** One story in an API response. */
+export interface StoryItem {
+  /** The Hacker News id of the story, as a string. */
+  id: string;
+  /** The place of the story in the result, starting at 1. */
+  rank: number;
+  /** The title of the story. */
+  title: string;
+  /** The address of the article, or null when the story has no link. */
+  url: string | null;
+  /** The name of the user who posted the story. */
+  author: string;
+  /** The time of posting, as an ISO 8601 string. */
+  time: string;
+  /** The points of the story. */
+  points: number;
+  /** The number of comments of the story. */
+  commentCount: number;
+  /** The address of the Hacker News discussion of the story. */
+  discussionUrl: string;
+  /** The text of the story, or null when the story has none. */
+  text: string | null;
+  /** True when the story gains points fast. */
+  isTrending: boolean;
+}
+
+/** One comment of a story, as plain text. */
+export interface Comment {
+  /** The Hacker News id of the comment, as a string. */
+  id: string;
+  /** The name of the user who wrote the comment. */
+  author: string;
+  /** The time of posting, as an ISO 8601 string. */
+  time: string;
+  /** The text of the comment, without markup. */
+  text: string;
+}
+
+/** The first comments of a story in an API response. It has at most three items. */
+export interface CommentsResponse {
+  /** The comments, in the order of the discussion. */
+  items: Comment[];
+}
+
+/** One page of stories in an API response. */
+export interface StoriesResponse {
+  /** The stories of the page. */
+  items: StoryItem[];
+  /** The number of stories that match the request, over all pages. */
+  total: number;
+  /** The number of this page, starting at 1. */
+  page: number;
+  /** The number of stories on a full page. */
+  pageSize: number;
+  /** The number of pages. */
+  pageCount: number;
+  /** The time of the last update of the data, as an ISO 8601 string. */
+  updatedAt: string;
+  /** True when Hacker News did not answer and the page comes from the last good snapshot. */
+  isStale: boolean;
+}
