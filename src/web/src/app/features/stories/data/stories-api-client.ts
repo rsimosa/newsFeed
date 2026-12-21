@@ -68,7 +68,7 @@ export class StoriesApiClient {
       return of(cached.response);
     }
     return this.api
-      .get<StoriesResponse>(`/stories?${key}`)
+      .get<StoriesResponse>('/stories', params)
       .pipe(tap((response) => this.keep(key, response)));
   }
 
@@ -114,7 +114,7 @@ export class StoriesApiClient {
       return of(cached.response);
     }
     return this.api
-      .get<CommentsResponse>(`/stories/${encodeURIComponent(storyId)}/comments`, 0)
+      .get<CommentsResponse>(`/stories/${encodeURIComponent(storyId)}/comments`, undefined, 0)
       .pipe(tap((response) => this.keepComments(storyId, response)));
   }
 

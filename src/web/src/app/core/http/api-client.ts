@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable, retry, throwError, timer } from 'rxjs';
 import { API_BASE, RETRY_DELAY_MS } from './api-config';
@@ -20,8 +20,8 @@ export class ApiClient {
    * `retries` times. A call that the reader started by hand passes 0, because the API already
    * retries the web service and each extra wait is long.
    */
-  get<T>(path: string, retries = RETRY_COUNT): Observable<T> {
-    return this.http.get<T>(`${API_BASE}${path}`).pipe(
+  get<T>(path: string, params?: HttpParams, retries = RETRY_COUNT): Observable<T> {
+    return this.http.get<T>(`${API_BASE}${path}`, { params }).pipe(
       retry({
         count: retries,
         delay: (error: unknown, attempt) => {

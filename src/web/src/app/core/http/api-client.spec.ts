@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { HttpParams, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ApiClient } from './api-client';
@@ -22,10 +22,10 @@ describe('ApiClient', () => {
 
   afterEach(() => http.verify());
 
-  it('puts the versioned base path before the path', () => {
-    client.get('/stories').subscribe();
+  it('puts the versioned base path before the path and sends the parameters', () => {
+    client.get('/stories', new HttpParams().set('page', 2)).subscribe();
 
-    http.expectOne('/api/v1/stories').flush({});
+    http.expectOne('/api/v1/stories?page=2').flush({});
   });
 
   it.each([0, 502, 503, 504])('runs a request again after status %s', async (status) => {
@@ -54,7 +54,7 @@ describe('ApiClient', () => {
 
   it('does not run a request again when the caller asks for no retries', () => {
     let failed = false;
-    client.get('/stories/1/comments', 0).subscribe({ error: () => (failed = true) });
+    client.get('/stories/1/comments', undefined, 0).subscribe({ error: () => (failed = true) });
 
     http.expectOne('/api/v1/stories/1/comments').flush('', { status: 503, statusText: 'x' });
 
@@ -70,5 +70,11 @@ describe('ApiClient', () => {
 
     expect(failed).toBe(true);
     http.expectNone('/api/v1/stories');
+  });
+
+  it('puts the versioned base path before the path', () => {
+    client.get('/stories').subscribe();
+
+    http.expectOne('/api/v1/stories').flush({});
   });
 });
