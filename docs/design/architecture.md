@@ -157,6 +157,20 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - The fetch calls `GetUpdatesAsync` with `Stories:MaxListBytes`. It removes `item:{id}` for each id in `items`. The next load fetches only those items again.
 - When `updates.json` fails or holds invalid JSON, the fetch logs the warning `The list of updated items could not be read. Cached items are kept.` and returns an empty list. The feed still loads. A cancel by the caller is not caught.
 - The `profiles` field is not read.
+### The comments of a story
+
+| Key                          | Fresh for | Content                                  |
+| ---------------------------- | --------- | ---------------------------------------- |
+| `comments:{storyId}:{limit}` | 5 min     | The first `limit` comments of a story    |
+
+- `StoriesAccessor.GetCommentsAsync` reads the story, then the first `limit` `kids` of the story. It keeps the order of the `kids`. It sends at most `Stories:MaxConcurrency` (8) item requests at the same time.
+- A story that is missing, deleted, dead, or without `kids` gives an empty list.
+- The comments do not use the item cache. They have their own key.
+- A comment that fails is logged and left out. A load where every comment fails throws `NewsFeedException`, so the cache never keeps an empty list.
+- When the story fails to load, the accessor logs a warning and throws `NewsFeedException` with the message "The comments are not available." and the cause as inner exception.
+- The accessor trusts `Limit`. The caller sets it.
+
+`Mapper.MapComment` skips an item that is null, deleted, dead, empty, or of a type other than `comment`. It turns the HTML text into plain text and cuts it to 600 characters. A missing author becomes an empty string.
 
 ### Registration
 
