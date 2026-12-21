@@ -359,6 +359,15 @@ The code generates the OpenAPI document of version 1 with `AddOpenApi("v1")`. `M
 - `SORTS` in `stories.models.ts` lists the orders in menu order. `queryFromParams` reads `sort`, and an unknown value gives `rank`. `queryToParams` writes `sort` only when it is not `rank`. `StoriesApiClient` sends `sort` as `Rank`, `Points`, `Comments`, or `Newest`.
 - `hasLink` is true only for the text `true`. `queryToParams` writes it only when it is on, and `StoriesApiClient` sends it only when it is on. No control turns it on. Only a link with `hasLink=true` sets it. `StoriesStore.setHasLink(hasLink)` navigates to page 1.
 
+### Search field
+
+- `app-search-field` (`shared/search-field`) wraps `mat-form-field` with `matInput`. Its inputs are `value`, `label`, `placeholder`, `clearLabel`, `maxLength`, and `inputId`. Its output is `valueChange`. It holds no state.
+- The clear button shows only while the text is not empty. A press empties the text and returns the focus to the input.
+- `app-stories` puts the field in the toolbar with the id `search-input`. A change calls `StoriesStore.setSearch(text)`.
+- `StoriesStore.searchText` follows the URL. `setSearch` shows the text at once. After 300 ms without typing, the store navigates with the text and page 1, and replaces the history entry.
+- `queryFromParams` reads `search` and cuts it to `SEARCH_MAX_LENGTH` (100), the API limit. `queryToParams` writes `search` only when it is not empty. `StoriesApiClient` sends it only when it is not empty.
+- With a search text, `app-empty-state` says `No stories match "<text>"` and offers "Clear search". The button empties the search and moves the focus to `search-input`.
+
 ### Pager
 
 - `app-pager` (`shared/pager`) has the inputs `page`, `pageCount`, `summary`, and `busy`, and the output `pageChange`. The parent writes `summary`, so the pager holds no text about stories. While `busy` is true, the navigation has `aria-busy` and the buttons stay enabled.
