@@ -14,7 +14,9 @@
     "posted": "Publicado",
     "by": "por @{{author}}",
     "commentCount": "{{count}} comentarios",
-    "commentCountOne": "1 comentario"
+    "commentCountOne": "1 comentario",
+    "showComments": "Mostrar comentarios",
+    "hideComments": "Ocultar comentarios"
   },
   "comments": {
     "loading": "Cargando comentarios",

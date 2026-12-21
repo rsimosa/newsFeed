@@ -1,0 +1,54 @@
+import { TestBed } from '@angular/core/testing';
+import { translocoTesting } from '../../../testing/transloco-testing';
+import { StoryItem } from '../data/stories.models';
+import { StoryActions } from './story-actions';
+
+const story: StoryItem = {
+  id: '1',
+  rank: 1,
+  title: 'A tiny tool',
+  url: null,
+  author: 'pg',
+  time: new Date().toISOString(),
+  points: 1,
+  commentCount: 3,
+  discussionUrl: 'https://news.ycombinator.com/item?id=1',
+  text: null,
+  isTrending: false,
+};
+
+async function render(item: StoryItem, open = false) {
+  TestBed.configureTestingModule({ imports: [translocoTesting] });
+  const fixture = TestBed.createComponent(StoryActions);
+  fixture.componentRef.setInput('story', item);
+  fixture.componentRef.setInput('detailsId', 'details-1');
+  fixture.componentRef.setInput('open', open);
+  await fixture.whenStable();
+  return { fixture, element: fixture.nativeElement as HTMLElement };
+}
+
+describe('StoryActions', () => {
+  it('names the comments button after its state and links it to the details row', async () => {
+    const { element } = await render(story, true);
+    const button = element.querySelector('button.expand')!;
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(button.getAttribute('aria-controls')).toBe('details-1');
+    expect(button.getAttribute('aria-label')).toBe('Hide comments');
+  });
+
+  it('tells the parent when the comments button is pressed', async () => {
+    const { fixture, element } = await render(story);
+    const toggled = vi.fn();
+    fixture.componentInstance.toggled.subscribe(toggled);
+    element.querySelector<HTMLButtonElement>('button.expand')!.click();
+    expect(toggled).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    [0, true],
+    [3, false],
+  ])('with %s comments the comments button is disabled: %s', async (commentCount, disabled) => {
+    const { element } = await render({ ...story, commentCount });
+    expect(element.querySelector<HTMLButtonElement>('button.expand')!.disabled).toBe(disabled);
+  });
+});
