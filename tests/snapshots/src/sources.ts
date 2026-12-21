@@ -79,6 +79,7 @@ export const UNRENDERED: Record<string, string> = {
   [`${APP}/core/http/api-config.ts`]: 'The API address.',
   [`${APP}/core/http/api-client.ts`]: 'Shared HTTP client.',
   [`${APP}/core/http/api-error.ts`]: 'Error kinds.',
+  [`${APP}/shared/toast/toast.ts`]: 'Holds the toast messages. The captures do not show a toast.',
   [`${APP}/features/stories/data/stories-api-client.ts`]: 'HTTP client.',
   [`${APP}/features/stories/data/stories-query.ts`]: 'Reads and writes the URL query.',
   [`${APP}/features/stories/data/stories.models.ts`]: 'Types.',

@@ -100,5 +100,11 @@
   "header": {
     "updated": "Actualizado {{time}}",
     "stale": "Hacker News no responde. Se muestra la lista guardada de {{time}}."
+  },
+  "toast": {
+    "saved": "Historia guardada",
+    "removed": "Historia quitada",
+    "region": "Notificaciones",
+    "close": "Cerrar"
   }
 }

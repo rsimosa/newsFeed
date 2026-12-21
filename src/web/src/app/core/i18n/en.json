@@ -100,5 +100,11 @@
   "header": {
     "updated": "Updated {{time}}",
     "stale": "Hacker News is not answering. Showing the saved list from {{time}}."
+  },
+  "toast": {
+    "saved": "Story saved",
+    "removed": "Story removed",
+    "region": "Notifications",
+    "close": "Close"
   }
 }
