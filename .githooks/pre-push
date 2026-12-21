@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+command -v dotnet >/dev/null 2>&1 || { echo "pre-push: dotnet is not installed. Install the .NET SDK from global.json." >&2; exit 1; }
+command -v pnpm >/dev/null 2>&1 || { echo "pre-push: pnpm is not installed. Run: corepack enable" >&2; exit 1; }
+
+dotnet build -v q
+dotnet test --no-build -v q
+pnpm --dir src/web test
