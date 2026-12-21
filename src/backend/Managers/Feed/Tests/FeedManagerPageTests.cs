@@ -205,4 +205,30 @@ public class FeedManagerPageTests : FeedManagerTestBase
 
         await Accessor.Received(1).GetStoriesAsync(Arg.Any<GetFeedStoriesCriteria>());
     }
+
+    /// <summary>
+    /// The smallest page and the smallest page size are allowed.
+    /// </summary>
+    /// <returns>A task that ends when the test ends.</returns>
+    [Fact]
+    public async Task SmallestPageAndPageSizeReachTheAccessor()
+    {
+        Accessor.GetStoriesAsync(Arg.Any<GetFeedStoriesCriteria>()).Returns(new GetFeedStoriesResult
+        {
+            Page = new StoriesPage
+            {
+                Stories = [],
+                Total = 0,
+                PageCount = 0,
+                Page = 1,
+                PageSize = 1,
+                UpdatedAt = Start,
+            },
+        });
+        var manager = CreateManager();
+
+        await manager.GetStoriesAsync(new GetStoriesCriteria { Query = Query(page: 1, pageSize: 1) });
+
+        await Accessor.Received(1).GetStoriesAsync(Arg.Any<GetFeedStoriesCriteria>());
+    }
 }
