@@ -5,8 +5,7 @@
   "type": "module",
   "description": "A fake Hacker News API server for the end-to-end tests.",
   "scripts": {
-    "start": "node server.mjs",
-    "test": "node --test"
+    "start": "node server.mjs"
   },
   "engines": {
     "node": ">=22"
