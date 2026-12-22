@@ -27,6 +27,9 @@ param turnstileSecretKey string = ''
 @description('Secret that signs the session cookie, at least 32 characters when the human check is on. A new value ends all sessions. The deploy takes it from the environment and never from a file in the repository.')
 param sessionSigningKey string = ''
 
+@description('Azure region for the log workspace and Application Insights. The region of the web app does not offer them.')
+param monitorLocation string = 'westus2'
+
 @description('Daily cap of the log data in GB. It keeps the log inside the free allowance.')
 param logDailyCapGb string = '0.1'
 
@@ -49,7 +52,7 @@ resource plan 'Microsoft.Web/serverfarms@2023-12-01' = {
 
 resource logs 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
   name: '${namePrefix}-logs'
-  location: location
+  location: monitorLocation
   properties: {
     sku: {
       name: 'PerGB2018'
@@ -63,7 +66,7 @@ resource logs 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
 
 resource insights 'Microsoft.Insights/components@2020-02-02' = {
   name: '${namePrefix}-insights'
-  location: location
+  location: monitorLocation
   kind: 'web'
   properties: {
     Application_Type: 'web'
