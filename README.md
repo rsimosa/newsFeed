@@ -110,7 +110,7 @@ webapp/
 ├─ scripts/                     generate-tokens.ts  theme-tokens.ts  generate-logo-heat.mjs
 │                               preload-fonts.mjs  mutation.mjs
 ├─ src/
-│  ├─ index.html  main.ts  styles.scss  theme-tokens.scss
+│  ├─ index.html  main.ts  styles.scss  theme-tokens.scss  test-setup.ts
 │  └─ app/
 │     ├─ app.ts  app.config.ts  app.routes.ts
 │     ├─ core/                  code that every screen needs
@@ -163,7 +163,7 @@ backend/
 │  │  └─ Turnstile/             TurnstileVerifier  TurnstileRequest  TurnstileResponse
 │  ├─ ExceptionHandlers/        NewsFeed-  RequestNotValid-  Unhandled-ExceptionHandler
 │  ├─ Extensions/               HumanSession  RateLimiting  SecurityHeaders  ServiceCollection
-│  │                            WebApplication
+│  │                            Telemetry  WebApplication
 │  ├─ Http/  RateLimiting/  SecurityHeaders/   EntityTags  RateLimitOptions  SecurityHeadersOptions
 │  └─ Properties/  wwwroot/     launchSettings.json  the built front end (empty in git)
 ├─ Managers/                    the steps of each use case
