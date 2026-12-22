@@ -412,8 +412,9 @@ export class Pager {
     });
   }
 
-  /** Asks for a page. */
+  /** Asks for a page. It closes the jump sheet, because the reader chose a page another way. */
   protected goToPage(page: number): void {
+    this.jumpOpen.set(false);
     this.requested = page !== this.page();
     this.pageChange.emit(page);
   }

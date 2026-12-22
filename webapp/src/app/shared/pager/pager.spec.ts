@@ -98,6 +98,17 @@ describe('Pager', () => {
       expect(sheet()).toBeNull();
     });
 
+    it('closes when the reader uses another page button, and asks for that page', () => {
+      render(2, 5);
+      pill().click();
+      fixture.detectChanges();
+      button('Next').click();
+      fixture.detectChanges();
+      expect(emitted).toEqual([3]);
+      expect(sheet()).toBeNull();
+      expect(pill().getAttribute('aria-expanded')).toBe('false');
+    });
+
     it('does not let the Enter key press the status button after the sheet closes', () => {
       render(2, 5);
       pill().click();
