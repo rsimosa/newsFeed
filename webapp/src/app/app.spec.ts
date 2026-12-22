@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
 import { StoriesStore } from './features/stories/data/stories.store';
 import { fakeMatchMedia, fakeStorage } from './testing/fake-storage';
@@ -77,6 +77,52 @@ describe('App', () => {
     element.querySelector<HTMLAnchorElement>('a.skip')!.click();
     expect(document.activeElement).toBe(list);
     element.remove();
+  });
+
+  describe('banner click', () => {
+    function clickBanner(url: string, init: MouseEventInit = {}, calm = false) {
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: query === '(prefers-reduced-motion: reduce)' && calm,
+        media: query,
+        addListener: () => undefined,
+        removeListener: () => undefined,
+      }));
+      const scrollTo = vi.fn();
+      vi.stubGlobal('scrollTo', scrollTo);
+      const { fixture, element } = setup(new Date().toISOString());
+      const router = TestBed.inject(Router);
+      vi.spyOn(router, 'url', 'get').mockReturnValue(url);
+      const navigate = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+      fixture.detectChanges();
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true, ...init });
+      element.querySelector<HTMLAnchorElement>('a.brand')!.dispatchEvent(event);
+      return { scrollTo, navigate, event };
+    }
+
+    it('opens the home page from another page', () => {
+      const { navigate, scrollTo, event } = clickBanner('/authors/ada');
+      expect(navigate).toHaveBeenCalledWith('/');
+      expect(scrollTo).not.toHaveBeenCalled();
+      expect(event.defaultPrevented).toBe(true);
+    });
+
+    it('scrolls smoothly to the top on the home page, with the query kept', () => {
+      const { navigate, scrollTo } = clickBanner('/?q=ada');
+      expect(navigate).not.toHaveBeenCalled();
+      expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+    });
+
+    it('scrolls with no animation when the reader prefers reduced motion', () => {
+      const { scrollTo } = clickBanner('/', {}, true);
+      expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+    });
+
+    it('keeps the browser default for a click with a modifier key', () => {
+      const { navigate, scrollTo, event } = clickBanner('/authors/ada', { ctrlKey: true });
+      expect(navigate).not.toHaveBeenCalled();
+      expect(scrollTo).not.toHaveBeenCalled();
+      expect(event.defaultPrevented).toBe(false);
+    });
   });
 
   it('has the router outlet inside main', async () => {

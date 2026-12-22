@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Router, RouterOutlet } from '@angular/router';
 import { translateSignal } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { phosphorLinkSimple } from '@ng-icons/phosphor-icons/regular';
@@ -20,10 +20,10 @@ import { ToastStack } from './shared/toast/toast-stack';
     <a class="skip" href="#stories-list" (click)="skipToList($event)">{{ skip() }}</a>
     <header>
       <div class="inner">
-        <div class="brand">
+        <a class="brand" href="/" (click)="goHome($event)">
           <span class="logo"><ng-icon name="phosphorLinkSimple" aria-hidden="true" /></span>
           <span class="brand-name">{{ brand() }}</span>
-        </div>
+        </a>
         <div class="header-controls">
           @if (store.updatedAt()) {
             <span class="updated">{{ updated() }}</span>
@@ -88,6 +88,9 @@ import { ToastStack } from './shared/toast/toast-stack';
       display: flex;
       align-items: center;
       gap: var(--space-2);
+      min-height: 44px;
+      color: inherit;
+      text-decoration: none;
     }
 
     .logo {
@@ -146,12 +149,36 @@ import { ToastStack } from './shared/toast/toast-stack';
 })
 export class App {
   private readonly document = inject(DOCUMENT);
+  private readonly router = inject(Router);
   private readonly updatedTime = inject(UpdatedTime);
   protected readonly store = inject(StoriesStore);
 
   protected readonly brand = translateSignal('app.brand');
   protected readonly skip = translateSignal('list.skip');
   protected readonly updated = translateSignal('header.updated', { time: this.updatedTime.time });
+
+  /**
+   * Handles a click on the banner. On another page it opens the home page. On the home page it
+   * scrolls to the top, with no animation for a reader who prefers reduced motion. A click with a
+   * modifier key keeps the browser default, so that the reader can open the link in a new tab.
+   */
+  protected goHome(event: MouseEvent): void {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+      return;
+    }
+    event.preventDefault();
+    const path = this.router.url.split(/[?#]/)[0];
+    if (path !== '/') {
+      void this.router.navigateByUrl('/');
+      return;
+    }
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (calm) {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
 
   /** Moves the focus to the list. A plain fragment link would leave the page, because of the base href. */
   protected skipToList(event: Event): void {
