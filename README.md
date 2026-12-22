@@ -7,6 +7,7 @@ NewsFeed shows the newest Hacker News stories, with search, sort, and paging. Th
 - [Architecture](docs/design/architecture.md): the projects, the layers, the data types, the rules, and the call chains. Read it first.
 - [Decision records](docs/adr): the trade-off decisions and the reason for each one.
 - [Project and workflow](docs/design/PROJECT.md): what we build, how the work moves, and the list of decisions.
+- [How AI was used](docs/ai-interactions.md): who directed the work, what the owner rejected, and what the owner corrected.
 
 ## Requirements
 
