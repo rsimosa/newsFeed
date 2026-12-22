@@ -80,7 +80,7 @@ Front end, in `webapp`:
 Other tests:
 
 - Snapshots tool: `pnpm test` in `webapp/tests/snapshots`.
-- `pnpm test:e2e` builds the web app when a source file is newer than the build. It also starts the fake Hacker News server and the API, and stops them when the run ends.
+- `pnpm test:e2e` installs the end-to-end packages and Chromium when they are missing. It builds the web app when a source file is newer than the build. It also starts the fake Hacker News server and the API, and stops them when the run ends.
 - The pre-push hook runs the back-end and front-end unit tests. It does not run mutation tests.
 
 ## Mutation
