@@ -735,13 +735,13 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 
 ## Runtime view
 
-Each flow has one sequence diagram. Open the file in Excalidraw.
+Each flow has one sequence diagram. GitHub shows the Mermaid diagrams.
 
-| Flow                          | Diagram                                                                          |
-| ----------------------------- | -------------------------------------------------------------------------------- |
-| Load a page of stories        | [01-load-stories.excalidraw](sequences/01-load-stories.excalidraw)               |
-| Open a session (human check)  | [04-open-a-session.excalidraw](sequences/04-open-a-session.excalidraw)           |
-| Load the comments of a story  | [02-load-comments.excalidraw](sequences/02-load-comments.excalidraw)             |
-| Warm up the cache at start    | [03-warm-up.excalidraw](sequences/03-warm-up.excalidraw)                         |
-| Load an author profile        | [05-load-author.excalidraw](sequences/05-load-author.excalidraw)                 |
-| Load a page of author stories | [06-load-author-stories.excalidraw](sequences/06-load-author-stories.excalidraw) |
+| Flow                          | Diagram                                                          |
+| ----------------------------- | ---------------------------------------------------------------- |
+| Load a page of stories        | [01-load-stories.md](sequences/01-load-stories.md)               |
+| Open a session (human check)  | [04-open-a-session.md](sequences/04-open-a-session.md)           |
+| Load the comments of a story  | [02-load-comments.md](sequences/02-load-comments.md)             |
+| Warm up the cache at start    | [03-warm-up.md](sequences/03-warm-up.md)                         |
+| Load an author profile        | [05-load-author.md](sequences/05-load-author.md)                 |
+| Load a page of author stories | [06-load-author-stories.md](sequences/06-load-author-stories.md) |

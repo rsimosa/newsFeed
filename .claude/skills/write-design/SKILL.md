@@ -28,7 +28,7 @@ Add a section only when the system has content for it. Do not add an empty secti
 6. Write short sentences, one term for each concept, no history ("previously", "now").
 
 ## Sequence diagrams
-- One file for each flow: `docs/design/sequences/NN-flow-name.excalidraw`. Link it from the "Runtime view" table.
+- One file for each flow: `docs/design/sequences/NN-flow-name.md (one Mermaid sequenceDiagram)`. Link it from the "Runtime view" table.
 - A box is a component with its real name. An arrow is a call with the real method name. Show the data type that crosses each arrow.
 - Show the failure path in the same diagram when it changes the flow (a failed load, a refused session).
 - Make the diagram, show it to the owner, and fix it until the owner approves it.

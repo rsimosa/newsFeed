@@ -86,7 +86,7 @@ Other tests:
 
 - `backend`: the C# .NET API, its tests, and the .NET settings and tools.
 - `webapp`: the Angular app, its end-to-end tests, the fake Hacker News server, and the snapshot tool.
-- `docs`: the design documents and the decision records.
+- `docs`: the design documents and the decision records. The sequence diagrams are Mermaid, and GitHub shows them. The wireframes (`docs/design/wireframes.excalidraw`) need the Excalidraw extension in VS Code.
 - `scripts`: the coverage report.
 - `.github`: the CI workflows and the Dependabot settings.
 - `.githooks`: the pre-commit and pre-push hooks.
