@@ -83,7 +83,7 @@ async function startServers(): Promise<Server[]> {
   const fake = start('node', ['webapp/tests/fake-hn/server.mjs'], {
     FAKE_HN_PORT: String(FAKE_PORT),
   });
-  const api = start('dotnet', ['run', '--project', 'backend/src/Api', '--no-launch-profile'], {
+  const api = start('dotnet', ['run', '--project', 'backend/Api', '--no-launch-profile'], {
     ASPNETCORE_URLS: `http://127.0.0.1:${API_PORT}`,
     ASPNETCORE_ENVIRONMENT: 'Production',
     ASPNETCORE_WEBROOT: WEB_ROOT,

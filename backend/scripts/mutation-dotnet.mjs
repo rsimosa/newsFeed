@@ -28,7 +28,7 @@ for (const [folder, project] of projects) {
       join(root, 'StrykerOutput', project),
       ...extra,
     ],
-    { cwd: join(root, 'src', folder, 'Tests'), stdio: 'inherit' },
+    { cwd: join(root, folder, 'Tests'), stdio: 'inherit' },
   );
   if (result.status !== 0) {
     status = 1;

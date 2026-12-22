@@ -8,7 +8,7 @@
   <ItemGroup>
     <PackageReference Include="coverlet.collector" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
-    <PackageReference Include="Microsoft.Extensions.Configuration" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" />
   </ItemGroup>
@@ -19,9 +19,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Extensions\NewsFeed.Utilities.csproj" />
-    <ProjectReference Include="..\Service\NewsFeed.Utilities.HttpClient.Service.csproj" />
-    <ProjectReference Include="..\..\..\..\tests\Testing\NewsFeed.Testing.csproj" />
+    <ProjectReference Include="..\..\Extensions\NewsFeed.Accessors.csproj" />
+    <ProjectReference Include="..\NewsFeed.Accessors.HackerNewsClient.csproj" />
+    <ProjectReference Include="..\..\..\tests\Testing\NewsFeed.Testing.csproj" />
   </ItemGroup>
 
 </Project>

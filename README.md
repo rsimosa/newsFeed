@@ -38,7 +38,7 @@ The end-to-end tests also need Chromium for Playwright (install step 6). No data
 
 Use two terminals.
 
-1. Back end: go to `backend` and run `dotnet run --project src/Api`. The API listens on `http://localhost:5056`.
+1. Back end: go to `backend` and run `dotnet run --project Api`. The API listens on `http://localhost:5056`.
 2. Front end: go to `webapp` and run `pnpm start`. Open `https://localhost:4200`. The dev server uses a self-signed certificate, so the browser asks you to accept it. It sends `/api` calls to the back end.
 
 The human check is off by default. To turn it on, set `Session__Required=true`, `Session__SigningKey` (at least 32 characters), `HumanVerification__SiteKey` and `HumanVerification__SecretKey` before you start the API. With `Session__Required=true` and no keys, the API does not start.
@@ -132,4 +132,64 @@ webapp/
    ├─ e2e/                      Playwright: specs/ (one file for each feature), smoke/, fixtures
    ├─ fake-hn/                  the fake Hacker News server that e2e and the snapshots use
    └─ snapshots/                the tool that makes the page pictures in docs/screens
+```
+
+### Back end: `backend`
+
+Each layer (Managers, Accessors, Utilities) has a `Contracts` folder (the criteria and results), an `Interface` project, a `Service` project, and a `Tests` project. The tree names the files by group.
+
+```
+backend/
+├─ NewsFeed.sln  global.json  coverage.runsettings  stryker-config.json
+├─ Directory.Build.props  Directory.Packages.props
+├─ .config/                     dotnet-tools.json
+├─ scripts/                     mutation-dotnet.mjs
+├─ Api/                         the web host
+│  ├─ Program.cs  StaticAssetCache.cs  appsettings.json
+│  ├─ Controllers/              StoriesController  AuthorsController
+│  ├─ Contracts/                the request and response types of the wire
+│  │                            (Stories, Story, Poll, PollOption, Comments, Comment, Author, Session)
+│  ├─ Mapping/                  StoriesMapper  AuthorsMapper
+│  ├─ Middleware/               HumanSessionMiddleware  SecurityHeadersMiddleware
+│  ├─ Session/                  SessionCookie  SessionPolicyOptions
+│  ├─ HumanVerification/        IHumanVerifier  VerifyHumanCriteria  HumanVerificationOptions
+│  │  └─ Turnstile/             TurnstileVerifier  TurnstileRequest  TurnstileResponse
+│  ├─ ExceptionHandlers/        NewsFeed-  RequestNotValid-  Unhandled-ExceptionHandler
+│  ├─ Extensions/               HumanSession  RateLimiting  SecurityHeaders  ServiceCollection
+│  │                            WebApplication
+│  ├─ Http/  RateLimiting/  SecurityHeaders/   EntityTags  RateLimitOptions  SecurityHeadersOptions
+│  └─ Properties/  wwwroot/     launchSettings.json  the built front end (empty in git)
+├─ Managers/Feed/               the steps of each use case
+│  ├─ Contracts/                Get{Stories,Comments,Author,AuthorStories}{Criteria,Result}
+│  ├─ Interface/                IFeedManager
+│  ├─ Service/                  FeedManager  Handlers/ (one partial file for each operation, and WarmUp)
+│  └─ Tests/
+├─ Accessors/
+│  ├─ Extensions/               AddAccessors (options, HTTP client, stories accessor)
+│  ├─ HackerNewsClient/         HackerNewsHttpClient  HackerNewsOptions  Contracts/ (Hn*Response)
+│  │  └─ Tests/
+│  └─ Stories/                  reads stories, comments and authors through the cache
+│     ├─ Contracts/             Get{FeedStories,StoryComments,AuthorProfile,AuthorStoriesPage}{Criteria,Result}
+│     ├─ Interface/             IStoriesAccessor
+│     ├─ Service/               StoriesAccessor  Mapper  StoriesOptions
+│     │  ├─ Handlers/           one partial file for each operation, and WarmUp
+│     │  └─ QueryRules/         StoriesQueryRules  Order  Search  Trending
+│     └─ Tests/                 Accessor/ (one file for each behavior)  QueryRules/  AccessorHost
+│                               AuthorFakeHn  MapperAuthorTests  StoriesOptionsTests
+├─ Utilities/
+│  ├─ Extensions/               AddUtilities  AddJsonHttpClient
+│  ├─ Cache/                    Contracts/  Interface/ (ICacheUtility)  Service/  Tests/
+│  ├─ HttpClient/               Contracts/  Interface/ (IHttpClient)  Service/ (JsonHttpClient)  Tests/
+│  └─ Log/                      Interface/ (ILog)  Service/  Tests/
+├─ Common/                      what every layer shares
+│  ├─ Dtos/                     Story  Poll  PollOption  Comment  AuthorProfile  StoriesPage
+│  │                            StoriesQuery  StoriesSnapshot
+│  ├─ Enums/                    FeedKind  StoriesSort  StoryType
+│  ├─ Exceptions/               NewsFeedException  RequestNotValidException
+│  └─ Constants/  Criteria/  Requests/
+└─ tests/
+   ├─ unit.slnf                 every test project except Api.IntegrationTests
+   ├─ Api.Tests/                the API with a fake stories accessor (no network)
+   ├─ Api.IntegrationTests/     the API with its real layers
+   └─ Testing/                  shared test helpers (FakeHnData, FakeHttpMessageHandler, TestWait, ...)
 ```

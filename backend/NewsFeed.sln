@@ -7,7 +7,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{827E0CD3-B72
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Api", "Api", "{6234D21E-8871-654E-CD71-981DAB6DC5E6}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Api", "src\Api\NewsFeed.Api.csproj", "{9032A2B7-E19F-42F8-80A0-0202BD06E71B}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Api", "Api\NewsFeed.Api.csproj", "{9032A2B7-E19F-42F8-80A0-0202BD06E71B}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
 EndProject
@@ -17,7 +17,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Api.Tests", "tests
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Common", "Common", "{CF472744-E86E-6269-FD46-1E7B250A96A8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Common", "src\Common\NewsFeed.Common.csproj", "{70FBCCFE-518D-41F6-90F3-6F33C79B92C8}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Common", "Common\NewsFeed.Common.csproj", "{70FBCCFE-518D-41F6-90F3-6F33C79B92C8}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Managers", "Managers", "{454F1875-B90B-B35A-9BCE-B39635AFE0A7}"
 EndProject
@@ -25,7 +25,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Feed", "Feed", "{F8FC276B-A
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Interface", "Interface", "{22BC7B69-29C0-78B2-09BB-9FFB0AC20F93}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Managers.Feed.Interface", "src\Managers\Feed\Interface\NewsFeed.Managers.Feed.Interface.csproj", "{7ADDBA53-3139-4690-8D4E-AC4B48A5658A}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Managers.Feed.Interface", "Managers\Feed\Interface\NewsFeed.Managers.Feed.Interface.csproj", "{7ADDBA53-3139-4690-8D4E-AC4B48A5658A}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Accessors", "Accessors", "{A799F848-34D4-AA47-23A2-47F6AB21B117}"
 EndProject
@@ -33,7 +33,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Stories", "Stories", "{F58C
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Interface", "Interface", "{82F6D12D-76D4-E394-BA58-9BD41451CDF5}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Accessors.Stories.Interface", "src\Accessors\Stories\Interface\NewsFeed.Accessors.Stories.Interface.csproj", "{7BB46489-9281-4ADB-A0A1-8D401BC5A2B6}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Accessors.Stories.Interface", "Accessors\Stories\Interface\NewsFeed.Accessors.Stories.Interface.csproj", "{7BB46489-9281-4ADB-A0A1-8D401BC5A2B6}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Utilities", "Utilities", "{99E96A32-4413-F931-AF7F-EEC765155955}"
 EndProject
@@ -41,53 +41,53 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Log", "Log", "{69DFD314-E18
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Interface", "Interface", "{518480D0-1633-42A6-95A8-6F975FB39957}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Utilities.Log.Interface", "src\Utilities\Log\Interface\NewsFeed.Utilities.Log.Interface.csproj", "{E30CFC97-4866-4307-8243-E8B982828945}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Utilities.Log.Interface", "Utilities\Log\Interface\NewsFeed.Utilities.Log.Interface.csproj", "{E30CFC97-4866-4307-8243-E8B982828945}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Service", "Service", "{0BD98282-3C97-AD36-A676-90F96AF23469}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Utilities.Log.Service", "src\Utilities\Log\Service\NewsFeed.Utilities.Log.Service.csproj", "{3695DE0C-FEEE-4430-9F38-302C89495E22}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Utilities.Log.Service", "Utilities\Log\Service\NewsFeed.Utilities.Log.Service.csproj", "{3695DE0C-FEEE-4430-9F38-302C89495E22}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Extensions", "Extensions", "{C43B6613-D64D-3CB5-7F1B-4C83F5C10196}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Utilities", "src\Utilities\Extensions\NewsFeed.Utilities.csproj", "{E8137998-F695-4734-9DC5-E1351958B4B8}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Utilities", "Utilities\Extensions\NewsFeed.Utilities.csproj", "{E8137998-F695-4734-9DC5-E1351958B4B8}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{36ECA2C2-870D-6018-A26D-44E4B2F0EFF0}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Utilities.Log.Tests", "src\Utilities\Log\Tests\NewsFeed.Utilities.Log.Tests.csproj", "{63228760-2D86-4366-AD93-49C6D2C9CE2F}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Utilities.Log.Tests", "Utilities\Log\Tests\NewsFeed.Utilities.Log.Tests.csproj", "{63228760-2D86-4366-AD93-49C6D2C9CE2F}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Service", "Service", "{3AD97F1B-376F-3E3A-540E-DAC4B1D7CC54}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Managers.Feed.Service", "src\Managers\Feed\Service\NewsFeed.Managers.Feed.Service.csproj", "{79B4A247-AEF8-49AE-B532-95C13BB7D6D3}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Managers.Feed.Service", "Managers\Feed\Service\NewsFeed.Managers.Feed.Service.csproj", "{79B4A247-AEF8-49AE-B532-95C13BB7D6D3}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{AF8B1258-10FB-25C7-46E2-A7BAED48DAA8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Managers.Feed.Tests", "src\Managers\Feed\Tests\NewsFeed.Managers.Feed.Tests.csproj", "{68A03175-1508-4330-AE0B-0E21959B34FB}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Managers.Feed.Tests", "Managers\Feed\Tests\NewsFeed.Managers.Feed.Tests.csproj", "{68A03175-1508-4330-AE0B-0E21959B34FB}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Service", "Service", "{34B4835D-157F-9FDE-0766-E5D6FCF6D11C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Accessors.Stories.Service", "src\Accessors\Stories\Service\NewsFeed.Accessors.Stories.Service.csproj", "{FBD833CA-FE7E-4764-81E7-1F668453D3DB}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Accessors.Stories.Service", "Accessors\Stories\Service\NewsFeed.Accessors.Stories.Service.csproj", "{FBD833CA-FE7E-4764-81E7-1F668453D3DB}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{757B412A-48FC-229B-CECF-7ED17EC8E20C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Accessors.Stories.Tests", "src\Accessors\Stories\Tests\NewsFeed.Accessors.Stories.Tests.csproj", "{69345F2F-F62D-4062-BA13-15E79D4DBDEB}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Accessors.Stories.Tests", "Accessors\Stories\Tests\NewsFeed.Accessors.Stories.Tests.csproj", "{69345F2F-F62D-4062-BA13-15E79D4DBDEB}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Cache", "Cache", "{E592B679-630F-996B-D6AE-EA06A6CCB83B}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Interface", "Interface", "{F48DF962-BE21-E61A-8676-308F59784E3C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Utilities.Cache.Interface", "src\Utilities\Cache\Interface\NewsFeed.Utilities.Cache.Interface.csproj", "{84509F98-CC79-48DA-8BAF-A5BF51EBBF44}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Utilities.Cache.Interface", "Utilities\Cache\Interface\NewsFeed.Utilities.Cache.Interface.csproj", "{84509F98-CC79-48DA-8BAF-A5BF51EBBF44}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Service", "Service", "{F7756115-EFBF-FE62-690F-8214F536B59D}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Utilities.Cache.Service", "src\Utilities\Cache\Service\NewsFeed.Utilities.Cache.Service.csproj", "{2ACF0F09-F584-498D-8B78-8825C615E9B4}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Utilities.Cache.Service", "Utilities\Cache\Service\NewsFeed.Utilities.Cache.Service.csproj", "{2ACF0F09-F584-498D-8B78-8825C615E9B4}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{891A8F3C-FE1E-EB71-29B1-4233726D7923}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Utilities.Cache.Tests", "src\Utilities\Cache\Tests\NewsFeed.Utilities.Cache.Tests.csproj", "{1F829BAD-6F75-4BED-9F14-00791A1008DB}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Utilities.Cache.Tests", "Utilities\Cache\Tests\NewsFeed.Utilities.Cache.Tests.csproj", "{1F829BAD-6F75-4BED-9F14-00791A1008DB}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Extensions", "Extensions", "{C6FFA06B-A658-427A-C913-62BA5E6411B6}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Accessors", "src\Accessors\Extensions\NewsFeed.Accessors.csproj", "{EA0E4A3D-4DFE-4430-9A72-F9DA8CDD1561}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Accessors", "Accessors\Extensions\NewsFeed.Accessors.csproj", "{EA0E4A3D-4DFE-4430-9A72-F9DA8CDD1561}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Testing", "Testing", "{BB8B5A95-BDE2-E8FF-1EE3-7D2C3641AE7F}"
 EndProject
@@ -95,21 +95,21 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Testing", "tests\T
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "HttpClient", "HttpClient", "{0E7011C5-D762-91BF-66F6-C4C1DCB4D5B3}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Utilities.HttpClient.Interface", "src\Utilities\HttpClient\Interface\NewsFeed.Utilities.HttpClient.Interface.csproj", "{9EC7D1BB-D5D4-4BA4-9C49-AB263E2F16BF}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Utilities.HttpClient.Interface", "Utilities\HttpClient\Interface\NewsFeed.Utilities.HttpClient.Interface.csproj", "{9EC7D1BB-D5D4-4BA4-9C49-AB263E2F16BF}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Utilities.HttpClient.Service", "src\Utilities\HttpClient\Service\NewsFeed.Utilities.HttpClient.Service.csproj", "{C9094DB6-0911-49EC-8C60-96AD7A6FC619}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Utilities.HttpClient.Service", "Utilities\HttpClient\Service\NewsFeed.Utilities.HttpClient.Service.csproj", "{C9094DB6-0911-49EC-8C60-96AD7A6FC619}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Utilities.HttpClient.Tests", "src\Utilities\HttpClient\Tests\NewsFeed.Utilities.HttpClient.Tests.csproj", "{DF68E609-2FB7-40E5-B0EB-9288D339868A}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Utilities.HttpClient.Tests", "Utilities\HttpClient\Tests\NewsFeed.Utilities.HttpClient.Tests.csproj", "{DF68E609-2FB7-40E5-B0EB-9288D339868A}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "HackerNewsClient", "HackerNewsClient", "{145446A4-BD05-6553-C6B7-07A47FB532EF}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Accessors.HackerNewsClient", "src\Accessors\HackerNewsClient\NewsFeed.Accessors.HackerNewsClient.csproj", "{95D1CDC6-68D6-429E-96EC-B41063B3605E}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Accessors.HackerNewsClient", "Accessors\HackerNewsClient\NewsFeed.Accessors.HackerNewsClient.csproj", "{95D1CDC6-68D6-429E-96EC-B41063B3605E}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Interface", "Interface", "{73E55419-C65B-1870-52D1-CD48E6AB9791}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{88DC3C01-A571-2801-4190-2226770F32CF}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Accessors.HackerNewsClient.Tests", "src\Accessors\HackerNewsClient\Tests\NewsFeed.Accessors.HackerNewsClient.Tests.csproj", "{DFD0DF09-204A-4145-9262-856CC63F35D5}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Accessors.HackerNewsClient.Tests", "Accessors\HackerNewsClient\Tests\NewsFeed.Accessors.HackerNewsClient.Tests.csproj", "{DFD0DF09-204A-4145-9262-856CC63F35D5}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Api.IntegrationTests", "Api.IntegrationTests", "{E08EFF61-7178-10E3-F1BC-8C0106C81544}"
 EndProject

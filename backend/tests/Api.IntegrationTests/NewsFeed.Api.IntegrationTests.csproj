@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Api\NewsFeed.Api.csproj" />
+    <ProjectReference Include="..\..\Api\NewsFeed.Api.csproj" />
     <ProjectReference Include="..\Testing\NewsFeed.Testing.csproj" />
   </ItemGroup>
 

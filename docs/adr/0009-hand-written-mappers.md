@@ -6,7 +6,7 @@
 
 ## Context
 
-The API maps between types in three places. `StoriesMapper` and `AuthorsMapper` (in `backend/src/Api/Mapping`) turn requests into queries and results into responses. `Mapper` (in `backend/src/Accessors/Stories/Service`) turns Hacker News items into stories. Each mapper is a static class. The app is small, and each map has few fields.
+The API maps between types in three places. `StoriesMapper` and `AuthorsMapper` (in `backend/Api/Mapping`) turn requests into queries and results into responses. `Mapper` (in `backend/Accessors/Stories/Service`) turns Hacker News items into stories. Each mapper is a static class. The app is small, and each map has few fields.
 
 ## Options
 

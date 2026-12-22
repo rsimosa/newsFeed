@@ -8,7 +8,7 @@
   <ItemGroup>
     <PackageReference Include="coverlet.collector" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
-    <PackageReference Include="NSubstitute" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" />
   </ItemGroup>
@@ -16,11 +16,13 @@
   <ItemGroup>
     <Using Include="Xunit" />
     <Using Include="NewsFeed.Testing" />
+    <Using Include="NewsFeed.Utilities" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Service\NewsFeed.Managers.Feed.Service.csproj" />
-    <ProjectReference Include="..\..\..\..\tests\Testing\NewsFeed.Testing.csproj" />
+    <ProjectReference Include="..\..\Extensions\NewsFeed.Accessors.csproj" />
+    <ProjectReference Include="..\..\..\tests\Testing\NewsFeed.Testing.csproj" />
+    <ProjectReference Include="..\Service\NewsFeed.Accessors.Stories.Service.csproj" />
   </ItemGroup>
 
 </Project>

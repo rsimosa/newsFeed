@@ -69,7 +69,7 @@ jobs:
 
       - name: Publish the API with the web app inside
         run: |
-          dotnet publish backend/src/Api -c Release -o publish
+          dotnet publish backend/Api -c Release -o publish
           mkdir -p publish/wwwroot
           cp -R webapp/dist/*/browser/. publish/wwwroot/
           (cd publish && zip -qr ../app.zip .)

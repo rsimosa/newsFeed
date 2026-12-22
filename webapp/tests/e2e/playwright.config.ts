@@ -49,7 +49,7 @@ const localConfig = defineConfig({
       stderr: 'pipe',
     },
     {
-      command: 'dotnet run --project ../../../backend/src/Api --no-launch-profile',
+      command: 'dotnet run --project ../../../backend/Api --no-launch-profile',
       url: `http://127.0.0.1:${apiPort}/health`,
       timeout: 240_000,
       env: {
