@@ -1,7 +1,8 @@
 import { expect, test } from '../fixtures.js';
 import { AppPage, PAGE_SIZE, SAVED_KEY } from '../app-page.js';
 
-const TOAST_CLOSES_BY_MS = 8000;
+// The toast stays 5 s (TOAST_DURATION_MS in the app). The tests move a fake clock, so they do not wait.
+const TOAST_MS = 5000;
 
 async function savedIds(page: import('@playwright/test').Page): Promise<string[]> {
   const raw = await page.evaluate((key) => localStorage.getItem(key), SAVED_KEY);
@@ -153,13 +154,16 @@ test('A screen reader gets the save message @e2e', async ({ page }) => {
 });
 
 test('The toast closes by itself @e2e', async ({ page }) => {
+  await page.clock.install();
   const app = new AppPage(page);
   await openList(app);
   await app.bookmark(0).click();
   const toast = page.locator('app-toast-stack .toast');
   await expect(toast).toBeVisible();
 
-  await expect(toast).toBeHidden({ timeout: TOAST_CLOSES_BY_MS });
+  await page.clock.runFor(TOAST_MS);
+
+  await expect(toast).toBeHidden();
 });
 
 test('The Close button closes the toast at once @e2e', async ({ page }) => {
@@ -189,6 +193,7 @@ test('The toast does not cover the header controls @e2e', async ({ page }) => {
 test('The toasts stay while the reader points at them, and close after the pointer leaves @e2e', async ({
   page,
 }) => {
+  await page.clock.install();
   const app = new AppPage(page);
   await openList(app);
   await app.bookmark(0).click();
@@ -197,9 +202,10 @@ test('The toasts stay while the reader points at them, and close after the point
   await expect(toasts).toHaveCount(2);
 
   await page.locator('app-toast-stack .toast.front').hover();
-  await page.waitForTimeout(TOAST_CLOSES_BY_MS);
+  await page.clock.runFor(TOAST_MS * 2);
   await expect(toasts).toHaveCount(2);
 
   await page.mouse.move(5, 5);
-  await expect(toasts).toHaveCount(0, { timeout: TOAST_CLOSES_BY_MS * 2 });
+  await page.clock.runFor(TOAST_MS);
+  await expect(toasts).toHaveCount(0);
 });

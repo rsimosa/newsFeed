@@ -18,9 +18,13 @@ describe('ApiClient', () => {
     });
     client = TestBed.inject(ApiClient);
     http = TestBed.inject(HttpTestingController);
+    vi.useFakeTimers();
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+    vi.useRealTimers();
+  });
 
   it('puts the versioned base path before the path and sends the parameters', () => {
     client.get('/stories', new HttpParams().set('page', 2)).subscribe();
@@ -33,8 +37,7 @@ describe('ApiClient', () => {
     client.get('/stories').subscribe((value) => (result = value));
 
     http.expectOne('/api/v1/stories').flush('', { status, statusText: 'x' });
-    await Promise.resolve();
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await vi.advanceTimersByTimeAsync(0);
     http.expectOne('/api/v1/stories').flush({ ok: true });
 
     expect(result).toEqual({ ok: true });
@@ -46,7 +49,7 @@ describe('ApiClient', () => {
 
     for (let attempt = 0; attempt < 3; attempt++) {
       http.expectOne('/api/v1/stories').flush('', { status: 503, statusText: 'x' });
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await vi.advanceTimersByTimeAsync(0);
     }
 
     expect(failed).toBe(true);

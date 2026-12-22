@@ -37,8 +37,10 @@ test('The author page shows the profile and the first stories, and loads no top 
 test('The author page says it loads, then sets the title and focuses the heading @e2e', async ({
   page,
 }) => {
+  let release!: () => void;
+  const released = new Promise<void>((resolve) => (release = resolve));
   await page.route('**/api/v1/authors/ada/stories*', async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 500));
+    await released;
     await route.continue();
   });
   const app = new AppPage(page);
@@ -48,6 +50,7 @@ test('The author page says it loads, then sets the title and focuses the heading
   const live = page.locator('app-author-page > p.visually-hidden[role="status"]');
   await expect(live).toHaveText('Loading author');
   await expect(page.locator('app-author-page .card')).toHaveAttribute('aria-busy', 'true');
+  release();
   await expect(app.rows).toHaveCount(PAGE_SIZE);
   await expect(live).toHaveText('');
   await expect(page).toHaveTitle('ada · NewsFeed');

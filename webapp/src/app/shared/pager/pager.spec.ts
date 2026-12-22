@@ -194,7 +194,7 @@ describe('Pager', () => {
     button('1').click();
     rerender(5);
     TestBed.tick();
-    await new Promise((resolve) => setTimeout(resolve));
+    await Promise.resolve();
     TestBed.tick();
     expect(document.activeElement).toBe(document.body);
   });
@@ -207,7 +207,7 @@ describe('Pager', () => {
     five.click();
     rerender(5);
     TestBed.tick();
-    await new Promise((resolve) => setTimeout(resolve));
+    await Promise.resolve();
     TestBed.tick();
     expect(document.activeElement?.getAttribute('aria-current')).toBe('page');
     expect(document.activeElement?.textContent?.trim()).toBe('5');

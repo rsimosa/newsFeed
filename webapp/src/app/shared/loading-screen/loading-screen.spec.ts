@@ -78,7 +78,6 @@ describe('LoadingScreen', () => {
 
   async function settleLoading(): Promise<void> {
     await vi.dynamicImportSettled();
-    await new Promise((resolve) => setTimeout(resolve));
   }
 
   it('shows the text at once and hides itself from the screen reader', async () => {
