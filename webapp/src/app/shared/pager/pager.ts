@@ -247,6 +247,13 @@ import { pageWindow } from './page-window';
       --mat-form-field-container-text-size: 13px;
     }
 
+    /* A touch browser zooms in on an input under 16px and does not zoom out again. */
+    @media (pointer: coarse) {
+      .go-to {
+        --mat-form-field-container-text-size: 16px;
+      }
+    }
+
     .compact {
       display: none;
       color: var(--color-on-surface-variant);

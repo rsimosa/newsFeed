@@ -60,6 +60,13 @@ import { phosphorMagnifyingGlass, phosphorX } from '@ng-icons/phosphor-icons/reg
       --mat-form-field-container-vertical-padding: 6px;
     }
 
+    /* A touch browser zooms in on an input under 16px and does not zoom out again. */
+    @media (pointer: coarse) {
+      .field {
+        --mat-form-field-container-text-size: 16px;
+      }
+    }
+
     ng-icon[matPrefix] {
       margin-inline: var(--space-3) var(--space-2);
       font-size: 16px;
