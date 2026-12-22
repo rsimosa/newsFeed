@@ -10,6 +10,7 @@
       "Accessors/Stories/Tests/NewsFeed.Accessors.Stories.Tests.csproj",
       "Api/NewsFeed.Api.csproj",
       "Common/NewsFeed.Common.csproj",
+      "Managers/Extensions/NewsFeed.Managers.csproj",
       "Managers/Feed/Interface/NewsFeed.Managers.Feed.Interface.csproj",
       "Managers/Feed/Service/NewsFeed.Managers.Feed.Service.csproj",
       "Managers/Feed/Tests/NewsFeed.Managers.Feed.Tests.csproj",

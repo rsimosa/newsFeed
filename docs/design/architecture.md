@@ -13,7 +13,7 @@ Sections follow the arc42 template (https://docs.arc42.org/home/), reduced to wh
 | `Api`                  | `Program.cs`, the composition root, and the route `GET /health`                      | `Managers`, `Accessors`, `Utilities` |
 | `Api.Tests`            | The tests of the API over HTTP, with a fake stories accessor                         | `Api`                                |
 | `Api.IntegrationTests` | The tests that start the real app, with `WebApplicationFactory`                      | `Api`                                |
-| `Managers`             | `FeedManager`                                                                        | `Accessors`                          |
+| `Managers`             | `FeedManager`, and `Extensions` (`AddManagers`)                                      | `Accessors`                          |
 | `Accessors`            | `Stories` (`StoriesAccessor`), `HackerNewsClient`, and `Extensions` (`AddAccessors`) | `Utilities`                          |
 | `Utilities`            | `Log`, `Cache`, `HttpClient`, and `Extensions` (`AddUtilities`, `AddJsonHttpClient`) | Nothing                              |
 | `Testing`              | The test helpers and fakes that the test projects share                              | `Common`                             |

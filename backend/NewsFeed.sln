@@ -115,6 +115,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Api.IntegrationTests", "Api
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Api.IntegrationTests", "tests\Api.IntegrationTests\NewsFeed.Api.IntegrationTests.csproj", "{B43E4DA3-47B1-4A42-9E6A-16430D51CC85}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Managers", "Managers", "{5E218D4A-BB3E-EA3B-A91E-3FDDF2C06FEB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewsFeed.Managers", "Managers\Extensions\NewsFeed.Managers.csproj", "{87145C60-0EEF-428A-87EF-D16CD6700A83}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -413,6 +417,18 @@ Global
 		{B43E4DA3-47B1-4A42-9E6A-16430D51CC85}.Release|x64.Build.0 = Release|Any CPU
 		{B43E4DA3-47B1-4A42-9E6A-16430D51CC85}.Release|x86.ActiveCfg = Release|Any CPU
 		{B43E4DA3-47B1-4A42-9E6A-16430D51CC85}.Release|x86.Build.0 = Release|Any CPU
+		{87145C60-0EEF-428A-87EF-D16CD6700A83}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{87145C60-0EEF-428A-87EF-D16CD6700A83}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{87145C60-0EEF-428A-87EF-D16CD6700A83}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{87145C60-0EEF-428A-87EF-D16CD6700A83}.Debug|x64.Build.0 = Debug|Any CPU
+		{87145C60-0EEF-428A-87EF-D16CD6700A83}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{87145C60-0EEF-428A-87EF-D16CD6700A83}.Debug|x86.Build.0 = Debug|Any CPU
+		{87145C60-0EEF-428A-87EF-D16CD6700A83}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{87145C60-0EEF-428A-87EF-D16CD6700A83}.Release|Any CPU.Build.0 = Release|Any CPU
+		{87145C60-0EEF-428A-87EF-D16CD6700A83}.Release|x64.ActiveCfg = Release|Any CPU
+		{87145C60-0EEF-428A-87EF-D16CD6700A83}.Release|x64.Build.0 = Release|Any CPU
+		{87145C60-0EEF-428A-87EF-D16CD6700A83}.Release|x86.ActiveCfg = Release|Any CPU
+		{87145C60-0EEF-428A-87EF-D16CD6700A83}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -472,5 +488,6 @@ Global
 		{DFD0DF09-204A-4145-9262-856CC63F35D5} = {88DC3C01-A571-2801-4190-2226770F32CF}
 		{E08EFF61-7178-10E3-F1BC-8C0106C81544} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{B43E4DA3-47B1-4A42-9E6A-16430D51CC85} = {E08EFF61-7178-10E3-F1BC-8C0106C81544}
+		{87145C60-0EEF-428A-87EF-D16CD6700A83} = {5E218D4A-BB3E-EA3B-A91E-3FDDF2C06FEB}
 	EndGlobalSection
 EndGlobal

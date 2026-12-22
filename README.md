@@ -159,11 +159,13 @@ backend/
 │  │                            WebApplication
 │  ├─ Http/  RateLimiting/  SecurityHeaders/   EntityTags  RateLimitOptions  SecurityHeadersOptions
 │  └─ Properties/  wwwroot/     launchSettings.json  the built front end (empty in git)
-├─ Managers/Feed/               the steps of each use case
-│  ├─ Contracts/                Get{Stories,Comments,Author,AuthorStories}{Criteria,Result}
-│  ├─ Interface/                IFeedManager
-│  ├─ Service/                  FeedManager  Handlers/ (one partial file for each operation, and WarmUp)
-│  └─ Tests/
+├─ Managers/                    the steps of each use case
+│  ├─ Extensions/               AddManagers (the feed manager, and the layers below it)
+│  └─ Feed/
+│     ├─ Contracts/             Get{Stories,Comments,Author,AuthorStories}{Criteria,Result}
+│     ├─ Interface/             IFeedManager
+│     ├─ Service/               FeedManager  Handlers/ (one partial file for each operation, and WarmUp)
+│     └─ Tests/
 ├─ Accessors/
 │  ├─ Extensions/               AddAccessors (options, HTTP client, stories accessor)
 │  ├─ HackerNewsClient/         HackerNewsHttpClient  HackerNewsOptions  Contracts/ (Hn*Response)
