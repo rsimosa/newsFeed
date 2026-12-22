@@ -674,7 +674,7 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 - Styles allow `unsafe-inline`, because Angular adds the styles of each component to the page as inline elements.
 - `webapp/tests/e2e` is a private pnpm project with Playwright. The project `smoke` has `testDir` `./smoke` and `baseURL` from `E2E_BASE_URL`. It uses one worker and no retry.
 - `watchCsp(page)` collects the console messages that name `Content-Security-Policy` and the `securitypolicyviolation` events, and returns the list.
-- The checks tagged `@smoke` wait for a cold start, check that `GET /health` answers 200, that `/` shows `app-root` with an empty list from `watchCsp`, that the list shows at least one story, that a search and the next button change the list, and that axe finds no violation. They need live story data and assume no fixed host.
+- The checks tagged `@smoke` wait for a cold start, check that `GET /health` answers 200, and that `/` shows `app-root`. The fixture fails a check that causes a policy violation from `watchCsp`. The live site asks for the human check, which a test cannot pass, so no smoke check reads the list. The local end-to-end tests cover the list, the search, the paging and axe. The checks assume no fixed host.
 - The run needs the API with the built web app.
 - The project `chromium` runs when `E2E_BASE_URL` is not set. It has `testDir` `./specs`, one worker, and no retry. Its `webServer` starts `dotnet run --project ../../../backend/Api --no-launch-profile` on port 4311, or on `E2E_API_PORT`.
 - The server runs with `ASPNETCORE_ENVIRONMENT` set to `Production` and `ASPNETCORE_WEBROOT` set to `webapp/dist/web/browser`. It is ready when `GET /health` answers 200.
