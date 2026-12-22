@@ -18,7 +18,7 @@ if [ -n "$cs_files" ]; then
 fi
 
 if [ -n "$web_files" ]; then
-  need pnpm "Run: corepack enable"
+  need pnpm "Install pnpm: npm install -g pnpm"
   echo "$web_files" | (cd webapp && xargs pnpm exec prettier --check)
   lint_files="$(echo "$web_files" | grep -E '\.(ts|html)$' || true)"
   if [ -n "$lint_files" ]; then
