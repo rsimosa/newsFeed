@@ -28,6 +28,7 @@ The owner asks for work. A ticket states the work: one task for each PR. A featu
 | [0006](../adr/0006-dotnet-10-lts.md)                 | Stay on .NET 10 (LTS)                  | accepted |
 | [0007](../adr/0007-mutation-tests-by-hand.md)        | Mutation tests only by hand            | accepted |
 | [0008](../adr/0008-fake-hacker-news-for-e2e.md)      | Fake Hacker News server for e2e        | accepted |
+| [0009](../adr/0009-hand-written-mappers.md)          | Hand-written mappers                   | accepted |
 
 ## Backlog
 
