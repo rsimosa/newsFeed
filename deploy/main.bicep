@@ -27,6 +27,9 @@ param turnstileSecretKey string = ''
 @description('Secret that signs the session cookie, at least 32 characters when the human check is on. A new value ends all sessions. The deploy takes it from the environment and never from a file in the repository.')
 param sessionSigningKey string = ''
 
+@description('Daily cap of the log data in GB. It keeps the log inside the free allowance.')
+param logDailyCapGb string = '0.1'
+
 var humanCheckOn = !empty(turnstileSiteKey) && !empty(turnstileSecretKey)
 var suffix = uniqueString(resourceGroup().id)
 var planName = '${namePrefix}-plan'
@@ -41,6 +44,30 @@ resource plan 'Microsoft.Web/serverfarms@2023-12-01' = {
   }
   properties: {
     reserved: true
+  }
+}
+
+resource logs 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
+  name: '${namePrefix}-logs'
+  location: location
+  properties: {
+    sku: {
+      name: 'PerGB2018'
+    }
+    retentionInDays: 30
+    workspaceCapping: {
+      dailyQuotaGb: json(logDailyCapGb)
+    }
+  }
+}
+
+resource insights 'Microsoft.Insights/components@2020-02-02' = {
+  name: '${namePrefix}-insights'
+  location: location
+  kind: 'web'
+  properties: {
+    Application_Type: 'web'
+    WorkspaceResourceId: logs.id
   }
 }
 
@@ -59,6 +86,10 @@ resource site 'Microsoft.Web/sites@2023-12-01' = {
       alwaysOn: false
       healthCheckPath: '/health'
       appSettings: [
+        {
+          name: 'APPLICATIONINSIGHTS_CONNECTION_STRING'
+          value: insights.properties.ConnectionString
+        }
         {
           name: 'RateLimit__PermitPerMinute'
           value: string(rateLimitPerMinute)
