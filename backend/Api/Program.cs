@@ -11,6 +11,7 @@ builder.Services.AddHumanSession(builder.Configuration);
 builder.Services.AddHumanVerification(builder.Configuration);
 builder.Services.AddApiRateLimiting(builder.Configuration);
 builder.Services.AddApiSecurityHeaders(builder.Configuration);
+builder.Services.AddApiTelemetry(builder.Configuration);
 var app = builder.Build();
 
 app.UseApiSecurityHeaders();
