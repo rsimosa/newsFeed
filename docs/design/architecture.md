@@ -21,7 +21,7 @@ Sections follow the arc42 template (https://docs.arc42.org/home/), reduced to wh
 
 ### Layers and volatility
 
-The back end splits into layers by what changes. This is volatility-based decomposition: a change in one place must not spread to the others. A layer calls only the layer below it.
+The back end splits into layers by what changes. This is volatility-based decomposition (VBD), the method of [IDesign](https://www.idesign.net/) and Juval Löwy. The usual way to split a system is by function: one part for each thing the system does. VBD splits by volatility instead. The designer finds the parts that are likely to change, and puts each one inside one building block. A change then stays inside its block and does not spread to the others. A layer calls only the layer below it.
 
 | Layer       | What it isolates                                                                                            | Changes when                           |
 | ----------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------- |
