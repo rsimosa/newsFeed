@@ -16,8 +16,26 @@ Sections follow the arc42 template (https://docs.arc42.org/home/), reduced to wh
 | `Managers`             | `FeedManager`, and `Extensions` (`AddManagers`)                                      | `Accessors`                          |
 | `Accessors`            | `Stories` (`StoriesAccessor`), `HackerNewsClient`, and `Extensions` (`AddAccessors`) | `Utilities`                          |
 | `Utilities`            | `Log`, `Cache`, `HttpClient`, and `Extensions` (`AddUtilities`, `AddJsonHttpClient`) | Nothing                              |
-| `Testing`              | The test helpers and fakes that the test projects share                              | `Common`                             |
+| `Testing`              | The test helpers and fakes that the test projects share (in `Helpers`)               | `Common`                             |
 | `Common`               | Enums, constants, DTOs, `CriteriaBase` and the exceptions shared by all layers       | Nothing                              |
+
+### Layers and volatility
+
+The back end splits into layers by what changes. This is volatility-based decomposition: a change in one place must not spread to the others. A layer calls only the layer below it.
+
+| Layer       | What it isolates                                                                                            | Changes when                           |
+| ----------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `Api`       | The HTTP surface: routes, headers, the human session, the rate limit                                        | The contract with the browser changes  |
+| `Managers`  | The steps of a use case: check the input, then call the accessor                                            | A use case changes                     |
+| `Accessors` | The source of the data and its shape: the Hacker News API, the mapping to `Story`, the cache keys and times | The source or its answers change       |
+| `Utilities` | The tools that every layer shares: cache, log, HTTP client. They hold no business rule                      | Rarely                                 |
+| `Common`    | The types that cross layers: DTOs, enums, exceptions, `CriteriaBase`                                        | A type that several layers use changes |
+
+Each service has an `Interface` project (the contract and its criteria and results), a `Service` project (the code), and a `Tests` project. A layer with an `Extensions` project registers itself and the layer below it (`AddManagers`, `AddAccessors`, `AddUtilities`).
+
+### HTTP clients
+
+`IHttpClient` is the contract. `JsonHttpClient` is its only implementation. It sends the GET or POST, reads the JSON, stops an answer that is larger than `MaxBytes`, and turns a failed status into an exception. `HackerNewsHttpClient` and `TurnstileVerifier` do not implement `IHttpClient`. Each one takes a keyed `IHttpClient` and adds what is specific to its service: the paths, the request type and the answer type. The keyed client is built by `AddJsonHttpClient`, with its base address and its retry rules.
 
 ### Interfaces
 
@@ -276,7 +294,7 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 ### Registration
 
 - `AddAccessors(services, configuration)` in `NewsFeed.Accessors` is the only place that registers an accessor. It calls `AddUtilities` and registers `IStoriesAccessor` as a singleton `StoriesAccessor`.
-- `Program.cs` calls `AddAccessors` and registers `IFeedManager` as a scoped `FeedManager`.
+- `AddManagers(services, configuration)` in `NewsFeed.Managers` calls `AddAccessors` and registers `IFeedManager` as a scoped `FeedManager`. `Program.cs` calls `AddManagers` only.
 - `Api` references the manager interface, the manager service, `NewsFeed.Accessors`, `Common`, and `NewsFeed.Utilities`. It calls the manager only and never calls an accessor.
 
 ### Response compression and static file cache
