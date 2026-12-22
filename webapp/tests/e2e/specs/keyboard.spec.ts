@@ -71,8 +71,9 @@ for (const viewport of VIEWPORTS) {
       }
     }
 
-    expect(labels.slice(0, 8)).toEqual([
+    expect(labels.slice(0, 9)).toEqual([
       'Skip to the list',
+      'NewsFeed',
       'Language',
       'Dark theme',
       viewport.feedStop,
