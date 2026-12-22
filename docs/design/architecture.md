@@ -305,7 +305,7 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 | File                                                                                                                                 | `Cache-Control`                       |
 | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- |
 | `index.html`                                                                                                                         | `no-cache`                            |
-| `favicon.svg`                                                                                                                        | `public, max-age=300`                 |
+| `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `logo-heat.png` (the files without a hash)                                     | `public, max-age=300`                 |
 | A build file: `-` and a hash of 8 or more letters or digits before the extension `js`, `css`, `woff`, `woff2`, `png`, `svg` or `ico` | `public, max-age=31536000, immutable` |
 | Any other file                                                                                                                       | No header                             |
 
@@ -376,7 +376,7 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 ### App shell
 
 - `app.ts` is the shell. It has the selector `app-root` and `OnPush`. It holds a skip link, a sticky `header` with the brand, and a `main` element with the router outlet.
-- The brand is the icon `phosphorLinkSimple` and the text of the key `app.brand`.
+- The brand is the icon `phosphorLinkSimple` and the text of the key `app.brand`. It is a link to `/`. On another page, a click opens the home page. On the home page, a click scrolls to the top, with no animation when the reader prefers reduced motion. A click with a modifier key keeps the browser default.
 - The skip link moves the focus to the element with the id `stories-list`. A plain fragment link would leave the page, because of the base `href`.
 - The skip link shows only when it has the focus.
 - The header shows `<span class="updated">` with the key `header.updated` when `StoriesStore.updatedAt` has a value.
@@ -662,15 +662,16 @@ A poll keeps the first `StoriesLimits.MaxPollOptions` (30) ids of its `parts` in
 - The API serves the built SPA from `wwwroot`.
 - The API sends a strict set of security headers.
 
-| Header                    | Value                                          |
-| ------------------------- | ---------------------------------------------- |
-| Transport                 | HSTS                                           |
-| `X-Content-Type-Options`  | `nosniff`                                      |
-| `Referrer-Policy`         | `strict-origin-when-cross-origin`              |
-| `Permissions-Policy`      | All features off                               |
-| `Content-Security-Policy` | Set in `SecurityHeaders:ContentSecurityPolicy` |
+| Header                       | Value                                          |
+| ---------------------------- | ---------------------------------------------- |
+| Transport                    | HSTS                                           |
+| `X-Content-Type-Options`     | `nosniff`                                      |
+| `Referrer-Policy`            | `strict-origin-when-cross-origin`              |
+| `Permissions-Policy`         | All features off                               |
+| `Cross-Origin-Opener-Policy` | `same-origin`                                  |
+| `Content-Security-Policy`    | Set in `SecurityHeaders:ContentSecurityPolicy` |
 
-- Scripts never allow inline code.
+- Scripts never allow inline code. The policy sets `object-src 'none'`, so no plugin can load.
 - Styles allow `unsafe-inline`, because Angular adds the styles of each component to the page as inline elements.
 - `webapp/tests/e2e` is a private pnpm project with Playwright. The project `smoke` has `testDir` `./smoke` and `baseURL` from `E2E_BASE_URL`. It uses one worker and no retry.
 - `watchCsp(page)` collects the console messages that name `Content-Security-Policy` and the `securitypolicyviolation` events, and returns the list.

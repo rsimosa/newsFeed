@@ -50,6 +50,7 @@ public sealed class SecurityHeadersTests : IDisposable
         Assert.Equal(status, response.StatusCode);
         Assert.Equal("nosniff", Single(response, "X-Content-Type-Options"));
         Assert.Equal("DENY", Single(response, "X-Frame-Options"));
+        Assert.Equal("same-origin", Single(response, "Cross-Origin-Opener-Policy"));
         Assert.Equal("strict-origin-when-cross-origin", Single(response, "Referrer-Policy"));
         Assert.Contains("camera=()", Single(response, "Permissions-Policy"));
         Assert.NotEmpty(Single(response, "Content-Security-Policy"));
@@ -58,7 +59,7 @@ public sealed class SecurityHeadersTests : IDisposable
     }
 
     /// <summary>
-    /// Checks that the policy allows no eval, bans framing, and allows scripts from itself and the human check host only.
+    /// Checks that the policy allows no eval, bans framing and plugins, and allows scripts from itself and the human check host only.
     /// </summary>
     /// <returns>A task that completes when the check is done.</returns>
     [Fact]
@@ -71,6 +72,7 @@ public sealed class SecurityHeadersTests : IDisposable
 
         Assert.DoesNotContain("'unsafe-eval'", policy);
         Assert.Contains("frame-ancestors 'none'", policy);
+        Assert.Contains("object-src 'none'", policy);
         Assert.Contains("script-src 'self' https://challenges.cloudflare.com;", policy);
     }
 

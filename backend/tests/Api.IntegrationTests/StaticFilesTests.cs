@@ -22,6 +22,9 @@ public sealed class StaticFilesTests : IDisposable
         File.WriteAllText(Path.Combine(webRoot, "index.html"), Page);
         File.WriteAllText(Path.Combine(webRoot, "main-ABCDEF12.js"), "var a;");
         File.WriteAllText(Path.Combine(webRoot, "favicon.svg"), "icon");
+        File.WriteAllText(Path.Combine(webRoot, "favicon.ico"), "icon");
+        File.WriteAllText(Path.Combine(webRoot, "apple-touch-icon.png"), "icon");
+        File.WriteAllText(Path.Combine(webRoot, "logo-heat.png"), "icon");
         File.WriteAllText(Path.Combine(webRoot, "app.js"), "var b;");
         File.WriteAllText(Path.Combine(webRoot, "main-ABCDEF1.js"), "var c;");
         File.WriteAllText(Path.Combine(webRoot, "main-ABCDEF12.map"), "{}");
@@ -95,7 +98,7 @@ public sealed class StaticFilesTests : IDisposable
     }
 
     /// <summary>
-    /// Checks the cache header of each kind of file: hashed files are immutable, the favicon has a short public cache, index.html must be revalidated, and a file without a build hash, a hash that is too short, a hash on a file type that is not listed, or a JSON file gets none.
+    /// Checks the cache header of each kind of file: hashed files are immutable, the icons and the logo have a short public cache, index.html must be revalidated, and a file without a build hash, a hash that is too short, a hash on a file type that is not listed, or a JSON file gets none.
     /// </summary>
     /// <param name="path">The request path.</param>
     /// <param name="expected">The expected Cache-Control header, or null for none.</param>
@@ -103,6 +106,9 @@ public sealed class StaticFilesTests : IDisposable
     [InlineData("/main-ABCDEF12.js", "public, max-age=31536000, immutable")]
     [InlineData("/styles-ABCDEF12.css", "public, max-age=31536000, immutable")]
     [InlineData("/favicon.svg", "public, max-age=300")]
+    [InlineData("/favicon.ico", "public, max-age=300")]
+    [InlineData("/apple-touch-icon.png", "public, max-age=300")]
+    [InlineData("/logo-heat.png", "public, max-age=300")]
     [InlineData("/index.html", "no-cache")]
     [InlineData("/app.js", null)]
     [InlineData("/main-ABCDEF1.js", null)]

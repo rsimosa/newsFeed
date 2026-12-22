@@ -45,6 +45,7 @@ public sealed class SecurityHeadersMiddleware
         var headers = context.Response.Headers;
         headers.XContentTypeOptions = "nosniff";
         headers.XFrameOptions = "DENY";
+        headers["Cross-Origin-Opener-Policy"] = "same-origin";
         headers["Referrer-Policy"] = options.ReferrerPolicy;
         headers["Permissions-Policy"] = options.PermissionsPolicy;
         headers.ContentSecurityPolicy = options.ContentSecurityPolicy;
