@@ -1,12 +1,12 @@
 using System.Net;
 using System.Text.Json;
 
-namespace NewsFeed.Accessors.Tests;
+namespace NewsFeed.Testing;
 
 /// <summary>
 /// Builders for the fake Hacker News answers of the author tests.
 /// </summary>
-internal static class AuthorFakeHn
+public static class AuthorFakeHn
 {
     private static readonly long RecentTime = DateTimeOffset.UtcNow.AddHours(-5).ToUnixTimeSeconds();
 

@@ -177,7 +177,7 @@ backend/
 │     │  ├─ Handlers/           one partial file for each operation, and WarmUp
 │     │  └─ QueryRules/         StoriesQueryRules  Order  Search  Trending
 │     └─ Tests/                 Accessor/ (one file for each behavior)  QueryRules/  AccessorHost
-│                               AuthorFakeHn  MapperAuthorTests  StoriesOptionsTests
+│                               MapperAuthorTests  StoriesOptionsTests
 ├─ Utilities/
 │  ├─ Extensions/               AddUtilities  AddJsonHttpClient
 │  ├─ Cache/                    Contracts/  Interface/ (ICacheUtility)  Service/  Tests/
@@ -193,5 +193,5 @@ backend/
    ├─ unit.slnf                 every test project except Api.IntegrationTests
    ├─ Api.Tests/                the API with a fake stories accessor (no network)
    ├─ Api.IntegrationTests/     the API with its real layers
-   └─ Testing/                  shared test helpers (FakeHnData, FakeHttpMessageHandler, TestWait, ...)
+   └─ Testing/                  shared test helpers in Helpers/ (AuthorFakeHn, FakeHnData, FakeHttpMessageHandler, TestWait, ...)
 ```
